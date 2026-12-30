@@ -30,7 +30,15 @@ data class AppSettings(
     val program: ProgramState? = null,
     /** Default rest between sets, seconds. */
     val restSeconds: Int = 90,
+    /** Pre-workout readiness check-ins, newest last (kept ~6 weeks). */
+    val readiness: List<Readiness> = emptyList(),
 )
+
+/** Sleep, soreness and energy, each 1 (bad) to 5 (great). [adjust]: the user took the suggested lighter targets. */
+@Serializable
+data class Readiness(val epochDay: Long, val sleep: Int, val soreness: Int, val energy: Int, val adjust: Boolean = true)
+
+enum class ReadinessLevel(val label: String) { GREEN("Good to go"), AMBER("Take it a bit easier"), RED("Recovery day?") }
 
 @Serializable
 data class ProgramState(val programId: String, val nextDay: Int = 0)

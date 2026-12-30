@@ -42,6 +42,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,6 +82,22 @@ internal fun TrainScreen(
     val s by vm.state.collectAsStateWithLifecycle()
     var cardioOpen by remember { mutableStateOf(false) }
     if (cardioOpen) CardioDialog(onDismiss = { cardioOpen = false }, onSave = { t, m, d -> vm.logCardio(t, m, d); cardioOpen = false })
+    val readiness by vm.readinessToday.collectAsStateWithLifecycle()
+    // A start waits for today's check-in; "Change" reopens it without starting.
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var checkOpen by remember { mutableStateOf(false) }
+    val gate: (() -> Unit) -> Unit = { action -> if (readiness == null) { pending = action; checkOpen = true } else action() }
+    if (checkOpen) ReadinessDialog(
+        initial = readiness,
+        startsWorkout = pending != null,
+        onDismiss = { checkOpen = false; pending = null },
+        onDone = { sleep, sore, energy, adjust, go ->
+            vm.saveReadiness(com.blez.caloriestracker.core.model.Readiness(vm.today(), sleep, sore, energy, adjust))
+            val p = pending
+            checkOpen = false; pending = null
+            if (go) p?.invoke()
+        },
+    )
     LazyColumn(
         Modifier.fillMaxSize().background(Gb.spec.background).statusBarsPadding(),
         contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 24.dp),
@@ -113,11 +131,13 @@ internal fun TrainScreen(
                         Overline("Next up · ${n.programName}")
                         Text(n.dayName, style = Gb.type.title, color = Gb.spec.text)
                         Text(n.exercises.joinToString(" · "), style = Gb.type.label, color = Gb.spec.textMuted)
-                        PrimaryButton("Start ${n.dayName}", { vm.startProgramDay(onResume) })
-                        SecondaryButton("Empty workout instead", { vm.start(onResume) }, Modifier.fillMaxWidth())
+                        PrimaryButton("Start ${n.dayName}", { gate { vm.startProgramDay(onResume) } })
+                        SecondaryButton("Empty workout instead", { gate { vm.start(onResume) } }, Modifier.fillMaxWidth())
+                        ReadinessLine(readiness) { checkOpen = true }
                     }
                 } else {
-                    PrimaryButton("Start empty workout", { vm.start(onResume) })
+                    PrimaryButton("Start empty workout", { gate { vm.start(onResume) } })
+                    ReadinessLine(readiness) { checkOpen = true }
                 }
             }
         }
@@ -347,6 +367,104 @@ internal fun PrWallScreen(vm: PrWallViewModel, onBack: () -> Unit) {
                         Text("${r.exerciseName}: ${kg(r.value)} kg × ${r.reps}", style = Gb.type.label, color = Gb.spec.text)
                     }
                 }
+            }
+        }
+    }
+}
+
+
+private fun levelColor(l: com.blez.caloriestracker.core.model.ReadinessLevel) = when (l) {
+    com.blez.caloriestracker.core.model.ReadinessLevel.GREEN -> androidx.compose.ui.graphics.Color(0xFF4DD9AC)
+    com.blez.caloriestracker.core.model.ReadinessLevel.AMBER -> androidx.compose.ui.graphics.Color(0xFFFFC94D)
+    com.blez.caloriestracker.core.model.ReadinessLevel.RED -> androidx.compose.ui.graphics.Color(0xFFFF6B6B)
+}
+
+@Composable
+private fun ReadinessLine(r: com.blez.caloriestracker.core.model.Readiness?, onChange: () -> Unit) {
+    if (r == null) return
+    val l = com.blez.caloriestracker.core.domain.calc.ReadinessCalc.level(r)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onChange).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(levelColor(l)))
+        Text(
+            "Readiness: ${l.label}" + if (l != com.blez.caloriestracker.core.model.ReadinessLevel.GREEN) (if (r.adjust) " · lighter targets" else " · as planned") else "",
+            style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f),
+        )
+        Text("Change", style = Gb.type.label, color = Gb.spec.accent)
+    }
+}
+
+@Composable
+private fun ReadinessDialog(
+    initial: com.blez.caloriestracker.core.model.Readiness?,
+    startsWorkout: Boolean,
+    onDismiss: () -> Unit,
+    onDone: (sleep: Int, soreness: Int, energy: Int, adjust: Boolean, start: Boolean) -> Unit,
+) {
+    var sleep by remember { mutableStateOf(initial?.sleep ?: 0) }
+    var sore by remember { mutableStateOf(initial?.soreness ?: 0) }
+    var energy by remember { mutableStateOf(initial?.energy ?: 0) }
+    val done = sleep > 0 && sore > 0 && energy > 0
+    val r = if (done) com.blez.caloriestracker.core.model.Readiness(0, sleep, sore, energy) else null
+    val level = r?.let { com.blez.caloriestracker.core.domain.calc.ReadinessCalc.level(it) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("How are you today?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                ScaleRow("Sleep", "Awful", "Great", sleep) { sleep = it }
+                ScaleRow("Soreness", "Very sore", "Fresh", sore) { sore = it }
+                ScaleRow("Energy", "Drained", "Buzzing", energy) { energy = it }
+                if (r != null && level != null) {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(levelColor(level).copy(alpha = 0.15f)).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(level.label, style = Gb.type.bodyStrong, color = levelColor(level))
+                        Text(com.blez.caloriestracker.core.domain.calc.ReadinessCalc.reason(r), style = Gb.type.label, color = Gb.spec.text)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (level != null) {
+                val green = level == com.blez.caloriestracker.core.model.ReadinessLevel.GREEN
+                Column(horizontalAlignment = Alignment.End) {
+                    if (green) {
+                        androidx.compose.material3.TextButton({ onDone(sleep, sore, energy, false, true) }) { Text(if (startsWorkout) "Start" else "Save") }
+                    } else {
+                        androidx.compose.material3.TextButton({ onDone(sleep, sore, energy, true, true) }) { Text(if (startsWorkout) "Start lighter" else "Use lighter targets") }
+                        androidx.compose.material3.TextButton({ onDone(sleep, sore, energy, false, true) }) { Text(if (startsWorkout) "Train as planned" else "Keep planned targets") }
+                        if (startsWorkout && level == com.blez.caloriestracker.core.model.ReadinessLevel.RED) {
+                            androidx.compose.material3.TextButton({ onDone(sleep, sore, energy, true, false) }) { Text("Rest today") }
+                        }
+                    }
+                }
+            }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun ScaleRow(label: String, low: String, high: String, value: Int, onPick: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row {
+            Text(label, style = Gb.type.bodyStrong, color = Gb.spec.text, modifier = Modifier.weight(1f))
+            Text(if (value == 0) "$low → $high" else listOf(low, "Meh", "OK", "Good", high)[value - 1], style = Gb.type.label, color = Gb.spec.textMuted)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            (1..5).forEach { n ->
+                val on = n == value
+                Box(
+                    Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp))
+                        .background(if (on) Gb.spec.accent else Gb.spec.surfaceHigh)
+                        .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { onPick(n) }
+                        .semantics { contentDescription = "$label $n of 5" },
+                    contentAlignment = Alignment.Center,
+                ) { Text("$n", style = Gb.type.bodyStrong, color = if (on) Gb.spec.onAccent else Gb.spec.text) }
             }
         }
     }

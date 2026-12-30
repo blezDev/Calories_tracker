@@ -57,7 +57,16 @@ class WorkoutSessionManager @Inject constructor(
         return true
     }
 
-    suspend fun target(exercise: Exercise): OverloadTarget = OverloadCoach.next(exercise, workouts.recentSetsFor(exercise.id, 3))
+    suspend fun target(exercise: Exercise): OverloadTarget {
+        val base = OverloadCoach.next(exercise, workouts.recentSetsFor(exercise.id, 3))
+        val today = time.today().toEpochDay()
+        val r = users.settings.first().readiness.lastOrNull { it.epochDay == today }
+        return com.blez.caloriestracker.core.domain.calc.ReadinessCalc.apply(base, r)
+    }
+
+    suspend fun saveReadiness(r: com.blez.caloriestracker.core.model.Readiness) {
+        users.updateSettings { s -> s.copy(readiness = (s.readiness.filter { it.epochDay != r.epochDay && it.epochDay > r.epochDay - 42 } + r)) }
+    }
 
     suspend fun addExercise(exercise: Exercise) {
         val sessionId = workouts.activeNow()?.session?.id ?: start()

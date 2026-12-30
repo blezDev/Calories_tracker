@@ -64,6 +64,14 @@ class TrainViewModel @Inject constructor(
         TrainUiState(n, a, h.take(5), week.size, week.sumOf { it.volumeKg ?: 0.0 }, week.sumOf { it.kcal ?: 0 }, r.count { it.type == PrType.WEIGHT }, load)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainUiState())
 
+    val readinessToday: StateFlow<com.blez.caloriestracker.core.model.Readiness?> =
+        users.settings.map { s -> s.readiness.lastOrNull { it.epochDay == time.today().toEpochDay() } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun today() = time.today().toEpochDay()
+
+    fun saveReadiness(r: com.blez.caloriestracker.core.model.Readiness) = viewModelScope.launch { manager.saveReadiness(r) }
+
     fun start(then: () -> Unit) = viewModelScope.launch { manager.start(); then() }
     fun startProgramDay(then: () -> Unit) = viewModelScope.launch { if (manager.startProgramDay()) then() }
 
