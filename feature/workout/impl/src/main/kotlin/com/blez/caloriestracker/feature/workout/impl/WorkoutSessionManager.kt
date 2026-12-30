@@ -36,13 +36,9 @@ class WorkoutSessionManager @Inject constructor(
     /** New records worth celebrating (PR stamp). */
     val prs: SharedFlow<List<PersonalRecord>> = _prs
 
-    /** Listeners (the live-notification controller) that react when a workout starts or ends. */
-    var onStateChanged: (() -> Unit)? = null
-
     suspend fun start(name: String = defaultName()): Long {
         val id = workouts.start(name, time.nowMs())
         haptics.play(HapticEvent.SELECT)
-        onStateChanged?.invoke()
         return id
     }
 
@@ -57,7 +53,6 @@ class WorkoutSessionManager @Inject constructor(
             durationSec = if (exercise.isTimed) 60 else null,
         )
         haptics.play(HapticEvent.TAP)
-        onStateChanged?.invoke()
     }
 
     /** Marks a set done: stores it, detects PRs, starts the rest timer. */
@@ -76,13 +71,11 @@ class WorkoutSessionManager @Inject constructor(
         }
         val session = workouts.activeNow()?.session ?: return
         workouts.setRest(session.id, time.nowMs() + session.restSeconds * 1000L)
-        onStateChanged?.invoke()
     }
 
     suspend fun uncomplete(set: LoggedSet) {
         workouts.updateSet(set.copy(completed = false, completedAtMs = null))
         haptics.play(HapticEvent.TICK)
-        onStateChanged?.invoke()
     }
 
     /** "Set done" from the notification: completes the next open set with its planned numbers. */
@@ -96,13 +89,11 @@ class WorkoutSessionManager @Inject constructor(
         val s = workouts.activeNow()?.session ?: return
         val base = maxOf(s.restEndsAtMs ?: time.nowMs(), time.nowMs())
         workouts.setRest(s.id, base + seconds * 1000L)
-        onStateChanged?.invoke()
     }
 
     suspend fun skipRest() {
         val s = workouts.activeNow()?.session ?: return
         workouts.setRest(s.id, null)
-        onStateChanged?.invoke()
     }
 
     suspend fun setRestLength(seconds: Int) {
@@ -120,7 +111,6 @@ class WorkoutSessionManager @Inject constructor(
         val volume = Volume.of(w.sets)
         workouts.finish(w.session.id, time.nowMs(), kcal, volume)
         haptics.play(HapticEvent.GOAL_HIT)
-        onStateChanged?.invoke()
         return Triple(kcal, range, volume)
     }
 
@@ -128,7 +118,6 @@ class WorkoutSessionManager @Inject constructor(
         val w = workouts.activeNow() ?: return
         workouts.discard(w.session.id)
         haptics.play(HapticEvent.WARNING)
-        onStateChanged?.invoke()
     }
 
     private fun defaultName(): String {
