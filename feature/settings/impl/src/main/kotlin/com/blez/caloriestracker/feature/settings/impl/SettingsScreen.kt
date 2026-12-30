@@ -20,6 +20,11 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,8 +50,61 @@ internal fun SettingsRoute(
     onWater: () -> Unit,
     onUpdates: () -> Unit,
     onRedoSetup: () -> Unit,
+    onSmart: () -> Unit = {},
+    onAlarms: () -> Unit = {},
+    onThemes: () -> Unit = {},
+    onProgress: () -> Unit = {},
+    onVoice: () -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    var logoutOpen by remember { mutableStateOf(false) }
+    val backupMsg by vm.backupMessage.collectAsStateWithLifecycle()
+    val restoreReady by vm.restoreReady.collectAsStateWithLifecycle()
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")) { uri -> uri?.let(vm::exportBackup) }
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importBackup) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    backupMsg?.let { m ->
+        AlertDialog(
+            onDismissRequest = { if (!m.endsWith("…")) vm.backupMessage.value = null },
+            title = { Text("Backup") },
+            text = { Text(m) },
+            confirmButton = { if (!m.endsWith("…")) TextButton({ vm.backupMessage.value = null }) { Text("OK") } },
+        )
+    }
+    if (restoreReady) AlertDialog(
+        onDismissRequest = {},
+        title = { Text("Restore backup?") },
+        text = { Text("Backup from ${vm.restoreDate} is checked and ready. Gym Buddy restarts and replaces everything on this phone with it.") },
+        confirmButton = { TextButton({ restartApp(ctx) }) { Text("Restart & restore") } },
+        dismissButton = { TextButton({ vm.restoreReady.value = false }) { Text("Later") } },
+    )
+    if (logoutOpen) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        AlertDialog(
+            onDismissRequest = { logoutOpen = false },
+            title = { Text("Log out?") },
+            text = {
+                Text(
+                    "Gym Buddy has no online account: everything lives on this phone.\n\n" +
+                        "Keep my history: go back to onboarding; your logs, workouts and photos stay.\n\n" +
+                        "Erase everything: delete all data on this phone (logs, photos, face scans, settings and the downloaded AI model) and start fresh. Gym Buddy restarts at onboarding. This can't be undone.",
+                )
+            },
+            confirmButton = {
+                TextButton({
+                    logoutOpen = false
+                    // clearApplicationUserData() force-stops the app (looks like a crash), so erase by hand and relaunch.
+                    eraseAndRestart(context)
+                }) { Text("Erase everything", color = androidx.compose.ui.graphics.Color(0xFFFF6B6B)) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton({ logoutOpen = false }) { Text("Cancel") }
+                    TextButton({ logoutOpen = false; vm.redoSetup(onRedoSetup) }) { Text("Keep my history") }
+                }
+            },
+        )
+    }
     LazyColumn(
         Modifier.fillMaxSize().background(Gb.spec.background).statusBarsPadding(),
         contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp),
@@ -96,11 +154,51 @@ internal fun SettingsRoute(
         }
         item {
             GbCard {
+                Overline("Voice")
+                ToggleRow("Voice input", "Mic buttons to log food, water and sets, and ask Buddy. Audio is never stored.", s.settings.voiceEnabled) { on -> vm.update { it.copy(voiceEnabled = on) } }
+                Text("Gym voice coach", style = Gb.type.body, color = Gb.spec.text)
+                Text(
+                    when (s.settings.coachVoice) {
+                        com.blez.caloriestracker.core.model.CoachVoice.OFF -> "Silent workouts."
+                        com.blez.caloriestracker.core.model.CoachVoice.MINIMAL -> "Rest countdown and what's next."
+                        com.blez.caloriestracker.core.model.CoachVoice.FULL -> "Adds weights and reps, PRs, superset switches and a recap."
+                    },
+                    style = Gb.type.label, color = Gb.spec.textMuted,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.blez.caloriestracker.core.model.CoachVoice.entries.forEach { m ->
+                        ChoiceChip(m.label, s.settings.coachVoice == m, { vm.update { it.copy(coachVoice = m) } })
+                    }
+                }
+                NavRow(GbIcons.Speaker, "Buddy's voice", "Choose a voice, speed and pitch · ${"%.1f".format(s.settings.speechRate)}×", onVoice)
+            }
+        }
+        item {
+            GbCard {
+                Overline("Look & progress")
+                NavRow(GbIcons.Palette, "Themes", "Theme: " + s.settings.themeId.removePrefix("user:").replaceFirstChar { it.uppercase() } + " · studio, import & export", onThemes)
+                NavRow(GbIcons.Trophy, "Progress", "Level, streak, badges, cards and your year", onProgress)
+                ToggleRow("Weekly report card", "Sunday 7 PM: your grade and tips for next week.", s.settings.weeklyReport) { on -> vm.update { it.copy(weeklyReport = on) } }
+            }
+        }
+        item {
+            GbCard {
+                Overline("Backup")
+                Text("Saves logs, workouts, photos, face scans, settings and themes to one file. AI models aren't included (re-download them).", style = Gb.type.label, color = Gb.spec.textMuted)
+                NavRow(GbIcons.Upload, "Export backup", "Save a .gbbackup file", { exportLauncher.launch("gymbuddy-" + java.time.LocalDate.now() + ".gbbackup") })
+                NavRow(GbIcons.Download, "Import backup", "Replaces what's on this phone", { importLauncher.launch(arrayOf("*/*")) })
+            }
+        }
+        item {
+            GbCard {
                 Overline("App")
                 NavRow(GbIcons.Bell, "Drink-water reminder", if (s.settings.waterReminder.enabled) "Every ${s.settings.waterReminder.intervalMinutes} min" else "Off", onWater)
+                NavRow(GbIcons.Clock, "Alarms & reminders", "Wake-up, workout, meals, sleep", onAlarms)
+                NavRow(GbIcons.Sparkle, "Smart suggestions", if (s.settings.smartEnabled) "On-device AI is on" else "On-device AI · off", onSmart)
                 NavRow(GbIcons.Update, "Check for updates", "v${vm.appInfo.versionName}", onUpdates)
                 ToggleRow("Check for updates on start", "At most once a day, from GitHub Releases.", s.settings.autoCheckUpdates) { on -> vm.update { it.copy(autoCheckUpdates = on) } }
                 NavRow(GbIcons.Undo, "Redo setup", "Change your details, goal and rate", { vm.redoSetup(onRedoSetup) })
+                NavRow(GbIcons.Trash, "Log out", "Start over from onboarding", { logoutOpen = true })
             }
         }
         item {
@@ -140,4 +238,30 @@ private fun NavRow(icon: ImageVector, title: String, subtitle: String, onClick: 
             Text(subtitle, style = Gb.type.label, color = Gb.spec.textMuted)
         }
     }
+}
+
+/** Deletes every local file (databases, DataStore, photos, models, caches) and restarts at onboarding. */
+private fun eraseAndRestart(context: android.content.Context) {
+    val app = context.applicationContext
+    // Stop pending alarms/reminders pointing at data that's about to vanish.
+    runCatching { androidx.core.app.NotificationManagerCompat.from(app).cancelAll() }
+    app.databaseList().forEach { runCatching { app.deleteDatabase(it) } }
+    listOfNotNull(app.filesDir, app.cacheDir, app.noBackupFilesDir, java.io.File(app.applicationInfo.dataDir, "shared_prefs"))
+        .forEach { dir -> dir.listFiles()?.forEach { runCatching { it.deleteRecursively() } } }
+    app.externalCacheDir?.deleteRecursively()
+    app.getExternalFilesDir(null)?.deleteRecursively()
+    val launch = app.packageManager.getLaunchIntentForPackage(app.packageName)
+        ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    if (launch != null) app.startActivity(launch)
+    // A fresh process so no in-memory Room/DataStore copy survives the wipe.
+    Runtime.getRuntime().exit(0)
+}
+
+/** Relaunches in a fresh process (a staged restore is applied on start). If "Later", it applies on the next launch. */
+private fun restartApp(context: android.content.Context) {
+    val app = context.applicationContext
+    app.packageManager.getLaunchIntentForPackage(app.packageName)
+        ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        ?.let(app::startActivity)
+    Runtime.getRuntime().exit(0)
 }

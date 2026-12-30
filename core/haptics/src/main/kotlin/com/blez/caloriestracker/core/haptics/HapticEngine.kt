@@ -23,14 +23,16 @@ class HapticEngine @Inject constructor(@ApplicationContext context: Context) {
     }
 
     @Volatile var intensity: HapticIntensity = HapticIntensity.NORMAL
+    /** Set from the active theme's haptic profile. */
+    @Volatile var themeScale: Float = 1f
 
     private val scale: Float
-        get() = when (intensity) {
+        get() = (themeScale.coerceIn(0.5f, 1.3f) * when (intensity) {
             HapticIntensity.OFF -> 0f
             HapticIntensity.SUBTLE -> 0.45f
             HapticIntensity.NORMAL -> 0.8f
             HapticIntensity.STRONG -> 1f
-        }
+        }).coerceAtMost(1f)
 
     fun play(event: HapticEvent) {
         if (intensity == HapticIntensity.OFF || !vibrator.hasVibrator()) return

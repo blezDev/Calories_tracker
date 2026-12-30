@@ -46,7 +46,20 @@ interface MealDao {
 
     @Query("DELETE FROM meal_entry WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query(
+        "SELECT dateIso, COUNT(*) AS meals, SUM(kcal) AS kcal, SUM(proteinG) AS protein, MIN(loggedAtEpochMs) AS firstMs " +
+            "FROM meal_entry WHERE dateIso BETWEEN :fromIso AND :toIso GROUP BY dateIso",
+    )
+    fun dayStats(fromIso: String, toIso: String): Flow<List<MealDayRow>>
+
+    @Query("SELECT foodName AS name, COUNT(*) AS n FROM meal_entry WHERE dateIso BETWEEN :fromIso AND :toIso GROUP BY foodName ORDER BY n DESC LIMIT :limit")
+    suspend fun topFoods(fromIso: String, toIso: String, limit: Int): List<FoodCountRow>
 }
+
+data class MealDayRow(val dateIso: String, val meals: Int, val kcal: Double, val protein: Double, val firstMs: Long?)
+data class FoodCountRow(val name: String, val n: Int)
+data class WaterDayRow(val dateIso: String, val ml: Int)
 
 @Dao
 interface WaterDao {
@@ -58,6 +71,9 @@ interface WaterDao {
 
     @Query("SELECT COALESCE(SUM(ml), 0) FROM water_log WHERE dateIso = :dateIso")
     suspend fun total(dateIso: String): Int
+
+    @Query("SELECT dateIso, SUM(ml) AS ml FROM water_log WHERE dateIso BETWEEN :fromIso AND :toIso GROUP BY dateIso")
+    fun dayTotals(fromIso: String, toIso: String): Flow<List<WaterDayRow>>
 
     @Insert
     suspend fun insert(log: WaterLogEntity)

@@ -44,8 +44,9 @@ object TargetCalculator {
         GoalType.MAINTAIN, GoalType.RECOMP -> 0.0
     }
 
-    fun targets(p: UserProfile, goal: Goal, proteinFirst: Boolean, extraWaterMl: Int = 0): DailyTargets {
-        val tdee = tdee(p)
+    /** [tdeeOverride]: measured maintenance from your own logs (adaptive TDEE), replacing the formula. */
+    fun targets(p: UserProfile, goal: Goal, proteinFirst: Boolean, extraWaterMl: Int = 0, tdeeOverride: Int? = null): DailyTargets {
+        val tdee = tdeeOverride?.toDouble() ?: tdee(p)
         val rate = safeRate(p, goal)
         var clamped = rate + 1e-9 < abs(goal.weeklyRateKg) && goal.type in setOf(GoalType.LOSE, GoalType.GAIN)
         val raw = when (goal.type) {

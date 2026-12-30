@@ -43,7 +43,7 @@ class OnboardingViewModel @Inject constructor(
             val p = users.profile.first()
             val g = users.goal.first()
             val s = users.settings.first()
-            var d = OnboardingDraft(unit = s.unitSystem, proteinFirst = s.proteinFirst, wakeMinute = s.wakeMinute, sleepMinute = s.sleepMinute, waterReminder = s.waterReminder.enabled)
+            var d = OnboardingDraft(unit = s.unitSystem, proteinFirst = s.proteinFirst, wakeMinute = s.wakeMinute, sleepMinute = s.sleepMinute, waterReminder = s.waterReminder.enabled, use24Hour = s.use24Hour)
             if (p != null) d = d.copy(
                 name = p.name.orEmpty(), ageYears = p.ageYears, sex = p.sex, heightCm = p.heightCm, weightKg = p.weightKg,
                 activity = p.activity, experience = p.experience, trainingDays = p.trainingDaysPerWeek, diet = p.diet,
@@ -97,6 +97,7 @@ class OnboardingViewModel @Inject constructor(
                 unitSystem = d.unit,
                 proteinFirst = d.proteinFirst,
                 wakeMinute = d.wakeMinute,
+                use24Hour = d.use24Hour,
                 sleepMinute = d.sleepMinute,
                 waterReminder = it.waterReminder.copy(
                     enabled = d.waterReminder,

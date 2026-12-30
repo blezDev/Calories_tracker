@@ -40,7 +40,49 @@ data class AppSettings(
     val gymPromptDismissedEpochDay: Long? = null,
     /** Manual rest day toggled on for this day (Home recovery layout). */
     val restDayEpochDay: Long? = null,
+    /** Favourite recipe ids. */
+    val favouriteRecipes: Set<String> = emptySet(),
+    /** On-device AI ("Smart suggestions"). Off until the user picks a model. */
+    val smartEnabled: Boolean = false,
+    /** "nano" for Gemini Nano, a catalogue id, or "import:<file>" for an imported model. */
+    val smartModelId: String? = null,
+    val smartWifiOnly: Boolean = true,
+    val llmBench: Map<String, LlmBench> = emptyMap(),
+    /** Clock style for times shown in the app; false = 12-hour (6:30 AM). */
+    val use24Hour: Boolean = false,
+    /** Mic buttons and voice logging. */
+    val voiceEnabled: Boolean = true,
+    /** Spoken cues during workouts. */
+    val coachVoice: CoachVoice = CoachVoice.OFF,
+    /** Text-to-speech rate, 0.7–1.4. */
+    val speechRate: Float = 1.0f,
+    /** Voice pitch, 0.7–1.3. */
+    val speechPitch: Float = 1.0f,
+    /** Speech engine package (null = the phone's default). */
+    val ttsEngine: String? = null,
+    /** Chosen voice name from that engine (null = best Indian English one). */
+    val ttsVoice: String? = null,
+    /** XP subtracted by each prestige (one entry per star). */
+    val prestigeOffsets: List<Int> = emptyList(),
+    /** Bonus XP by ISO date (e.g. sharing, once a day). */
+    val bonusXp: Map<String, Int> = emptyMap(),
+    /** Level and badges already celebrated; null until first seeded (no party on first launch). */
+    val seenLevel: Int? = null,
+    val seenBadges: Set<String> = emptySet(),
+    /** Sunday-evening report notification. */
+    val weeklyReport: Boolean = true,
+    /** Active theme id (built-in or "user:<id>"). */
+    val themeId: String = "buddy",
+    /** Maintenance kcal measured from your logs (adaptive TDEE); null = formula. */
+    val tdeeOverride: Int? = null,
+    /** Adaptive TDEE suggestion dismissed on this day. */
+    val tdeeDismissedEpochDay: Long? = null,
+    /** Quest ids chosen for a day (adaptive quests), by ISO date; kept ~2 weeks. */
+    val questPicks: Map<String, List<String>> = emptyMap(),
 )
+
+/** Gym voice coach: [MINIMAL] = rest countdown and next up; [FULL] adds set intros, PRs and the recap. */
+enum class CoachVoice(val label: String) { OFF("Off"), MINIMAL("Minimal"), FULL("Full") }
 
 /** Sleep, soreness and energy, each 1 (bad) to 5 (great). [adjust]: the user took the suggested lighter targets. */
 @Serializable

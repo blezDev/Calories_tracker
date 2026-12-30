@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.blez.caloriestracker.core.designsystem.Gb
 
 @Composable
@@ -58,23 +60,34 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         enabled = enabled,
         modifier = modifier.fillMaxWidth().height(56.dp),
         shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Gb.spec.accent,
             contentColor = Gb.spec.onAccent,
             disabledContainerColor = Gb.spec.surfaceHigh,
             disabledContentColor = Gb.spec.textMuted,
         ),
-    ) { Text(text, style = Gb.type.number.copy(fontSize = Gb.type.number.fontSize)) }
+    ) { ButtonLabel(text) }
+}
+
+/** Shared label so primary and secondary buttons line up when placed side by side. */
+@Composable
+private fun ButtonLabel(text: String, color: Color = Color.Unspecified) {
+    Text(
+        text, color = color, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        style = Gb.type.number.copy(fontSize = 16.sp, lineHeight = 20.sp),
+    )
 }
 
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp),
-        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.height(56.dp),
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
         border = BorderStroke(1.5.dp, Gb.spec.outline),
-    ) { Text(text, style = Gb.type.bodyStrong, color = Gb.spec.text) }
+    ) { ButtonLabel(text, Gb.spec.text) }
 }
 
 @Composable
@@ -154,4 +167,16 @@ fun MacroRow(label: String, value: String, fraction: Float, color: Color) {
 @Composable
 fun Overline(text: String, color: Color = Gb.spec.accent) {
     Text(text.uppercase(), style = Gb.type.overline, color = color)
+}
+
+
+/** Opens "Talk to Buddy". Accent-filled so it reads as the quick way in. */
+@Composable
+fun VoiceShortcut(onClick: () -> Unit, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 56.dp) {
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(16.dp)).background(Gb.spec.surface)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Speak to log or ask" },
+        contentAlignment = Alignment.Center,
+    ) { Icon(com.blez.caloriestracker.core.designsystem.GbIcons.Mic, null, tint = Gb.spec.accent) }
 }

@@ -31,6 +31,13 @@ internal class HomeEntry @Inject constructor() : FeatureEntry {
                 onOpenInjuries = { navController.navigate(com.blez.caloriestracker.feature.body.api.InjuriesRoute) },
                 onOpenLogger = { navController.navigate(com.blez.caloriestracker.feature.workout.api.LoggerRoute) },
                 onOpenTrain = { navController.navigate(com.blez.caloriestracker.feature.workout.api.TrainRoute) { launchSingleTop = true } },
+                onOpenRecipe = { navController.navigate(com.blez.caloriestracker.feature.recipes.api.RecipeRoute(it)) },
+                onOpenRecipes = { navController.navigate(com.blez.caloriestracker.feature.recipes.api.RecipesRoute) },
+                onOpenPantry = { navController.navigate(com.blez.caloriestracker.feature.recipes.api.PantryRoute) },
+                onOpenCoach = { navController.navigate(com.blez.caloriestracker.feature.coach.api.CoachRoute()) },
+                onVoice = { navController.navigate(com.blez.caloriestracker.feature.voice.api.VoiceRoute()) },
+                onProgress = { navController.navigate(com.blez.caloriestracker.feature.progress.api.ProgressRoute) },
+                onAlarms = { navController.navigate(com.blez.caloriestracker.feature.alarms.api.AlarmsRoute) },
             )
         }
     }

@@ -18,6 +18,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.padding
 import com.blez.caloriestracker.core.designsystem.Gb
 
 /** Progress ring used for kcal (or protein in protein-first mode). */
@@ -43,8 +45,12 @@ fun ProgressRing(
             drawArc(track, 0f, 360f, false, topLeft, arcSize, style = s)
             drawArc(color, -90f, 360f * animated, false, topLeft, arcSize, style = s)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(centerValue, style = Gb.type.bigNumber, color = Gb.spec.text)
+        Column(Modifier.padding(horizontal = stroke + 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Shrinks to fit wide display fonts (e.g. monospace themes) inside the ring.
+            androidx.compose.foundation.text.BasicText(
+                centerValue, style = Gb.type.bigNumber.copy(color = Gb.spec.text), maxLines = 1,
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = Gb.type.bigNumber.fontSize),
+            )
             Text(centerLabel, style = Gb.type.label, color = Gb.spec.textMuted)
         }
     }

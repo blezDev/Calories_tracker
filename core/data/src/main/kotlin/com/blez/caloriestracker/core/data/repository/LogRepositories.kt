@@ -26,6 +26,14 @@ internal class MealRepositoryImpl @Inject constructor(private val dao: MealDao) 
 
     override suspend fun remove(entryId: Long) = dao.delete(entryId)
 
+    override fun dayLogs(from: LocalDate, to: LocalDate): Flow<List<com.blez.caloriestracker.core.model.DayLog>> =
+        dao.dayStats(from.toString(), to.toString()).map { rows ->
+            rows.map { com.blez.caloriestracker.core.model.DayLog(LocalDate.parse(it.dateIso), it.meals, it.kcal, it.protein, it.firstMs) }
+        }
+
+    override suspend fun topFoods(from: LocalDate, to: LocalDate, limit: Int): List<Pair<String, Int>> =
+        dao.topFoods(from.toString(), to.toString(), limit).map { it.name to it.n }
+
     private fun MealEntryEntity.toModel() = MealEntry(
         id, LocalDate.parse(dateIso), MealType.valueOf(mealType), foodId, foodName, portions, kcal, proteinG, carbsG, fatG, loggedAtEpochMs,
     )
@@ -43,6 +51,8 @@ internal class WaterRepositoryImpl @Inject constructor(private val dao: WaterDao
     override suspend fun removeLast(date: LocalDate) = dao.deleteLast(date.toString())
     override suspend fun lastLogAt(): LocalDateTime? = dao.lastLoggedAt()?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
     override suspend fun totalMlOn(date: LocalDate): Int = dao.total(date.toString())
+    override fun dayTotals(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> =
+        dao.dayTotals(from.toString(), to.toString()).map { rows -> rows.associate { LocalDate.parse(it.dateIso) to it.ml } }
 }
 
 internal class WeightRepositoryImpl @Inject constructor(private val dao: WeighInDao) : WeightRepository {

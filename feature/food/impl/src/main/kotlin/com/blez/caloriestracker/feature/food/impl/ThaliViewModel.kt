@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -48,7 +49,38 @@ class ThaliViewModel @Inject constructor(
     private val logFoods: LogFoods,
     private val time: TimeProvider,
     private val haptics: HapticEngine,
+    private val foodRepo: com.blez.caloriestracker.core.domain.repository.FoodRepository,
 ) : ViewModel() {
+    init {
+        // A food saved by the label scanner comes back here and goes straight onto the plate.
+        viewModelScope.launch {
+            savedState.getStateFlow(SCANNED_FOOD_ID, 0L).collect { id ->
+                if (id <= 0) return@collect
+                savedState[SCANNED_FOOD_ID] = 0L
+                val food = kotlinx.coroutines.withTimeoutOrNull(3_000) {
+                    foodRepo.foods.first { list -> list.any { it.id == id } }.first { it.id == id }
+                } ?: return@collect
+                change(food, 1.0)
+            }
+        }
+        // Dishes confirmed from a meal photo: "id:portions,…".
+        viewModelScope.launch {
+            savedState.getStateFlow(SNAP_FOODS, "").collect { enc ->
+                if (enc.isBlank()) return@collect
+                savedState[SNAP_FOODS] = ""
+                val all = foodRepo.foods.first().associateBy { it.id }
+                val add = enc.split(',').mapNotNull { e ->
+                    val (id, p) = e.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+                    all[id.toLongOrNull()]?.let { f -> f to (p.toDoubleOrNull() ?: 1.0) }
+                }
+                if (add.isNotEmpty()) {
+                    plate.update { cur -> cur + add.associate { (f, p) -> f to ((cur[f] ?: 0.0) + p).coerceAtMost(10.0) } }
+                    haptics.play(HapticEvent.SUCCESS)
+                }
+            }
+        }
+    }
+
     private val route = savedState.toRoute<ThaliRoute>()
     private val query = MutableStateFlow("")
     private val plate = MutableStateFlow<Map<Food, Double>>(emptyMap())
@@ -86,6 +118,8 @@ class ThaliViewModel @Inject constructor(
         plate.value = emptyMap()
         _events.send(Unit)
     }
+
+    companion object { const val SCANNED_FOOD_ID = "scannedFoodId"; const val SNAP_FOODS = "snapFoods" }
 
     private fun guessMeal(t: LocalTime): MealType = when (t.hour) {
         in 4..10 -> MealType.BREAKFAST

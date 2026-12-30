@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
-internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Unit) {
+internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Unit, onRecipes: () -> Unit = {}, onCook: () -> Unit = {}, onVoice: () -> Unit = {}) {
     val day by viewModel.day.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -53,7 +53,18 @@ internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Uni
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Text("Today's food", style = Gb.type.headline, color = Gb.spec.text) }
-            item { PrimaryButton("Build a thali", onClick = { onAdd(null) }) }
+            item {
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PrimaryButton("Build a thali", onClick = { onAdd(null) }, modifier = Modifier.weight(1f))
+                    com.blez.caloriestracker.core.ui.VoiceShortcut(onVoice)
+                }
+            }
+            item {
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    com.blez.caloriestracker.core.ui.SecondaryButton("Recipes", onRecipes, Modifier.weight(1f))
+                    com.blez.caloriestracker.core.ui.SecondaryButton("What can I cook?", onCook, Modifier.weight(1f))
+                }
+            }
             val d = day
             if (d != null) {
                 item {

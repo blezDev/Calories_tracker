@@ -68,6 +68,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.profileinstaller)
     implementation(project(":core:model"))
     implementation(project(":core:common"))
     implementation(project(":core:domain"))
@@ -76,6 +77,8 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:navigation"))
     implementation(project(":core:haptics"))
+    implementation(project(":core:llm"))
+    implementation(project(":core:voice"))
 
     implementation(project(":feature:onboarding:impl"))
     implementation(project(":feature:home:impl"))
@@ -85,6 +88,14 @@ dependencies {
     implementation(project(":feature:updates:impl"))
     implementation(project(":feature:workout:impl"))
     implementation(project(":feature:body:impl"))
+    implementation(project(":feature:grooming:impl"))
+    implementation(project(":feature:alarms:impl"))
+    implementation(project(":feature:progress:impl"))
+    implementation(project(":feature:widgets:impl"))
+    implementation(project(":feature:themes:impl"))
+    implementation(project(":feature:recipes:impl"))
+    implementation(project(":feature:coach:impl"))
+    implementation(project(":feature:voice:impl"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

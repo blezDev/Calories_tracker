@@ -5,4 +5,5 @@ interface ApiKeys {
     val exerciseDb: String
     val unsplash: String
     val pixabay: String
+    val recipeApi: String
 }

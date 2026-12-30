@@ -49,6 +49,8 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
                 onPhotos = { navController.navigate(com.blez.caloriestracker.feature.body.api.PhotosRoute()) },
                 onHeatmap = { navController.navigate(com.blez.caloriestracker.feature.workout.api.HeatmapRoute) },
                 onInjuries = { navController.navigate(com.blez.caloriestracker.feature.body.api.InjuriesRoute) },
+                onGrooming = { navController.navigate(com.blez.caloriestracker.feature.grooming.api.GroomingRoute) },
+                onCoach = { navController.navigate(com.blez.caloriestracker.feature.coach.api.CoachRoute("Talk me through today's workout idea")) },
             )
         }
         builder.composable<com.blez.caloriestracker.feature.workout.api.HeatmapRoute> {
@@ -62,6 +64,7 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
                 onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
                 onFinished = { navController.popBackStack(TrainRoute, inclusive = false) },
                 onPlates = { navController.navigate(PlatesRoute(it)) },
+                onAsk = { navController.navigate(com.blez.caloriestracker.feature.coach.api.CoachRoute(it, send = true)) },
             )
         }
         builder.composable<ExerciseLibraryRoute> {

@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_today_desc">Calories left, macros and streak</string>
+    <string name="widget_water_desc">Glasses today with a +1 button</string>
+    <string name="widget_streak_desc">Level, XP and streak</string>
+</resources>

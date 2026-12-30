@@ -29,7 +29,7 @@ class ObserveDailyTargets @Inject constructor(private val users: UserRepository)
         users.goal,
         users.settings,
     ) { profile, goal, settings ->
-        TargetCalculator.targets(profile, goal ?: maintain(profile), settings.proteinFirst)
+        TargetCalculator.targets(profile, goal ?: maintain(profile), settings.proteinFirst, tdeeOverride = settings.tdeeOverride)
     }
 
     private fun maintain(p: UserProfile) = Goal(GoalType.MAINTAIN, p.weightKg, 0.0)

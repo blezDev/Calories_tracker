@@ -66,6 +66,58 @@ interface BodyPhotoRepository {
     suspend fun delete(photo: com.blez.caloriestracker.core.model.BodyPhoto)
 }
 
+interface RecipeRepository {
+    suspend fun all(): List<com.blez.caloriestracker.core.model.Recipe>
+    suspend fun byId(id: String): com.blez.caloriestracker.core.model.Recipe?
+    /** Cached photo only (no network). */
+    suspend fun cachedPhoto(recipe: com.blez.caloriestracker.core.model.Recipe): com.blez.caloriestracker.core.model.ImageHit?
+    /** Looks a photo up online once (Unsplash, then Pixabay) and caches it. */
+    suspend fun photo(recipe: com.blez.caloriestracker.core.model.Recipe): com.blez.caloriestracker.core.model.ImageHit?
+    /** "Discover more" from RecipeAPI (Indian by default), cached; stays within the free quota. */
+    suspend fun discover(query: String, page: Int, vegOnly: Boolean): com.blez.caloriestracker.core.model.DiscoverPage
+    /** Online search by ingredients for "What can I cook?". */
+    suspend fun discoverByIngredients(keys: Collection<String>, vegOnly: Boolean): com.blez.caloriestracker.core.model.DiscoverPage
+}
+
+/** On-device LLM (Gemini Nano or a downloaded LiteRT-LM model). Every call may return null: callers fall back to rules. */
+interface SmartAssistant {
+    val status: kotlinx.coroutines.flow.Flow<com.blez.caloriestracker.core.model.AssistantStatus>
+    val downloads: kotlinx.coroutines.flow.Flow<Map<String, com.blez.caloriestracker.core.model.ModelDownload>>
+    /** Ids of models on the phone (catalogue ids and "import:<file>"). */
+    val installed: kotlinx.coroutines.flow.Flow<Set<String>>
+    suspend fun catalog(): com.blez.caloriestracker.core.model.LlmCatalog
+    suspend fun profile(): com.blez.caloriestracker.core.model.DeviceProfile
+    fun download(id: String)
+    fun cancel(id: String)
+    suspend fun delete(id: String)
+    /** Copies a .litertlm file the user picked (content:// uri) into app storage. */
+    suspend fun import(uri: String): String?
+    /** Starts Gemini Nano's system download (AICore). */
+    suspend fun downloadNano(): Boolean
+    /** Loads the selected model so the next answer is quick. */
+    suspend fun warmUp()
+    /** One short test: time to first token and tokens per second. */
+    suspend fun benchmark(id: String): com.blez.caloriestracker.core.model.LlmBench?
+    /** Plain text answer within [timeoutMs], or null (off, not loaded, too hot, failed, timed out). */
+    suspend fun generate(prompt: String, system: String? = null, timeoutMs: Long = 5_000): String?
+    /**
+     * Streams the coach's reply to [message] (the text so far, cleaned). [system] carries today's facts;
+     * [fresh] forgets the earlier turns. Completes empty when AI is off or unavailable.
+     */
+    fun chat(system: String, message: String, fresh: Boolean): kotlinx.coroutines.flow.Flow<String>
+    /** Stops the reply being written. */
+    fun stopChat()
+}
+
+interface PantryRepository {
+    val items: kotlinx.coroutines.flow.Flow<List<com.blez.caloriestracker.core.model.PantryItem>>
+    suspend fun add(name: String, quantity: String?, expiresEpochDay: Long?): Long
+    suspend fun update(item: com.blez.caloriestracker.core.model.PantryItem)
+    suspend fun remove(id: Long)
+    /** Removes pantry items used by a cooked recipe. */
+    suspend fun useUp(keys: Collection<String>)
+}
+
 interface InjuryRepository {
     /** Open injuries first, then history. */
     val injuries: kotlinx.coroutines.flow.Flow<List<com.blez.caloriestracker.core.model.Injury>>

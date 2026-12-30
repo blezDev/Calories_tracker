@@ -56,8 +56,18 @@ internal fun HomeRoute(
     onOpenInjuries: () -> Unit,
     onOpenLogger: () -> Unit,
     onOpenTrain: () -> Unit,
+    onOpenRecipe: (String) -> Unit = {},
+    onOpenRecipes: () -> Unit = {},
+    onOpenPantry: () -> Unit = {},
+    onOpenCoach: () -> Unit = {},
+    onVoice: () -> Unit = {},
+    onAlarms: () -> Unit = {},
+    onProgress: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val game by viewModel.game.collectAsStateWithLifecycle()
+    val morning by viewModel.morning.collectAsStateWithLifecycle()
+    val kitchen by viewModel.kitchen.collectAsStateWithLifecycle()
     val checkIns by viewModel.checkIns.collectAsStateWithLifecycle()
     val rest by viewModel.restDay.collectAsStateWithLifecycle()
     HomeScreen(
@@ -65,6 +75,11 @@ internal fun HomeRoute(
         restCard = {
             RestDayCard(rest, onToggle = viewModel::setRestDay, onStart = { viewModel.startMobility(onOpenLogger) }, onTrain = onOpenTrain)
         },
+        kitchenCard = { KitchenCard(kitchen, onOpenRecipe, onOpenRecipes, onOpenPantry) },
+        morningCard = { MorningCard(morning.first, morning.second, onAlarms) },
+        gameCard = { game?.let { GameStrip(it, onProgress) } },
+        onOpenCoach = onOpenCoach,
+        onVoice = onVoice,
     )
 }
 
@@ -80,6 +95,11 @@ internal fun HomeScreen(
     onCheckIn: (Long, Int) -> Unit = { _, _ -> },
     onOpenInjuries: () -> Unit = {},
     restCard: @Composable () -> Unit = {},
+    kitchenCard: @Composable () -> Unit = {},
+    morningCard: @Composable () -> Unit = {},
+    gameCard: @Composable () -> Unit = {},
+    onOpenCoach: () -> Unit = {},
+    onVoice: () -> Unit = {},
 ) {
     val summary = state.summary
     LazyColumn(
@@ -87,21 +107,24 @@ internal fun HomeScreen(
         contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header(state.name, summary, onOpenSettings) }
+        item { Header(state.name, summary, onOpenSettings, onOpenCoach, onVoice) }
+        item(key = "game") { gameCard() }
+        item(key = "morning") { morningCard() }
         item(key = "rest-day") { restCard() }
         items(checkIns.size, key = { "injury-${checkIns[it].id}" }) { InjuryCheckInCard(checkIns[it], onCheckIn, onOpenInjuries) }
         if (summary != null) {
             item { TargetCard(summary, state.proteinFirst) }
             item { WaterCard(summary, state.glassMl, onAddGlass, onRemoveGlass, onOpenWater) }
             item { MealsCard(summary, onAddFood) }
+            item(key = "kitchen") { kitchenCard() }
         }
     }
 }
 
 @Composable
-private fun Header(name: String?, summary: DaySummary?, onOpenSettings: () -> Unit) {
+private fun Header(name: String?, summary: DaySummary?, onOpenSettings: () -> Unit, onOpenCoach: () -> Unit, onVoice: () -> Unit) {
     val hour = LocalTime.now().hour
-    val greeting = when (hour) { in 4..11 -> "Good morning"; in 12..16 -> "Good afternoon"; else -> "Good evening" }
+    val greeting = when (hour) { in 4..11 -> "Good morning"; in 12..16 -> "Good afternoon"; in 17..23 -> "Good evening"; else -> "Up late" }
     val mood = when {
         summary == null -> BuddyMood.HAPPY
         summary.kcalLeft < -150 -> BuddyMood.SAD
@@ -109,14 +132,31 @@ private fun Header(name: String?, summary: DaySummary?, onOpenSettings: () -> Un
         summary.eaten.kcal > 0 -> BuddyMood.CHEER
         else -> BuddyMood.HAPPY
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        BuddyMascot(mood, size = 52.dp)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BuddyMascot(mood, size = 44.dp)
         Column(Modifier.weight(1f)) {
-            Text(if (name.isNullOrBlank()) greeting else "$greeting, $name", style = Gb.type.title, color = Gb.spec.text)
+            // First name only (skipping initials like "M."), so the header stays on one or two lines.
+            val first = name?.split(' ', '.')?.firstOrNull { it.length > 1 } ?: name
+            Text(
+                if (first.isNullOrBlank()) greeting else "$greeting, $first", style = Gb.type.title, color = Gb.spec.text,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
             Text(buddyLine(summary), style = Gb.type.label, color = Gb.spec.textMuted)
         }
         Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Gb.spec.surface)
+            Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(Gb.spec.surface)
+                .clickable(role = Role.Button, onClick = onVoice)
+                .semantics { contentDescription = "Talk to Buddy" },
+            contentAlignment = Alignment.Center,
+        ) { Icon(GbIcons.Mic, null, tint = Gb.spec.accent) }
+        Box(
+            Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(Gb.spec.surface)
+                .clickable(role = Role.Button, onClick = onOpenCoach)
+                .semantics { contentDescription = "Ask your coach" },
+            contentAlignment = Alignment.Center,
+        ) { Icon(GbIcons.Chat, null, tint = Gb.spec.accent) }
+        Box(
+            Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(Gb.spec.surface)
                 .clickable(role = Role.Button, onClick = onOpenSettings)
                 .semantics { contentDescription = "Settings" },
             contentAlignment = Alignment.Center,
@@ -326,5 +366,46 @@ private fun RecoveryLine(title: String, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, style = Gb.type.bodyStrong, color = Gb.spec.text, modifier = Modifier.width(84.dp))
         Text(text, style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f))
+    }
+}
+
+/** Morning briefing after the wake-up alarm; otherwise a slim "next alarm" row. */
+@Composable
+private fun MorningCard(briefing: String?, next: String?, onAlarms: () -> Unit) {
+    if (briefing != null) {
+        com.blez.caloriestracker.core.ui.GbCard(Modifier.clickable(onClick = onAlarms)) {
+            com.blez.caloriestracker.core.ui.Overline("Morning briefing")
+            Text(briefing, style = Gb.type.body, color = Gb.spec.text)
+        }
+        return
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Gb.spec.surface)
+            .clickable(role = Role.Button, onClick = onAlarms).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(GbIcons.Clock, null, tint = Gb.spec.accent, modifier = Modifier.size(22.dp))
+        Text(next?.let { "Next alarm $it" } ?: "Set a wake-up alarm for a morning briefing", style = Gb.type.body, color = Gb.spec.text, modifier = Modifier.weight(1f))
+        Text("›", style = Gb.type.title, color = Gb.spec.textMuted)
+    }
+}
+
+/** Level, XP, streak and today's quests in one tap-through row. */
+@Composable
+private fun GameStrip(g: com.blez.caloriestracker.core.domain.calc.GameState, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Gb.spec.surface)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Gb.spec.accent), contentAlignment = Alignment.Center) {
+            Text("${g.level}", style = Gb.type.number, color = Gb.spec.onAccent)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Level ${g.level} · ${g.quests.count { it.done }}/3 quests", style = Gb.type.bodyStrong, color = Gb.spec.text)
+            com.blez.caloriestracker.core.ui.ProgressBar(g.xpInLevel / g.xpForNext.toFloat(), Gb.spec.accent)
+        }
+        Icon(GbIcons.Flame, null, tint = if (g.streak > 0) Gb.spec.warning else Gb.spec.textMuted, modifier = Modifier.size(20.dp))
+        Text("${g.streak}", style = Gb.type.number, color = Gb.spec.text)
     }
 }

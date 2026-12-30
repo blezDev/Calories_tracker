@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var overlays: Set<@JvmSuppressWildcards AppOverlay>
     @Inject lateinit var users: UserRepository
     @Inject lateinit var haptics: HapticEngine
+    @Inject lateinit var themes: com.blez.caloriestracker.core.designsystem.ThemeSource
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Dark UI everywhere, so always light system-bar icons.
@@ -47,7 +48,9 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            GymBuddyTheme {
+            val spec by themes.current.collectAsStateWithLifecycle(initialValue = (themes.current as? kotlinx.coroutines.flow.StateFlow)?.value ?: com.blez.caloriestracker.core.designsystem.Themes.Buddy)
+            androidx.compose.runtime.LaunchedEffect(spec.hapticScale) { haptics.themeScale = spec.hapticScale }
+            GymBuddyTheme(spec) {
                 val complete by users.onboardingComplete.collectAsStateWithLifecycle(initialValue = null)
                 Box(Modifier.fillMaxSize().background(Gb.spec.background)) {
                     val done = complete ?: return@Box

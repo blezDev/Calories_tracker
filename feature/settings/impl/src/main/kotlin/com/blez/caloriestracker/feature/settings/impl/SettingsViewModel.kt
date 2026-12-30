@@ -32,7 +32,34 @@ class SettingsViewModel @Inject constructor(
     targets: ObserveDailyTargets,
     private val haptics: HapticEngine,
     val appInfo: AppInfo,
+    private val voice: com.blez.caloriestracker.core.voice.VoiceOutput,
+    private val backup: com.blez.caloriestracker.core.domain.repository.BackupRepository,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
+    /** Backup progress/result shown in a dialog; [restoreReady] asks to restart. */
+    val backupMessage = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    val restoreReady = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    fun exportBackup(uri: android.net.Uri) = viewModelScope.launch {
+        backupMessage.value = "Saving backup…"
+        backupMessage.value = runCatching {
+            val bytes = context.contentResolver.openOutputStream(uri)?.use { backup.export(it) } ?: error("Couldn't open the file")
+            "Backup saved (%.1f MB). Keep it somewhere safe, like Google Drive.".format(bytes / 1_048_576.0)
+        }.getOrElse { "Backup failed: ${it.message}" }
+    }
+
+    fun importBackup(uri: android.net.Uri) = viewModelScope.launch {
+        backupMessage.value = "Checking backup…"
+        val r = runCatching { context.contentResolver.openInputStream(uri)?.use { backup.import(it) } ?: error("Couldn't open the file") }
+            .getOrElse { Result.failure(it) }
+        r.onSuccess { date -> backupMessage.value = null; restoreReady.value = true; restoreDate = date }
+            .onFailure { backupMessage.value = "Restore failed: ${it.message}" }
+    }
+    var restoreDate: String = ""
+        private set
+
+    fun testVoice() = voice.speak("Set 2 of 4. 60 kilos, 8 reps. You've got this.")
+
     val state: StateFlow<SettingsUiState> = combine(users.settings, users.profile, users.goal, targets()) { s, p, g, t ->
         SettingsUiState(s, p, g, t)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())

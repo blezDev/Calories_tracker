@@ -8,6 +8,12 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,7 +37,21 @@ fun GymBuddyNavHost(startDestination: Any, entries: Set<FeatureEntry>, showBotto
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
-            NavHost(navController, startDestination = startDestination) {
+            // Quick, light transitions: the default is a slow 700 ms cross-fade.
+            fun isTab(d: androidx.navigation.NavDestination) = tabs.any { t -> d.hierarchy.any { it.hasRoute(t.route::class) } }
+            NavHost(
+                navController, startDestination = startDestination,
+                enterTransition = {
+                    if (isTab(initialState.destination) && isTab(targetState.destination)) fadeIn(tween(150))
+                    else slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 10 } + fadeIn(tween(200))
+                },
+                exitTransition = { fadeOut(tween(120)) },
+                popEnterTransition = { fadeIn(tween(180)) },
+                popExitTransition = {
+                    if (isTab(initialState.destination) && isTab(targetState.destination)) fadeOut(tween(120))
+                    else slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { it / 10 } + fadeOut(tween(160))
+                },
+            ) {
                 entries.forEach { it.register(this, navController) }
             }
         }

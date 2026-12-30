@@ -79,19 +79,24 @@ internal fun TrainScreen(
     onPhotos: () -> Unit,
     onHeatmap: () -> Unit,
     onInjuries: () -> Unit = {},
+    onGrooming: () -> Unit = {},
+    onCoach: () -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val idea by vm.idea.collectAsStateWithLifecycle()
     val injuries by vm.openInjuries.collectAsStateWithLifecycle()
     val nudges by vm.nudges.collectAsStateWithLifecycle()
     var cardioOpen by remember { mutableStateOf(false) }
     if (cardioOpen) CardioDialog(onDismiss = { cardioOpen = false }, onSave = { t, m, d -> vm.logCardio(t, m, d); cardioOpen = false })
     val readiness by vm.readinessToday.collectAsStateWithLifecycle()
+    val sleepHours by vm.sleepHours.collectAsStateWithLifecycle()
     // A start waits for today's check-in; "Change" reopens it without starting.
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     var checkOpen by remember { mutableStateOf(false) }
     val gate: (() -> Unit) -> Unit = { action -> if (readiness == null) { pending = action; checkOpen = true } else action() }
     if (checkOpen) ReadinessDialog(
         initial = readiness,
+        sleepHours = sleepHours,
         startsWorkout = pending != null,
         onDismiss = { checkOpen = false; pending = null },
         onDone = { sleep, sore, energy, adjust, go ->
@@ -194,6 +199,9 @@ internal fun TrainScreen(
                 }
             }
         }
+        if (s.active == null) idea?.let { i ->
+            item(key = "idea") { IdeaCard(i, onStart = { gate { vm.startIdea(i, onResume) } }, onCoach = onCoach) }
+        }
         item {
             GbCard {
                 Overline("This week")
@@ -276,6 +284,22 @@ internal fun TrainScreen(
                         },
                         style = Gb.type.label, color = Gb.spec.textMuted,
                     )
+                }
+                Text("›", style = Gb.type.title, color = Gb.spec.textMuted)
+            }
+        }
+        item {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GbHues.Photos.copy(alpha = 0.12f))
+                    .clickable(onClick = onGrooming).padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(GbHues.Photos), contentAlignment = Alignment.Center) {
+                    Icon(GbIcons.Sparkle, null, tint = Color(0xFF111111), modifier = Modifier.size(20.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Face card", style = Gb.type.bodyStrong, color = Gb.spec.text)
+                    Text("Face shape, hairstyles, beard and a simple routine", style = Gb.type.label, color = Gb.spec.textMuted)
                 }
                 Text("›", style = Gb.type.title, color = Gb.spec.textMuted)
             }
@@ -476,11 +500,14 @@ private fun ReadinessLine(r: com.blez.caloriestracker.core.model.Readiness?, onC
 @Composable
 private fun ReadinessDialog(
     initial: com.blez.caloriestracker.core.model.Readiness?,
+    sleepHours: Double? = null,
     startsWorkout: Boolean,
     onDismiss: () -> Unit,
     onDone: (sleep: Int, soreness: Int, energy: Int, adjust: Boolean, start: Boolean) -> Unit,
 ) {
-    var sleep by remember { mutableStateOf(initial?.sleep ?: 0) }
+    // Pre-filled from the sleep log (Going to bed + wake-up alarm) when there is one.
+    val fromLog = sleepHours?.let { h -> when { h < 5 -> 1; h < 6 -> 2; h < 7 -> 3; h < 8 -> 4; else -> 5 } }
+    var sleep by remember { mutableStateOf(initial?.sleep ?: fromLog ?: 0) }
     var sore by remember { mutableStateOf(initial?.soreness ?: 0) }
     var energy by remember { mutableStateOf(initial?.energy ?: 0) }
     val done = sleep > 0 && sore > 0 && energy > 0
@@ -492,6 +519,7 @@ private fun ReadinessDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 ScaleRow("Sleep", "Awful", "Great", sleep) { sleep = it }
+                if (sleepHours != null) Text("From your sleep log: ${"%.1f".format(sleepHours)} h last night", style = Gb.type.label, color = Gb.spec.textMuted)
                 ScaleRow("Soreness", "Very sore", "Fresh", sore) { sore = it }
                 ScaleRow("Energy", "Drained", "Buzzing", energy) { energy = it }
                 if (r != null && level != null) {
@@ -543,6 +571,50 @@ private fun ScaleRow(label: String, low: String, high: String, value: Int, onPic
                     contentAlignment = Alignment.Center,
                 ) { Text("$n", style = Gb.type.bodyStrong, color = if (on) Gb.spec.onAccent else Gb.spec.text) }
             }
+        }
+    }
+}
+
+
+/** Buddy's pick: rules choose the exercises from your week; the AI (if on) orders them and says why. */
+@Composable
+private fun IdeaCard(idea: com.blez.caloriestracker.core.domain.calc.WorkoutIdea, onStart: () -> Unit, onCoach: () -> Unit) {
+    GbCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (idea.why != null) Icon(com.blez.caloriestracker.core.designsystem.GbIcons.Sparkle, null, tint = Gb.spec.accent, modifier = Modifier.size(16.dp))
+            Overline("Buddy's pick · fits your week")
+        }
+        Text(idea.title, style = Gb.type.title, color = Gb.spec.text)
+        Text(
+            idea.why ?: "Built from what you've trained least this week${if (idea.skipped.isNotEmpty()) ", skipping what's still recovering" else ""}.",
+            style = Gb.type.label, color = Gb.spec.textMuted,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            idea.exercises.forEachIndexed { n, e ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(
+                        Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(Gb.spec.surfaceHigh),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("${n + 1}", style = Gb.type.label, color = Gb.spec.text) }
+                    Column(Modifier.weight(1f)) {
+                        Text(e.exercise.name.replaceFirstChar { it.uppercase() }, style = Gb.type.bodyStrong, color = Gb.spec.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(e.reason, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        if (idea.skipped.isNotEmpty() || idea.avoidedForInjury > 0) {
+            Text(
+                listOfNotNull(
+                    idea.skipped.takeIf { it.isNotEmpty() }?.let { "Resting: ${it.joinToString { g -> g.label.lowercase() }}" },
+                    idea.avoidedForInjury.takeIf { it > 0 }?.let { "$it exercises skipped for your injury" },
+                ).joinToString(" · "),
+                style = Gb.type.label, color = Gb.spec.textMuted,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton("Start this", onStart, Modifier.weight(1f))
+            SecondaryButton("Ask coach", onCoach, Modifier.weight(1f))
         }
     }
 }

@@ -21,10 +21,35 @@ internal class FoodEntry @Inject constructor() : FeatureEntry {
 
     override fun register(builder: NavGraphBuilder, navController: NavHostController) {
         builder.composable<FoodRoute> {
-            FoodLogRoute(hiltViewModel(), onAdd = { navController.navigate(ThaliRoute(it?.name)) })
+            FoodLogRoute(
+                hiltViewModel(), onAdd = { navController.navigate(ThaliRoute(it?.name)) },
+                onRecipes = { navController.navigate(com.blez.caloriestracker.feature.recipes.api.RecipesRoute) },
+                onCook = { navController.navigate(com.blez.caloriestracker.feature.recipes.api.WhatCanICookRoute()) },
+                onVoice = { navController.navigate(com.blez.caloriestracker.feature.voice.api.VoiceRoute("FOOD")) },
+            )
         }
         builder.composable<ThaliRoute> {
-            ThaliRoute(hiltViewModel(), onBack = { navController.popBackStack() })
+            ThaliRoute(hiltViewModel(), onBack = { navController.popBackStack() }, onScan = { navController.navigate(com.blez.caloriestracker.feature.food.api.ScanLabelRoute) }, onSnap = { navController.navigate(com.blez.caloriestracker.feature.food.api.SnapMealRoute) })
+        }
+        builder.composable<com.blez.caloriestracker.feature.food.api.SnapMealRoute> {
+            com.blez.caloriestracker.feature.food.impl.snap.SnapMealScreen(
+                hiltViewModel(),
+                onBack = { navController.popBackStack() },
+                onAdd = { enc ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(ThaliViewModel.SNAP_FOODS, enc)
+                    navController.popBackStack()
+                },
+            )
+        }
+        builder.composable<com.blez.caloriestracker.feature.food.api.ScanLabelRoute> {
+            com.blez.caloriestracker.feature.food.impl.label.LabelScanScreen(
+                hiltViewModel(),
+                onBack = { navController.popBackStack() },
+                onSaved = { id ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(ThaliViewModel.SCANNED_FOOD_ID, id)
+                    navController.popBackStack()
+                },
+            )
         }
     }
 }

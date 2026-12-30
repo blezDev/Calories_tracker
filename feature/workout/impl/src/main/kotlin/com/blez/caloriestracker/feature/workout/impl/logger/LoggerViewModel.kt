@@ -69,7 +69,18 @@ class LoggerViewModel @Inject constructor(
     private val users: com.blez.caloriestracker.core.domain.repository.UserRepository,
     private val haptics: com.blez.caloriestracker.core.haptics.HapticEngine,
     private val injuryRepo: com.blez.caloriestracker.core.domain.repository.InjuryRepository,
+    private val voiceOut: com.blez.caloriestracker.core.voice.VoiceOutput,
 ) : ViewModel() {
+    /** A spoken set waiting for "Save" (voice never logs blindly). */
+    data class VoiceProposal(val heard: String, val title: String, val lines: List<String>, val sets: List<LoggedSet>)
+    val voiceProposal = MutableStateFlow<VoiceProposal?>(null)
+    private val _voiceNote = Channel<String>(Channel.BUFFERED)
+    /** Short feedback for quick commands ("Rest skipped"). */
+    val voiceNote = _voiceNote.receiveAsFlow()
+    private val _ask = Channel<String>(Channel.BUFFERED)
+    /** Open questions go to the coach. */
+    val ask = _ask.receiveAsFlow()
+
     private val ghostSession = MutableStateFlow<WorkoutWithSets?>(null)
     private var ghostFor: Long? = null
     private var wasAhead = false
@@ -147,6 +158,76 @@ class LoggerViewModel @Inject constructor(
     }
 
     fun update(set: LoggedSet) = viewModelScope.launch { workouts.updateSet(set) }
+
+    /** "bench 60 kg 8 reps", "done", "skip rest", "add 30 seconds", "add 5 kilos". */
+    fun voice(text: String) = viewModelScope.launch {
+        val w = workouts.activeNow() ?: run { note("Start a workout first"); return@launch }
+        val open = w.sets.filter { !it.completed }
+        val nextSet = com.blez.caloriestracker.core.domain.calc.Supersets.next(w.sets)
+        when (val i = com.blez.caloriestracker.core.domain.calc.VoiceIntentParser.parse(text, com.blez.caloriestracker.core.domain.calc.VoiceContext.WORKOUT)) {
+            com.blez.caloriestracker.core.domain.calc.VoiceIntent.CompleteSet -> {
+                val n = nextSet ?: run { note("All sets are done"); return@launch }
+                toggle(n)
+                note("${n.exerciseName}, set ${n.setIndex + 1} done")
+            }
+            com.blez.caloriestracker.core.domain.calc.VoiceIntent.SkipRest -> { manager.skipRest(); note("Rest skipped") }
+            is com.blez.caloriestracker.core.domain.calc.VoiceIntent.AddRest -> { manager.addRest(i.seconds); note("Added ${i.seconds} seconds of rest") }
+            is com.blez.caloriestracker.core.domain.calc.VoiceIntent.AddWeight -> {
+                val n = nextSet ?: return@launch
+                val kg = ((n.weightKg ?: 0.0) + i.kg)
+                workouts.updateSet(n.copy(weightKg = kg))
+                note("Next set: ${fmtKg(kg)} kilos")
+            }
+            com.blez.caloriestracker.core.domain.calc.VoiceIntent.NextExercise -> {
+                val currentOrder = nextSet?.exerciseOrder
+                val after = open.filter { currentOrder == null || it.exerciseOrder > currentOrder }.minByOrNull { it.exerciseOrder * 100 + it.setIndex }
+                note(after?.let { "Next up: ${it.exerciseName}" } ?: "That's the last exercise")
+            }
+            is com.blez.caloriestracker.core.domain.calc.VoiceIntent.LogSet -> {
+                val target = i.exercise?.let { name -> matchExercise(name, w.sets) }
+                if (i.exercise != null && target == null) { note("“${i.exercise}” isn't in this workout. Add it first."); return@launch }
+                val candidates = open.filter { target == null || it.exerciseOrder == target }
+                    .sortedWith(compareBy({ it.exerciseOrder != (nextSet?.exerciseOrder ?: -1) && target == null }, { it.exerciseOrder }, { it.setIndex }))
+                val picked = candidates.take(i.sets)
+                if (picked.isEmpty()) { note("No open sets left there"); return@launch }
+                val filled = picked.map { s -> s.copy(weightKg = i.weightKg ?: s.weightKg, reps = i.reps ?: s.reps) }
+                voiceProposal.value = VoiceProposal(
+                    heard = text,
+                    title = filled.first().exerciseName,
+                    lines = filled.map { s -> "Set ${s.setIndex + 1}: " + listOfNotNull(s.weightKg?.let { "${fmtKg(it)} kg" }, s.reps?.let { "$it reps" }).joinToString(" × ").ifEmpty { "as planned" } },
+                    sets = filled,
+                )
+            }
+            is com.blez.caloriestracker.core.domain.calc.VoiceIntent.Ask -> _ask.send(i.text)
+            else -> note("Log food and water from Home or Food")
+        }
+    }
+
+    fun confirmVoice() = viewModelScope.launch {
+        val p = voiceProposal.value ?: return@launch
+        voiceProposal.value = null
+        p.sets.forEach { s -> workouts.updateSet(s); toggle(s).join() }
+        note("Logged ${p.sets.size} ${if (p.sets.size == 1) "set" else "sets"} of ${p.title}")
+    }
+
+    fun dismissVoice() { voiceProposal.value = null }
+
+    private suspend fun note(text: String) {
+        _voiceNote.send(text)
+        if (users.settings.first().coachVoice != com.blez.caloriestracker.core.model.CoachVoice.OFF) voiceOut.speak(text)
+    }
+
+    /** Best word-overlap match among this workout's exercises ("bench" → Barbell Bench Press). */
+    private fun matchExercise(said: String, sets: List<LoggedSet>): Int? {
+        val words = said.lowercase().split(' ').filter { it.length >= 3 }
+        if (words.isEmpty()) return null
+        return sets.distinctBy { it.exerciseOrder }.map { s ->
+            val name = s.exerciseName.lowercase()
+            s.exerciseOrder to words.count { w -> name.contains(w) || name.split(' ').any { it.startsWith(w.take(4)) } }
+        }.filter { it.second > 0 }.maxByOrNull { it.second }?.first
+    }
+
+    private fun fmtKg(kg: Double) = if (kg % 1.0 == 0.0) "${kg.toInt()}" else "%.1f".format(kg)
 
     fun toggle(set: LoggedSet) = viewModelScope.launch {
         if (set.completed) {

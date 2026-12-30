@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "themes": [
+    {
+      "id": "monsoon",
+      "name": "Monsoon",
+      "file": "monsoon.gbtheme",
+      "sha256": "1a3312be722db3dfc9cb0277188949900cbec990c277c865ab02e697a4641ff1",
+      "size": 400,
+      "accent": "#4FD1C5",
+      "background": "#0B1416"
+    },
+    {
+      "id": "diwali",
+      "name": "Diwali Glow",
+      "file": "diwali.gbtheme",
+      "sha256": "31db792ef29c3fc8c8abf43e13a018fd3ae40808954011c132eebeb6d1b79cd9",
+      "size": 401,
+      "accent": "#FFB627",
+      "background": "#1A0E14"
+    },
+    {
+      "id": "ice",
+      "name": "Iron Ice",
+      "file": "ice.gbtheme",
+      "sha256": "836c6be9a1b4696e211c0492e1381dcceedfbe8cc8d20b0413029a45f9e027fc",
+      "size": 396,
+      "accent": "#A0C4FF",
+      "background": "#0E1116"
+    }
+  ]
+}

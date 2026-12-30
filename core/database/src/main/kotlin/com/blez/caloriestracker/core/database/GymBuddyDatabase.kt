@@ -31,17 +31,18 @@ import com.blez.caloriestracker.core.database.entity.WeighInEntity
  * 3 – body_photo (auto-migration: new table only)
  * 4 – injury, injury_checkin (auto-migration: new tables only)
  * 5 – workout_set.supersetGroup (auto-migration: nullable column)
+ * 6 – pantry_item (auto-migration: new table only)
  */
 @Database(
     entities = [
         FoodEntity::class, MealEntryEntity::class, WaterLogEntity::class, WeighInEntity::class,
         WorkoutSessionEntity::class, WorkoutSetEntity::class, PersonalRecordEntity::class,
         ApiCacheEntity::class, ImageLookupEntity::class, BodyPhotoEntity::class,
-        InjuryEntity::class, InjuryCheckInEntity::class,
+        InjuryEntity::class, InjuryCheckInEntity::class, com.blez.caloriestracker.core.database.entity.PantryEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
 )
 abstract class GymBuddyDatabase : RoomDatabase() {
     abstract fun foodDao(): FoodDao
@@ -53,4 +54,5 @@ abstract class GymBuddyDatabase : RoomDatabase() {
     abstract fun apiCacheDao(): ApiCacheDao
     abstract fun bodyPhotoDao(): BodyPhotoDao
     abstract fun injuryDao(): com.blez.caloriestracker.core.database.dao.InjuryDao
+    abstract fun pantryDao(): com.blez.caloriestracker.core.database.dao.PantryDao
 }

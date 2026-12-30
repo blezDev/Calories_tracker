@@ -4,6 +4,9 @@ plugins {
 
 dependencies {
     api(project(":feature:workout:api"))
+    implementation(project(":feature:coach:api"))
+    implementation(project(":core:voice"))
+    implementation(project(":feature:grooming:api"))
     implementation(project(":feature:body:api"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.coil.compose)

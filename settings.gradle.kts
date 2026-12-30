@@ -39,9 +39,13 @@ include(":core:designsystem")
 include(":core:ui")
 include(":core:navigation")
 include(":core:haptics")
+include(":core:llm")
+include(":core:voice")
+
+include(":feature:widgets:impl")
 
 // Features (api + impl)
-listOf("onboarding", "home", "food", "hydration", "settings", "updates", "workout", "body").forEach { feature ->
+listOf("onboarding", "home", "food", "hydration", "settings", "updates", "workout", "body", "recipes", "coach", "voice", "grooming", "alarms", "progress", "themes").forEach { feature ->
     include(":feature:$feature:api")
     include(":feature:$feature:impl")
 }

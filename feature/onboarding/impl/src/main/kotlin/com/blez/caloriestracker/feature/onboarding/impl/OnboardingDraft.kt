@@ -18,6 +18,8 @@ data class OnboardingDraft(
     val heightCm: Double = 170.0,
     val weightKg: Double = 75.0,
     val unit: UnitSystem = UnitSystem.METRIC,
+    /** Height shown in feet and inches; separate from [unit] because many people use kg with ft. */
+    val heightInFeet: Boolean = false,
     val goalType: GoalType = GoalType.LOSE,
     val targetKg: Double = 70.0,
     val weeklyRate: Double = 0.5,
@@ -31,6 +33,7 @@ data class OnboardingDraft(
     val wakeMinute: Int = 6 * 60 + 30,
     val sleepMinute: Int = 22 * 60 + 30,
     val waterReminder: Boolean = true,
+    val use24Hour: Boolean = false,
 ) {
     fun profile() = UserProfile(
         name = name.trim().ifBlank { null },

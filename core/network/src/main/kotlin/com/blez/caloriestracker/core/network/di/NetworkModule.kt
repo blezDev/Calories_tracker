@@ -71,6 +71,17 @@ object NetworkModule {
         json,
     ).create(ExerciseDbApi::class.java)
 
+    /** The RecipeAPI key goes only to recipeapi.io. */
+    @Provides
+    @Singleton
+    fun recipeApi(client: OkHttpClient, json: Json, keys: ApiKeys): com.blez.caloriestracker.core.network.recipeapi.RecipeApi = retrofit(
+        com.blez.caloriestracker.core.network.recipeapi.RecipeApi.BASE_URL,
+        client.newBuilder().addInterceptor { chain ->
+            chain.proceed(chain.request().newBuilder().header("Authorization", "Bearer ${keys.recipeApi}").header("Accept", "application/json").build())
+        }.build(),
+        json,
+    ).create(com.blez.caloriestracker.core.network.recipeapi.RecipeApi::class.java)
+
     @Provides
     @Singleton
     fun unsplashApi(client: OkHttpClient, json: Json): UnsplashApi =

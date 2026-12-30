@@ -33,8 +33,11 @@ internal class WaterReminderReceiver : BroadcastReceiver() {
     @Inject lateinit var time: TimeProvider
     @Inject lateinit var notifier: WaterNotifier
     @Inject lateinit var scheduler: WaterReminderSchedulerImpl
+    @Inject lateinit var workouts: com.blez.caloriestracker.core.domain.repository.WorkoutRepository
 
     override fun onReceive(context: Context, intent: Intent) = doAsync {
+        // Paused during a live workout: the coach handles water between sets.
+        if (workouts.activeNow() != null) { scheduler.scheduleNext(behind = false); return@doAsync }
         val settings = users.settings.first().waterReminder
         val target = targets().first().waterMl
         val consumed = water.totalMlOn(time.today())

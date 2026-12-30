@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gym Buddy icon: a smiling kettlebell. The face is cut out, so the background shows through. Inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M42,52 C42,29 66,29 66,52" />
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M33,64 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z M44.4,62 a2.6,3.3 0 1,0 5.2,0 a2.6,3.3 0 1,0 -5.2,0 Z M58.4,62 a2.6,3.3 0 1,0 5.2,0 a2.6,3.3 0 1,0 -5.2,0 Z M47.5,69.5 Q54,77.5 60.5,69.5 Q54,72.5 47.5,69.5 Z" />
+</vector>

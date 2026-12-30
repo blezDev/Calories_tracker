@@ -32,6 +32,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal abstract class DataModule {
     @Binds @Singleton abstract fun user(impl: UserRepositoryImpl): UserRepository
+    @Binds @Singleton abstract fun backup(impl: com.blez.caloriestracker.core.data.repository.BackupRepositoryImpl): com.blez.caloriestracker.core.domain.repository.BackupRepository
     @Binds @Singleton abstract fun food(impl: FoodRepositoryImpl): FoodRepository
     @Binds @Singleton abstract fun meal(impl: MealRepositoryImpl): MealRepository
     @Binds @Singleton abstract fun water(impl: WaterRepositoryImpl): WaterRepository
@@ -40,6 +41,8 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun exercises(impl: com.blez.caloriestracker.core.data.repository.ExerciseRepositoryImpl): com.blez.caloriestracker.core.domain.repository.ExerciseRepository
     @Binds @Singleton abstract fun workouts(impl: com.blez.caloriestracker.core.data.repository.WorkoutRepositoryImpl): com.blez.caloriestracker.core.domain.repository.WorkoutRepository
 
+    @Binds @Singleton abstract fun recipes(impl: com.blez.caloriestracker.core.data.repository.RecipeRepositoryImpl): com.blez.caloriestracker.core.domain.repository.RecipeRepository
+    @Binds @Singleton abstract fun pantry(impl: com.blez.caloriestracker.core.data.repository.PantryRepositoryImpl): com.blez.caloriestracker.core.domain.repository.PantryRepository
     @Binds @Singleton abstract fun injuries(impl: com.blez.caloriestracker.core.data.repository.InjuryRepositoryImpl): com.blez.caloriestracker.core.domain.repository.InjuryRepository
     @Binds @Singleton abstract fun bodyPhotos(impl: com.blez.caloriestracker.core.data.repository.BodyPhotoRepositoryImpl): com.blez.caloriestracker.core.domain.repository.BodyPhotoRepository
 

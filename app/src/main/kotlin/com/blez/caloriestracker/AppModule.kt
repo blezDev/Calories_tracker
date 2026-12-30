@@ -26,5 +26,6 @@ object AppModule {
         override val exerciseDb = BuildConfig.EXERCISEDB_API_KEY
         override val unsplash = BuildConfig.UNSPLASH_ACCESS_KEY
         override val pixabay = BuildConfig.PIXABAY_API_KEY
+        override val recipeApi = BuildConfig.RECIPE_API_KEY
     }
 }

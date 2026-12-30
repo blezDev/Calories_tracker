@@ -1,0 +1,81 @@
+{
+ "version": 1,
+ "tiers": {
+  "sRamGb": 12,
+  "aRamGb": 8,
+  "bRamGb": 6,
+  "cRamGb": 4
+ },
+ "minTokensPerSec": 8.0,
+ "maxFirstTokenSec": 2.0,
+ "models": [
+  {
+   "id": "gemma4-e4b",
+   "name": "Gemma 4 E4B",
+   "url": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm",
+   "sizeBytes": 3486040064,
+   "sha256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
+   "license": "Apache 2.0",
+   "minRamGb": 12,
+   "tier": "S",
+   "notes": "Best quality. Flagship phones."
+  },
+  {
+   "id": "gemma4-e2b",
+   "name": "Gemma 4 E2B",
+   "url": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm",
+   "sizeBytes": 2481831936,
+   "sha256": "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
+   "license": "Apache 2.0",
+   "minRamGb": 8,
+   "tier": "A",
+   "notes": "Great balance of speed and quality."
+  },
+  {
+   "id": "qwen25-1.5b",
+   "name": "Qwen2.5 1.5B Instruct",
+   "url": "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
+   "sizeBytes": 1597922856,
+   "sha256": "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
+   "license": "Apache 2.0",
+   "minRamGb": 6,
+   "tier": "B",
+   "notes": "Reliable short answers. 8-bit."
+  },
+  {
+   "id": "qwen3-1.7b",
+   "name": "Qwen3 1.7B (4-bit)",
+   "url": "https://huggingface.co/litert-community/Qwen3-1.7B/resolve/main/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
+   "sizeBytes": 977184032,
+   "sha256": "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8",
+   "license": "Apache 2.0",
+   "minRamGb": 6,
+   "tier": "B",
+   "notes": "Smaller download, thinking turned off.",
+   "thinking": true
+  },
+  {
+   "id": "qwen3-0.6b",
+   "name": "Qwen3 0.6B (4-bit)",
+   "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
+   "sizeBytes": 343490560,
+   "sha256": "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0",
+   "license": "Apache 2.0",
+   "minRamGb": 4,
+   "tier": "C",
+   "notes": "Tiny and fast. Basic tips only.",
+   "thinking": true
+  },
+  {
+   "id": "smollm2-360m",
+   "name": "SmolLM2 360M",
+   "url": "https://huggingface.co/litert-community/SmolLM2-360M-Instruct/resolve/main/SmolLM2_360M_instruct.litertlm",
+   "sizeBytes": 373719040,
+   "sha256": "8e2834da211b439751af968ed650febdde5a8cb8d88bc6c1a3059f049caa5c2e",
+   "license": "Apache 2.0",
+   "minRamGb": 3,
+   "tier": "C",
+   "notes": "For low-RAM phones."
+  }
+ ]
+}

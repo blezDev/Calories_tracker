@@ -103,12 +103,20 @@ internal class SleepStep @Inject constructor() : OnboardingStep {
     @Composable
     override fun Content(draft: OnboardingDraft, update: DraftUpdate) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val h24 = draft.use24Hour
             GbCard {
-                TimeLine("Wake up", draft.wakeMinute) { d -> update { it.copy(wakeMinute = Math.floorMod(it.wakeMinute + d, 24 * 60)) } }
-                TimeLine("Bed time", draft.sleepMinute) { d -> update { it.copy(sleepMinute = Math.floorMod(it.sleepMinute + d, 24 * 60)) } }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Clock", style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        com.blez.caloriestracker.core.ui.ChoiceChip("12 h", !h24, { update { it.copy(use24Hour = false) } })
+                        com.blez.caloriestracker.core.ui.ChoiceChip("24 h", h24, { update { it.copy(use24Hour = true) } })
+                    }
+                }
+                TimeLine("Wake up", draft.wakeMinute, h24) { d -> update { it.copy(wakeMinute = Math.floorMod(it.wakeMinute + d, 24 * 60)) } }
+                TimeLine("Bed time", draft.sleepMinute, h24) { d -> update { it.copy(sleepMinute = Math.floorMod(it.sleepMinute + d, 24 * 60)) } }
             }
             GbCard {
-                ToggleLine("Drink-water reminders", "Every hour between ${hm(draft.wakeMinute + 30)} and ${hm(if (draft.sleepMinute > draft.wakeMinute) draft.sleepMinute - 60 else 23 * 60 + 30)}. Skips when you're on track.", draft.waterReminder) { v ->
+                ToggleLine("Drink-water reminders", "Every hour between ${hm(draft.wakeMinute + 30, draft.use24Hour)} and ${hm(if (draft.sleepMinute > draft.wakeMinute) draft.sleepMinute - 60 else 23 * 60 + 30, draft.use24Hour)}. Skips when you're on track.", draft.waterReminder) { v ->
                     update { it.copy(waterReminder = v) }
                 }
             }
@@ -132,9 +140,9 @@ internal fun ToggleLine(title: String, subtitle: String, checked: Boolean, onCha
 }
 
 @Composable
-private fun TimeLine(label: String, minute: Int, onChange: (Int) -> Unit) {
+private fun TimeLine(label: String, minute: Int, use24Hour: Boolean, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = Gb.type.bodyStrong, color = Gb.spec.text, modifier = Modifier.weight(1f))
-        Stepper(hm(minute), { onChange(-15) }, { onChange(15) })
+        Stepper(hm(minute, use24Hour), { onChange(-15) }, { onChange(15) })
     }
 }

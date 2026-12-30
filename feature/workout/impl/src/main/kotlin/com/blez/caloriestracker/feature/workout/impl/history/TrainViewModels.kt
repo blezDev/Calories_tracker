@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
@@ -49,7 +51,31 @@ class TrainViewModel @Inject constructor(
     private val time: TimeProvider,
     muscleLoad: com.blez.caloriestracker.core.domain.usecase.ObserveMuscleLoad,
     injuries: com.blez.caloriestracker.core.domain.repository.InjuryRepository,
+    suggestWorkout: com.blez.caloriestracker.core.domain.usecase.SuggestWorkout,
+    private val smartWorkout: com.blez.caloriestracker.core.domain.usecase.SmartWorkout,
+    private val briefingSource: com.blez.caloriestracker.core.domain.repository.MorningBriefingSource,
 ) : ViewModel() {
+    /** Rules first (instant), then the LLM's order and "why" when it's on. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val idea: StateFlow<com.blez.caloriestracker.core.domain.calc.WorkoutIdea?> = suggestWorkout()
+        .distinctUntilChangedBy { i -> i?.exercises?.map { it.exercise.id } }
+        .transformLatest { rules ->
+            emit(rules)
+            if (rules == null) return@transformLatest
+            val readiness = users.settings.first().readiness.lastOrNull { it.epochDay == time.today().toEpochDay() }
+                ?.let { "Today's check-in: sleep ${it.sleep}/5, soreness ${it.soreness}/5, energy ${it.energy}/5." }
+            var smart = runCatching { smartWorkout(rules, readiness) }.getOrNull()
+            if (smart == null && smartWorkout.awaitReady()) smart = runCatching { smartWorkout(rules, readiness) }.getOrNull()
+            if (smart != null) emit(smart)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun startIdea(idea: com.blez.caloriestracker.core.domain.calc.WorkoutIdea, then: () -> Unit) = viewModelScope.launch {
+        if (workouts.activeNow() == null) manager.start(idea.title)
+        idea.exercises.forEach { manager.addExercise(it.exercise) }
+        then()
+    }
+
     val openInjuries: StateFlow<List<com.blez.caloriestracker.core.model.Injury>> = injuries.injuries
         .map { all -> all.filter { it.isOpen } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -68,6 +94,10 @@ class TrainViewModel @Inject constructor(
         val week = h.filter { it.startedAtMs >= weekStart }
         TrainUiState(n, a, h.take(5), week.size, week.sumOf { it.volumeKg ?: 0.0 }, week.sumOf { it.kcal ?: 0 }, r.count { it.type == PrType.WEIGHT }, load)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainUiState())
+
+    /** Last night's logged sleep, to pre-fill the readiness check. */
+    val sleepHours: StateFlow<Double?> = briefingSource.lastNightHours
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), null)
 
     val readinessToday: StateFlow<com.blez.caloriestracker.core.model.Readiness?> =
         users.settings.map { s -> s.readiness.lastOrNull { it.epochDay == time.today().toEpochDay() } }

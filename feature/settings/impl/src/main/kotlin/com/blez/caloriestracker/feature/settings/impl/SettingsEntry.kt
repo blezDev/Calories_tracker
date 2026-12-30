@@ -25,7 +25,18 @@ internal class SettingsEntry @Inject constructor() : FeatureEntry {
                 onUpdates = { navController.navigate(UpdatesRoute) },
                 // Clearing onboardingComplete makes the app restart the graph at onboarding.
                 onRedoSetup = {},
+                onThemes = { navController.navigate(com.blez.caloriestracker.feature.themes.api.ThemesRoute) },
+                onProgress = { navController.navigate(com.blez.caloriestracker.feature.progress.api.ProgressRoute) },
+                onAlarms = { navController.navigate(com.blez.caloriestracker.feature.alarms.api.AlarmsRoute) },
+                onSmart = { navController.navigate(com.blez.caloriestracker.feature.settings.api.SmartSuggestionsRoute) },
+                onVoice = { navController.navigate(com.blez.caloriestracker.feature.settings.api.VoiceSettingsRoute) },
             )
+        }
+        builder.composable<com.blez.caloriestracker.feature.settings.api.VoiceSettingsRoute> {
+            VoiceSettingsScreen(hiltViewModel(), onBack = { navController.popBackStack() })
+        }
+        builder.composable<com.blez.caloriestracker.feature.settings.api.SmartSuggestionsRoute> {
+            SmartScreen(hiltViewModel(), onBack = { navController.popBackStack() })
         }
     }
 }

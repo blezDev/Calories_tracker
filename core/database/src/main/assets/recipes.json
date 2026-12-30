@@ -1,0 +1,5312 @@
+[
+ {
+  "id": "paneer-tikka",
+  "name": "Paneer tikka",
+  "description": "Smoky, charred paneer and peppers in a thick curd marinade.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 25,
+  "cookMin": 12,
+  "kcal": 310,
+  "proteinG": 19,
+  "carbsG": 11,
+  "fatG": 21,
+  "ingredients": [
+   {
+    "text": "200 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "1 capsicum",
+    "key": "capsicum",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "4 tbsp thick curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, garam masala, chaat masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cube the paneer, capsicum and onion into 2 cm pieces.",
+    "timerSec": null
+   },
+   {
+    "text": "Mix curd, besan, ginger-garlic, spices, salt and oil into a thick marinade.",
+    "timerSec": null
+   },
+   {
+    "text": "Coat everything and rest.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Thread onto skewers or lay on the tray, spray lightly with oil.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, turning halfway, until the edges char.",
+    "timerSec": 720
+   },
+   {
+    "text": "Finish with chaat masala and lemon.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein",
+   "party"
+  ]
+ },
+ {
+  "id": "tandoori-gobi",
+  "name": "Tandoori gobi",
+  "description": "Cauliflower florets roasted in a tangy tandoori coat.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 16,
+  "kcal": 150,
+  "proteinG": 6,
+  "carbsG": 15,
+  "fatG": 7,
+  "ingredients": [
+   {
+    "text": "1 small cauliflower",
+    "key": "cauliflower",
+    "optional": false
+   },
+   {
+    "text": "4 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut cauliflower into medium florets, blanch 2 minutes and drain well.",
+    "timerSec": null
+   },
+   {
+    "text": "Whisk curd, besan, ginger-garlic, spices, oil and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Toss florets in the marinade and rest.",
+    "timerSec": 900
+   },
+   {
+    "text": "Air fry in one layer, shaking halfway.",
+    "timerSec": 960
+   },
+   {
+    "text": "Squeeze over lemon and serve with mint chutney.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 16,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 8
+  },
+  "tags": [
+   "low-cal"
+  ]
+ },
+ {
+  "id": "aloo-tikki",
+  "name": "Aloo tikki",
+  "description": "Crisp potato patties with peas, made with a teaspoon of oil.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "LUNCH"
+  ],
+  "diet": "VEG",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 20,
+  "cookMin": 14,
+  "kcal": 180,
+  "proteinG": 4,
+  "carbsG": 30,
+  "fatG": 5,
+  "ingredients": [
+   {
+    "text": "3 boiled potatoes",
+    "key": "potato",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup peas",
+    "key": "peas",
+    "optional": true
+   },
+   {
+    "text": "2 tbsp poha or breadcrumbs",
+    "key": "poha",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "coriander leaves",
+    "key": "coriander",
+    "optional": true
+   },
+   {
+    "text": "1 tsp chaat masala, cumin",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mash potatoes with peas, poha, chilli, coriander, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape 6 patties about 1.5 cm thick.",
+    "timerSec": null
+   },
+   {
+    "text": "Brush both sides with oil.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, flipping halfway, until golden.",
+    "timerSec": 840
+   },
+   {
+    "text": "Serve with green chutney or as a chaat with curd.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "kids"
+  ]
+ },
+ {
+  "id": "masala-chana",
+  "name": "Crunchy masala chana",
+  "description": "Roasted chickpeas: a high-fibre, high-protein snack jar filler.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 5,
+  "cookMin": 18,
+  "kcal": 170,
+  "proteinG": 8,
+  "carbsG": 24,
+  "fatG": 4,
+  "ingredients": [
+   {
+    "text": "1 can (240 g) boiled chickpeas",
+    "key": "chickpeas",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1 tsp chaat masala, chilli, amchur",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Drain and pat the chickpeas completely dry.",
+    "timerSec": null
+   },
+   {
+    "text": "Toss with oil, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, shaking every 5 minutes, until crunchy.",
+    "timerSec": 1080
+   },
+   {
+    "text": "Cool fully before storing; they crisp up more as they cool.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 18,
+   "tray": false,
+   "preheat": false,
+   "flipAtMin": 9
+  },
+  "tags": [
+   "high-fibre",
+   "meal-prep"
+  ]
+ },
+ {
+  "id": "hara-bhara-kabab",
+  "name": "Hara bhara kabab",
+  "description": "Spinach, peas and potato kababs with a cashew in the middle.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "VEG",
+  "category": "STARTER",
+  "servings": 3,
+  "prepMin": 25,
+  "cookMin": 14,
+  "kcal": 190,
+  "proteinG": 6,
+  "carbsG": 26,
+  "fatG": 7,
+  "ingredients": [
+   {
+    "text": "1 cup blanched spinach",
+    "key": "spinach",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup peas",
+    "key": "peas",
+    "optional": false
+   },
+   {
+    "text": "2 boiled potatoes",
+    "key": "potato",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp besan, roasted",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "6 cashews",
+    "key": "cashew",
+    "optional": true
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "1 tsp ginger",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Squeeze the spinach dry and pulse with peas, chilli and ginger.",
+    "timerSec": null
+   },
+   {
+    "text": "Mash in potatoes, roasted besan, garam masala and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape 9 small kababs and press a cashew into each.",
+    "timerSec": null
+   },
+   {
+    "text": "Brush with oil and air fry, flipping halfway.",
+    "timerSec": 840
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "party"
+  ]
+ },
+ {
+  "id": "soya-tikka",
+  "name": "Soya chunk tikka",
+  "description": "Chewy soya chunks in tikka masala: 25 g protein a plate.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 30,
+  "cookMin": 12,
+  "kcal": 240,
+  "proteinG": 26,
+  "carbsG": 18,
+  "fatG": 7,
+  "ingredients": [
+   {
+    "text": "1 cup dry soya chunks",
+    "key": "soya_chunks",
+    "optional": false
+   },
+   {
+    "text": "4 tbsp thick curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": true
+   },
+   {
+    "text": "1 capsicum",
+    "key": "capsicum",
+    "optional": true
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp tikka masala, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Boil soya chunks for 5 minutes, rinse in cold water and squeeze dry.",
+    "timerSec": null
+   },
+   {
+    "text": "Marinate with curd, ginger-garlic, spices, oil and salt.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Add onion and capsicum chunks.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, tossing halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein",
+   "budget"
+  ]
+ },
+ {
+  "id": "tandoori-mushroom",
+  "name": "Tandoori mushroom",
+  "description": "Juicy button mushrooms with a smoky masala crust.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 120,
+  "proteinG": 6,
+  "carbsG": 9,
+  "fatG": 7,
+  "ingredients": [
+   {
+    "text": "250 g button mushrooms",
+    "key": "mushroom",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Wipe mushrooms clean; leave them whole.",
+    "timerSec": null
+   },
+   {
+    "text": "Coat in curd, besan, ginger-garlic, spices, oil and salt.",
+    "timerSec": 900
+   },
+   {
+    "text": "Air fry until browned and juicy.",
+    "timerSec": 600
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 10,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "low-cal",
+   "keto"
+  ]
+ },
+ {
+  "id": "bharwa-shimla-mirch",
+  "name": "Bharwa shimla mirch",
+  "description": "Capsicums stuffed with spiced paneer bhurji.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "VEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 14,
+  "kcal": 280,
+  "proteinG": 16,
+  "carbsG": 12,
+  "fatG": 19,
+  "ingredients": [
+   {
+    "text": "2 large capsicums",
+    "key": "capsicum",
+    "optional": false
+   },
+   {
+    "text": "150 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 tomato",
+    "key": "tomato",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp turmeric, chilli, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   },
+   {
+    "text": "coriander",
+    "key": "coriander",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut tops off the capsicums and scoop out seeds.",
+    "timerSec": null
+   },
+   {
+    "text": "Crumble paneer and mix with chopped onion, tomato, spices, salt and coriander.",
+    "timerSec": null
+   },
+   {
+    "text": "Stuff the capsicums firmly and rub the outside with oil.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry upright until the skins blister.",
+    "timerSec": 840
+   }
+  ],
+  "airFryer": {
+   "tempC": 180,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "bharwa-baingan",
+  "name": "Bharwa baingan",
+  "description": "Baby brinjals stuffed with peanut-coconut masala.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "VEGAN",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 20,
+  "cookMin": 15,
+  "kcal": 210,
+  "proteinG": 6,
+  "carbsG": 14,
+  "fatG": 15,
+  "ingredients": [
+   {
+    "text": "6 baby brinjals",
+    "key": "brinjal",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp roasted peanuts",
+    "key": "peanut",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp desiccated coconut",
+    "key": "coconut",
+    "optional": true
+   },
+   {
+    "text": "1 tsp coriander-cumin powder, chilli, turmeric",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp jaggery",
+    "key": "jaggery",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Slit brinjals in a cross, keeping the stem end joined.",
+    "timerSec": null
+   },
+   {
+    "text": "Grind peanuts, coconut, spices, jaggery and salt into a coarse masala.",
+    "timerSec": null
+   },
+   {
+    "text": "Stuff each brinjal and brush with oil.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, turning halfway, until soft.",
+    "timerSec": 900
+   }
+  ],
+  "airFryer": {
+   "tempC": 180,
+   "minutes": 15,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 8
+  },
+  "tags": []
+ },
+ {
+  "id": "kurkure-bhindi",
+  "name": "Kurkure bhindi",
+  "description": "Crisp okra strips with besan and chaat masala.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SIDE",
+  "servings": 2,
+  "prepMin": 10,
+  "cookMin": 12,
+  "kcal": 140,
+  "proteinG": 5,
+  "carbsG": 16,
+  "fatG": 6,
+  "ingredients": [
+   {
+    "text": "250 g bhindi",
+    "key": "okra",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp rice flour",
+    "key": "rice_flour",
+    "optional": true
+   },
+   {
+    "text": "1 tsp chilli, chaat masala, amchur",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Wash and fully dry the okra, then slit lengthwise into strips.",
+    "timerSec": null
+   },
+   {
+    "text": "Toss with besan, rice flour, spices and salt; sprinkle a little water to coat.",
+    "timerSec": null
+   },
+   {
+    "text": "Spray with oil and air fry, shaking twice.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "side"
+  ]
+ },
+ {
+  "id": "air-fryer-samosa",
+  "name": "Air-fryer samosa",
+  "description": "Classic aloo samosa with a wheat crust, a fraction of the oil.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 4,
+  "prepMin": 35,
+  "cookMin": 16,
+  "kcal": 210,
+  "proteinG": 5,
+  "carbsG": 33,
+  "fatG": 6,
+  "ingredients": [
+   {
+    "text": "1 cup wheat flour",
+    "key": "atta",
+    "optional": false
+   },
+   {
+    "text": "2 tsp oil (dough)",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "3 boiled potatoes",
+    "key": "potato",
+    "optional": false
+   },
+   {
+    "text": "1/4 cup peas",
+    "key": "peas",
+    "optional": true
+   },
+   {
+    "text": "1 tsp ajwain, cumin, garam masala, amchur",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Rub flour with oil, ajwain and salt, then knead a stiff dough. Rest.",
+    "timerSec": 900
+   },
+   {
+    "text": "Cook potatoes, peas, chilli and spices into a dry filling.",
+    "timerSec": null
+   },
+   {
+    "text": "Roll ovals, halve, shape cones, fill and seal with water.",
+    "timerSec": null
+   },
+   {
+    "text": "Brush with oil and air fry, flipping halfway.",
+    "timerSec": 960
+   }
+  ],
+  "airFryer": {
+   "tempC": 180,
+   "minutes": 16,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 8
+  },
+  "tags": [
+   "party"
+  ]
+ },
+ {
+  "id": "onion-pakoda",
+  "name": "Onion pakoda",
+  "description": "Crisp besan onion fritters without the kadhai.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 2,
+  "prepMin": 10,
+  "cookMin": 12,
+  "kcal": 190,
+  "proteinG": 7,
+  "carbsG": 24,
+  "fatG": 7,
+  "ingredients": [
+   {
+    "text": "2 onions, thinly sliced",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp rice flour",
+    "key": "rice_flour",
+    "optional": true
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "1/2 tsp ajwain, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "2 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Salt the onions and leave until they release water.",
+    "timerSec": 600
+   },
+   {
+    "text": "Add besan, rice flour, chilli and spices; mix with no extra water.",
+    "timerSec": null
+   },
+   {
+    "text": "Drop small clumps on a greased tray and spray with oil.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, flipping once.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "monsoon"
+  ]
+ },
+ {
+  "id": "oats-masala-muffins",
+  "name": "Savoury oats muffins",
+  "description": "Veggie-loaded oats and curd muffins, great for breakfast boxes.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "BREAKFAST",
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "BREAKFAST",
+  "servings": 3,
+  "prepMin": 10,
+  "cookMin": 15,
+  "kcal": 200,
+  "proteinG": 9,
+  "carbsG": 26,
+  "fatG": 6,
+  "ingredients": [
+   {
+    "text": "1 cup oats, ground",
+    "key": "oats",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup grated carrot and capsicum",
+    "key": "carrot",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "1/2 tsp eno or baking soda",
+    "key": "baking_soda",
+    "optional": false
+   },
+   {
+    "text": "1 tsp mustard seeds, curry leaves",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix oats, curd, vegetables, chilli and salt into a thick batter. Rest.",
+    "timerSec": 600
+   },
+   {
+    "text": "Temper mustard and curry leaves in oil and stir in.",
+    "timerSec": null
+   },
+   {
+    "text": "Fold in eno and spoon into 6 silicone moulds.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry until a toothpick comes out clean.",
+    "timerSec": 900
+   }
+  ],
+  "airFryer": {
+   "tempC": 160,
+   "minutes": 15,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "meal-prep"
+  ]
+ },
+ {
+  "id": "shakarkandi-chaat",
+  "name": "Shakarkandi chaat",
+  "description": "Roasted sweet potato with lemon, chaat masala and pomegranate.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 2,
+  "prepMin": 10,
+  "cookMin": 18,
+  "kcal": 190,
+  "proteinG": 3,
+  "carbsG": 40,
+  "fatG": 2,
+  "ingredients": [
+   {
+    "text": "2 sweet potatoes",
+    "key": "sweet_potato",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1 tsp chaat masala, roasted cumin",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "pomegranate",
+    "key": "pomegranate",
+    "optional": true
+   },
+   {
+    "text": "coriander",
+    "key": "coriander",
+    "optional": true
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cube sweet potato into 2 cm pieces and toss with oil and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, shaking halfway, until edges caramelise.",
+    "timerSec": 1080
+   },
+   {
+    "text": "Toss with chaat masala, cumin, lemon, pomegranate and coriander.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 18,
+   "tray": false,
+   "preheat": false,
+   "flipAtMin": 9
+  },
+  "tags": [
+   "pre-workout"
+  ]
+ },
+ {
+  "id": "bhutta-chaat",
+  "name": "Roasted corn chaat",
+  "description": "Charred sweet corn with lime, chilli and onion.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 2,
+  "prepMin": 5,
+  "cookMin": 12,
+  "kcal": 160,
+  "proteinG": 5,
+  "carbsG": 30,
+  "fatG": 3,
+  "ingredients": [
+   {
+    "text": "2 cups sweet corn kernels",
+    "key": "corn",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": true
+   },
+   {
+    "text": "1 tomato",
+    "key": "tomato",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1 tsp chaat masala, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Pat corn dry and toss with oil and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, shaking twice, until charred in spots.",
+    "timerSec": 720
+   },
+   {
+    "text": "Mix with chopped onion, tomato, spices and lemon.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": false,
+   "preheat": false,
+   "flipAtMin": 6
+  },
+  "tags": []
+ },
+ {
+  "id": "paneer-kathi-roll",
+  "name": "Paneer kathi roll",
+  "description": "Tikka paneer and pickled onions rolled in a roti.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "VEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 20,
+  "cookMin": 10,
+  "kcal": 420,
+  "proteinG": 22,
+  "carbsG": 40,
+  "fatG": 19,
+  "ingredients": [
+   {
+    "text": "150 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "2 whole-wheat rotis",
+    "key": "roti",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tsp tikka masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "mint chutney",
+    "key": "mint",
+    "optional": true
+   },
+   {
+    "text": "vinegar",
+    "key": "vinegar",
+    "optional": true
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Marinate paneer strips in curd, tikka masala, oil and salt.",
+    "timerSec": 900
+   },
+   {
+    "text": "Slice onion and soak in vinegar with a pinch of salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry the paneer, turning halfway.",
+    "timerSec": 600
+   },
+   {
+    "text": "Warm rotis, spread chutney, add paneer and onions, roll tight.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 10,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "high-protein",
+   "lunchbox"
+  ]
+ },
+ {
+  "id": "tofu-tikka",
+  "name": "Tofu tikka",
+  "description": "Firm tofu in tandoori marinade: a plant-protein take on tikka.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 25,
+  "cookMin": 14,
+  "kcal": 220,
+  "proteinG": 18,
+  "carbsG": 9,
+  "fatG": 13,
+  "ingredients": [
+   {
+    "text": "300 g firm tofu",
+    "key": "tofu",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp thick coconut or soy curd",
+    "key": "plant_curd",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Press the tofu for 15 minutes, then cube.",
+    "timerSec": 900
+   },
+   {
+    "text": "Coat in curd, ginger-garlic, spices, oil and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry in one layer, shaking halfway.",
+    "timerSec": 840
+   },
+   {
+    "text": "Finish with lemon.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "rajma-kabab",
+  "name": "Rajma kabab",
+  "description": "Kidney bean patties with onion and spices.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "VEGAN",
+  "category": "STARTER",
+  "servings": 3,
+  "prepMin": 20,
+  "cookMin": 14,
+  "kcal": 200,
+  "proteinG": 9,
+  "carbsG": 30,
+  "fatG": 5,
+  "ingredients": [
+   {
+    "text": "1.5 cups boiled rajma",
+    "key": "rajma",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp poha",
+    "key": "poha",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp cumin, garam masala, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "coriander",
+    "key": "coriander",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mash rajma coarsely with onion, poha, ginger-garlic, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape 9 patties and chill.",
+    "timerSec": 600
+   },
+   {
+    "text": "Brush with oil and air fry, flipping halfway.",
+    "timerSec": 840
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "high-fibre"
+  ]
+ },
+ {
+  "id": "dahi-kabab",
+  "name": "Dahi kabab",
+  "description": "Melt-in-the-mouth hung-curd kababs with a crisp crust.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "STARTER",
+  "servings": 3,
+  "prepMin": 25,
+  "cookMin": 12,
+  "kcal": 210,
+  "proteinG": 9,
+  "carbsG": 18,
+  "fatG": 11,
+  "ingredients": [
+   {
+    "text": "1.5 cups hung curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "60 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp roasted besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "1/2 tsp cardamom, white pepper",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "breadcrumbs",
+    "key": "breadcrumbs",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix hung curd, grated paneer, besan, chilli, spices and salt into a soft dough.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape 9 patties, coat in breadcrumbs and chill.",
+    "timerSec": 900
+   },
+   {
+    "text": "Spray with oil and air fry, flipping gently halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "party"
+  ]
+ },
+ {
+  "id": "masala-makhana",
+  "name": "Masala makhana",
+  "description": "Crunchy fox nuts with ghee, pepper and chaat masala.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "SNACK",
+  "servings": 2,
+  "prepMin": 2,
+  "cookMin": 8,
+  "kcal": 130,
+  "proteinG": 4,
+  "carbsG": 20,
+  "fatG": 4,
+  "ingredients": [
+   {
+    "text": "2 cups makhana",
+    "key": "makhana",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ghee",
+    "key": "ghee",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp chaat masala, pepper, turmeric",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Toss makhana with melted ghee, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, shaking every 2 minutes, until crisp.",
+    "timerSec": 480
+   }
+  ],
+  "airFryer": {
+   "tempC": 160,
+   "minutes": 8,
+   "tray": false,
+   "preheat": false,
+   "flipAtMin": 4
+  },
+  "tags": [
+   "low-cal",
+   "fasting"
+  ]
+ },
+ {
+  "id": "masala-peanuts",
+  "name": "Masala peanuts",
+  "description": "Besan-coated peanuts, crunchy without deep frying.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 4,
+  "prepMin": 5,
+  "cookMin": 12,
+  "kcal": 210,
+  "proteinG": 9,
+  "carbsG": 9,
+  "fatG": 15,
+  "ingredients": [
+   {
+    "text": "1 cup raw peanuts",
+    "key": "peanut",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp rice flour",
+    "key": "rice_flour",
+    "optional": true
+   },
+   {
+    "text": "1 tsp chilli, chaat masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Sprinkle peanuts with a little water, then toss with besan, rice flour, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Spray with oil and air fry, shaking every 4 minutes.",
+    "timerSec": 720
+   },
+   {
+    "text": "Cool fully to crisp.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 170,
+   "minutes": 12,
+   "tray": false,
+   "preheat": false,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "achari-aloo",
+  "name": "Achari baby potatoes",
+  "description": "Baby potatoes with pickling spices and mustard oil.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "VEGAN",
+  "category": "SIDE",
+  "servings": 3,
+  "prepMin": 10,
+  "cookMin": 18,
+  "kcal": 160,
+  "proteinG": 3,
+  "carbsG": 27,
+  "fatG": 5,
+  "ingredients": [
+   {
+    "text": "500 g baby potatoes",
+    "key": "potato",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp mustard oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1 tsp fennel, kalonji, mustard, methi seeds",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp amchur, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Parboil baby potatoes, halve and dry.",
+    "timerSec": null
+   },
+   {
+    "text": "Toss with mustard oil, crushed seeds, amchur, chilli and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, shaking halfway, until crisp.",
+    "timerSec": 1080
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 18,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 9
+  },
+  "tags": [
+   "side"
+  ]
+ },
+ {
+  "id": "paneer-kulcha",
+  "name": "Stuffed paneer kulcha",
+  "description": "Soft stuffed flatbread baked in the air fryer, no tandoor needed.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "BREAKFAST"
+  ],
+  "diet": "VEG",
+  "category": "BREAD",
+  "servings": 2,
+  "prepMin": 30,
+  "cookMin": 8,
+  "kcal": 380,
+  "proteinG": 17,
+  "carbsG": 48,
+  "fatG": 13,
+  "ingredients": [
+   {
+    "text": "1 cup maida or atta",
+    "key": "atta",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1/4 tsp baking soda",
+    "key": "baking_soda",
+    "optional": false
+   },
+   {
+    "text": "100 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": true
+   },
+   {
+    "text": "coriander",
+    "key": "coriander",
+    "optional": true
+   },
+   {
+    "text": "1 tsp ajwain, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp butter",
+    "key": "butter",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Knead flour, curd, baking soda and salt into a soft dough. Rest.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Mix crumbled paneer, onion, coriander, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Stuff dough balls, roll into 15 cm discs and brush with water.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry until puffed and spotty, flipping halfway.",
+    "timerSec": 480
+   },
+   {
+    "text": "Brush with butter.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 8,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 4
+  },
+  "tags": []
+ },
+ {
+  "id": "veg-cutlet",
+  "name": "Mixed veg cutlet",
+  "description": "Carrot, beans and potato cutlets in a crisp crumb.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "BREAKFAST"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 20,
+  "cookMin": 14,
+  "kcal": 190,
+  "proteinG": 5,
+  "carbsG": 30,
+  "fatG": 5,
+  "ingredients": [
+   {
+    "text": "2 boiled potatoes",
+    "key": "potato",
+    "optional": false
+   },
+   {
+    "text": "1 cup grated carrot, beans, peas",
+    "key": "carrot",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp garam masala, chaat masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "breadcrumbs",
+    "key": "breadcrumbs",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Steam the vegetables until just soft and squeeze dry.",
+    "timerSec": null
+   },
+   {
+    "text": "Mash with potatoes, ginger-garlic, spices and salt; shape 9 cutlets.",
+    "timerSec": null
+   },
+   {
+    "text": "Coat in breadcrumbs, spray with oil and air fry, flipping halfway.",
+    "timerSec": 840
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "kids"
+  ]
+ },
+ {
+  "id": "paneer-pakora",
+  "name": "Paneer pakora",
+  "description": "Paneer slices with green chutney in a besan coat.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "SNACK",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 330,
+  "proteinG": 18,
+  "carbsG": 14,
+  "fatG": 22,
+  "ingredients": [
+   {
+    "text": "200 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp green chutney",
+    "key": "mint",
+    "optional": true
+   },
+   {
+    "text": "4 tbsp besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp rice flour",
+    "key": "rice_flour",
+    "optional": true
+   },
+   {
+    "text": "1/2 tsp ajwain, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "2 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Slice paneer 1 cm thick and sandwich pairs with chutney.",
+    "timerSec": null
+   },
+   {
+    "text": "Make a thick besan batter with rice flour, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Dip, place on a greased tray and spray with oil.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry, flipping halfway.",
+    "timerSec": 600
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 10,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "high-protein",
+   "monsoon"
+  ]
+ },
+ {
+  "id": "methi-mathri",
+  "name": "Baked methi mathri",
+  "description": "Flaky wheat crackers with kasuri methi, perfect with chai.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "SNACK",
+  "servings": 6,
+  "prepMin": 25,
+  "cookMin": 14,
+  "kcal": 150,
+  "proteinG": 3,
+  "carbsG": 19,
+  "fatG": 7,
+  "ingredients": [
+   {
+    "text": "1 cup atta",
+    "key": "atta",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp kasuri methi",
+    "key": "methi",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp ghee",
+    "key": "ghee",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp ajwain, pepper",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Rub ghee into flour, methi, ajwain, pepper and salt; knead stiff. Rest.",
+    "timerSec": 900
+   },
+   {
+    "text": "Roll thin, cut rounds and prick with a fork.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry in batches, flipping halfway, until golden.",
+    "timerSec": 840
+   },
+   {
+    "text": "Cool and store airtight.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 160,
+   "minutes": 14,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "meal-prep"
+  ]
+ },
+ {
+  "id": "palak-corn-bites",
+  "name": "Palak corn bites",
+  "description": "Spinach, corn and cheese bites for evenings.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 20,
+  "cookMin": 12,
+  "kcal": 200,
+  "proteinG": 9,
+  "carbsG": 22,
+  "fatG": 9,
+  "ingredients": [
+   {
+    "text": "1 cup blanched spinach",
+    "key": "spinach",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup sweet corn",
+    "key": "corn",
+    "optional": false
+   },
+   {
+    "text": "1 boiled potato",
+    "key": "potato",
+    "optional": false
+   },
+   {
+    "text": "40 g cheese or paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp breadcrumbs",
+    "key": "breadcrumbs",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "1/2 tsp oregano, chilli flakes",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Squeeze spinach dry and chop.",
+    "timerSec": null
+   },
+   {
+    "text": "Mash with corn, potato, cheese, chilli, spices, breadcrumbs and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Roll 12 balls, spray with oil and air fry, shaking halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "kids"
+  ]
+ },
+ {
+  "id": "tandoori-broccoli",
+  "name": "Tandoori broccoli",
+  "description": "Restaurant-style malai broccoli at home.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "VEG",
+  "category": "SIDE",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 150,
+  "proteinG": 8,
+  "carbsG": 11,
+  "fatG": 9,
+  "ingredients": [
+   {
+    "text": "1 head broccoli",
+    "key": "broccoli",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp cream or cashew paste",
+    "key": "cream",
+    "optional": true
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp white pepper, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut broccoli into florets and blanch for 1 minute.",
+    "timerSec": null
+   },
+   {
+    "text": "Coat in curd, cream, ginger-garlic, spices, oil and salt.",
+    "timerSec": 600
+   },
+   {
+    "text": "Air fry until the tips char.",
+    "timerSec": 600
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 10,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "low-cal"
+  ]
+ },
+ {
+  "id": "masala-vada",
+  "name": "Masala vada",
+  "description": "South Indian chana dal vada, crisp outside and soft inside.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "BREAKFAST"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 15,
+  "cookMin": 14,
+  "kcal": 210,
+  "proteinG": 10,
+  "carbsG": 28,
+  "fatG": 6,
+  "ingredients": [
+   {
+    "text": "1 cup chana dal, soaked 3 h",
+    "key": "chana_dal",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "curry leaves",
+    "key": "curry_leaves",
+    "optional": true
+   },
+   {
+    "text": "1 tsp fennel, ginger",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "2 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Grind soaked dal coarsely with no water.",
+    "timerSec": null
+   },
+   {
+    "text": "Mix in onion, chilli, curry leaves, fennel, ginger and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape flat discs, brush with oil and air fry, flipping halfway.",
+    "timerSec": 840
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "moong-pakora",
+  "name": "Moong dal pakora",
+  "description": "Fluffy moong dal fritters for rainy days.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 15,
+  "cookMin": 12,
+  "kcal": 180,
+  "proteinG": 9,
+  "carbsG": 24,
+  "fatG": 5,
+  "ingredients": [
+   {
+    "text": "1 cup moong dal, soaked 2 h",
+    "key": "moong_dal",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "1 tsp ginger",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp cumin, hing",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "2 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Grind the dal to a thick, fluffy batter with chilli and ginger.",
+    "timerSec": null
+   },
+   {
+    "text": "Add cumin, hing and salt and whisk for a minute to aerate.",
+    "timerSec": null
+   },
+   {
+    "text": "Spoon onto a greased tray, spray with oil and air fry, flipping halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "monsoon"
+  ]
+ },
+ {
+  "id": "paneer-65",
+  "name": "Paneer 65",
+  "description": "Spicy, curry-leaf-tempered paneer bites.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "VEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 20,
+  "cookMin": 10,
+  "kcal": 320,
+  "proteinG": 19,
+  "carbsG": 12,
+  "fatG": 22,
+  "ingredients": [
+   {
+    "text": "200 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp cornflour",
+    "key": "cornflour",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, pepper",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "curry leaves",
+    "key": "curry_leaves",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coat paneer cubes with curd, cornflour, ginger-garlic, spices and salt.",
+    "timerSec": 900
+   },
+   {
+    "text": "Spray with oil and air fry, shaking halfway.",
+    "timerSec": 600
+   },
+   {
+    "text": "Toss with curry leaves crisped in a few drops of oil.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 10,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "gobi-manchurian",
+  "name": "Gobi manchurian (dry)",
+  "description": "Indo-Chinese cauliflower tossed in a glossy chilli-garlic sauce.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 20,
+  "cookMin": 15,
+  "kcal": 210,
+  "proteinG": 6,
+  "carbsG": 30,
+  "fatG": 7,
+  "ingredients": [
+   {
+    "text": "1 small cauliflower",
+    "key": "cauliflower",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp cornflour",
+    "key": "cornflour",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp maida",
+    "key": "atta",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp soy sauce",
+    "key": "soy_sauce",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp chilli sauce",
+    "key": "chilli_sauce",
+    "optional": true
+   },
+   {
+    "text": "4 garlic cloves",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "spring onion",
+    "key": "spring_onion",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coat florets in a thick cornflour-maida batter.",
+    "timerSec": null
+   },
+   {
+    "text": "Spray with oil and air fry, shaking halfway.",
+    "timerSec": 900
+   },
+   {
+    "text": "Sauté garlic in a teaspoon of oil, add sauces and a splash of water.",
+    "timerSec": null
+   },
+   {
+    "text": "Toss the florets through and top with spring onion.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 15,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 8
+  },
+  "tags": [
+   "party"
+  ]
+ },
+ {
+  "id": "chilli-paneer",
+  "name": "Chilli paneer (dry)",
+  "description": "Air-crisped paneer and peppers in a soy-chilli toss.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "VEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 340,
+  "proteinG": 19,
+  "carbsG": 16,
+  "fatG": 22,
+  "ingredients": [
+   {
+    "text": "200 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "1 capsicum",
+    "key": "capsicum",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp cornflour",
+    "key": "cornflour",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp soy sauce",
+    "key": "soy_sauce",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp chilli sauce",
+    "key": "chilli_sauce",
+    "optional": true
+   },
+   {
+    "text": "4 garlic cloves",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Toss paneer cubes in cornflour and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry paneer with capsicum and onion chunks, shaking halfway.",
+    "timerSec": 600
+   },
+   {
+    "text": "Sauté garlic, add sauces and a splash of water, then toss everything together.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 10,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "kurkure-momos",
+  "name": "Kurkure veg momos",
+  "description": "Cabbage-carrot momos air-crisped instead of steamed.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 35,
+  "cookMin": 12,
+  "kcal": 220,
+  "proteinG": 6,
+  "carbsG": 38,
+  "fatG": 4,
+  "ingredients": [
+   {
+    "text": "1 cup maida or atta",
+    "key": "atta",
+    "optional": false
+   },
+   {
+    "text": "2 cups cabbage, carrot, onion",
+    "key": "cabbage",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp soy sauce",
+    "key": "soy_sauce",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp pepper",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Knead a firm dough and rest.",
+    "timerSec": 900
+   },
+   {
+    "text": "Sauté the vegetables with ginger-garlic, soy, pepper and salt until dry.",
+    "timerSec": null
+   },
+   {
+    "text": "Roll thin circles, fill and pleat into momos.",
+    "timerSec": null
+   },
+   {
+    "text": "Brush with oil and air fry, turning halfway, until golden.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": []
+ },
+ {
+  "id": "kele-chips",
+  "name": "Masala raw banana chips",
+  "description": "Thin raw-banana chips with pepper and salt.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEGAN",
+  "category": "SNACK",
+  "servings": 2,
+  "prepMin": 10,
+  "cookMin": 16,
+  "kcal": 150,
+  "proteinG": 1,
+  "carbsG": 30,
+  "fatG": 3,
+  "ingredients": [
+   {
+    "text": "2 raw bananas",
+    "key": "raw_banana",
+    "optional": false
+   },
+   {
+    "text": "1 tsp coconut oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp pepper, turmeric",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Peel and slice bananas very thin; soak in turmeric-salt water for 5 minutes.",
+    "timerSec": null
+   },
+   {
+    "text": "Pat dry, toss with oil and pepper.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry in a single layer, shaking every 4 minutes.",
+    "timerSec": 960
+   }
+  ],
+  "airFryer": {
+   "tempC": 170,
+   "minutes": 16,
+   "tray": false,
+   "preheat": false,
+   "flipAtMin": 8
+  },
+  "tags": [
+   "fasting"
+  ]
+ },
+ {
+  "id": "sabudana-vada",
+  "name": "Sabudana vada",
+  "description": "Fasting favourite: sago, potato and peanut patties.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "BREAKFAST"
+  ],
+  "diet": "VEG",
+  "category": "SNACK",
+  "servings": 3,
+  "prepMin": 15,
+  "cookMin": 15,
+  "kcal": 230,
+  "proteinG": 4,
+  "carbsG": 36,
+  "fatG": 8,
+  "ingredients": [
+   {
+    "text": "1 cup sabudana, soaked overnight",
+    "key": "sabudana",
+    "optional": false
+   },
+   {
+    "text": "2 boiled potatoes",
+    "key": "potato",
+    "optional": false
+   },
+   {
+    "text": "1/3 cup roasted peanuts, crushed",
+    "key": "peanut",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "1 tsp cumin",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "2 tsp ghee",
+    "key": "ghee",
+    "optional": false
+   },
+   {
+    "text": "rock salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Drain the sabudana well.",
+    "timerSec": null
+   },
+   {
+    "text": "Mix with potatoes, peanuts, chilli, cumin and rock salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape 9 flat vadas, brush with ghee and air fry, flipping halfway.",
+    "timerSec": 900
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 15,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 8
+  },
+  "tags": [
+   "fasting"
+  ]
+ },
+ {
+  "id": "besan-chilla-rolls",
+  "name": "Besan veggie roll-ups",
+  "description": "Besan pancake rolled with paneer and crisped in the air fryer.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "BREAKFAST",
+   "LUNCH"
+  ],
+  "diet": "VEG",
+  "category": "BREAKFAST",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 8,
+  "kcal": 300,
+  "proteinG": 17,
+  "carbsG": 26,
+  "fatG": 14,
+  "ingredients": [
+   {
+    "text": "1 cup besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": true
+   },
+   {
+    "text": "1 tomato",
+    "key": "tomato",
+    "optional": true
+   },
+   {
+    "text": "80 g paneer",
+    "key": "paneer",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp ajwain, turmeric, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk besan, water, spices and salt into a pouring batter with onion and tomato.",
+    "timerSec": null
+   },
+   {
+    "text": "Pour into a greased air-fryer pan in a thin layer and cook.",
+    "timerSec": 300
+   },
+   {
+    "text": "Top with crumbled paneer, roll up, spray with oil and crisp.",
+    "timerSec": 180
+   }
+  ],
+  "airFryer": {
+   "tempC": 180,
+   "minutes": 8,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "high-protein",
+   "gluten-free"
+  ]
+ },
+ {
+  "id": "rava-idli-cups",
+  "name": "Rava idli cups",
+  "description": "Semolina idlis baked in silicone cups, ready in 15 minutes.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "BREAKFAST"
+  ],
+  "diet": "VEG",
+  "category": "BREAKFAST",
+  "servings": 3,
+  "prepMin": 20,
+  "cookMin": 12,
+  "kcal": 170,
+  "proteinG": 6,
+  "carbsG": 28,
+  "fatG": 4,
+  "ingredients": [
+   {
+    "text": "1 cup rava",
+    "key": "rava",
+    "optional": false
+   },
+   {
+    "text": "3/4 cup curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp eno",
+    "key": "baking_soda",
+    "optional": false
+   },
+   {
+    "text": "1 tsp mustard seeds, curry leaves",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1/2 grated carrot",
+    "key": "carrot",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix rava, curd and salt into a thick batter. Rest.",
+    "timerSec": 900
+   },
+   {
+    "text": "Temper mustard and curry leaves; stir in with carrot.",
+    "timerSec": null
+   },
+   {
+    "text": "Fold in eno, fill greased cups two-thirds full.",
+    "timerSec": null
+   },
+   {
+    "text": "Cover with foil and air fry until set.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 160,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "meal-prep"
+  ]
+ },
+ {
+  "id": "egg-bhurji-muffins",
+  "name": "Egg bhurji muffins",
+  "description": "Masala scrambled-egg cups: grab-and-go protein.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "BREAKFAST",
+   "SNACK"
+  ],
+  "diet": "EGG",
+  "category": "BREAKFAST",
+  "servings": 2,
+  "prepMin": 10,
+  "cookMin": 12,
+  "kcal": 210,
+  "proteinG": 16,
+  "carbsG": 5,
+  "fatG": 14,
+  "ingredients": [
+   {
+    "text": "4 eggs",
+    "key": "egg",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 tomato",
+    "key": "tomato",
+    "optional": true
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "coriander",
+    "key": "coriander",
+    "optional": true
+   },
+   {
+    "text": "1/4 tsp turmeric, chilli, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk eggs with chopped onion, tomato, chilli, coriander, spices and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Pour into 6 greased silicone cups.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry until puffed and set.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 160,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "high-protein",
+   "meal-prep",
+   "keto"
+  ]
+ },
+ {
+  "id": "tandoori-anda",
+  "name": "Tandoori anda",
+  "description": "Boiled eggs charred in tandoori masala.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "EGG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 8,
+  "kcal": 190,
+  "proteinG": 14,
+  "carbsG": 4,
+  "fatG": 13,
+  "ingredients": [
+   {
+    "text": "4 boiled eggs",
+    "key": "egg",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, garam masala, chaat masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Score the boiled eggs lightly.",
+    "timerSec": null
+   },
+   {
+    "text": "Coat in curd, ginger-garlic, spices, oil and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry until the coat chars.",
+    "timerSec": 480
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 8,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 4
+  },
+  "tags": [
+   "high-protein",
+   "keto"
+  ]
+ },
+ {
+  "id": "anda-kathi-roll",
+  "name": "Egg kathi roll",
+  "description": "Kolkata-style egg-coated paratha with crisp onions.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "BREAKFAST",
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "EGG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 8,
+  "kcal": 390,
+  "proteinG": 17,
+  "carbsG": 40,
+  "fatG": 18,
+  "ingredients": [
+   {
+    "text": "2 whole-wheat rotis",
+    "key": "roti",
+    "optional": false
+   },
+   {
+    "text": "3 eggs",
+    "key": "egg",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "chaat masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": true
+   },
+   {
+    "text": "ketchup or chutney",
+    "key": "mint",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk eggs with chilli and salt; pour thin into a greased air-fryer pan and lay a roti on top.",
+    "timerSec": 240
+   },
+   {
+    "text": "Flip so the egg side is up and crisp.",
+    "timerSec": 120
+   },
+   {
+    "text": "Fill with onions, chaat masala, lemon and chutney; roll tight.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 6,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 4
+  },
+  "tags": [
+   "high-protein",
+   "lunchbox"
+  ]
+ },
+ {
+  "id": "masala-omelette-pocket",
+  "name": "Masala omelette sandwich",
+  "description": "Wholewheat bread toasted with a spiced omelette inside.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "BREAKFAST"
+  ],
+  "diet": "EGG",
+  "category": "BREAKFAST",
+  "servings": 1,
+  "prepMin": 5,
+  "cookMin": 9,
+  "kcal": 320,
+  "proteinG": 18,
+  "carbsG": 30,
+  "fatG": 14,
+  "ingredients": [
+   {
+    "text": "2 slices wholewheat bread",
+    "key": "bread",
+    "optional": false
+   },
+   {
+    "text": "2 eggs",
+    "key": "egg",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": true
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "pinch turmeric, pepper",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp butter",
+    "key": "butter",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk eggs with onion, chilli, spices and salt; cook in a greased pan in the air fryer.",
+    "timerSec": 300
+   },
+   {
+    "text": "Fold into the bread, butter the outside and toast.",
+    "timerSec": 240
+   }
+  ],
+  "airFryer": {
+   "tempC": 180,
+   "minutes": 9,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "tandoori-chicken",
+  "name": "Tandoori chicken",
+  "description": "Bone-in chicken legs with the classic red marinade.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 10,
+  "cookMin": 22,
+  "kcal": 330,
+  "proteinG": 38,
+  "carbsG": 6,
+  "fatG": 17,
+  "ingredients": [
+   {
+    "text": "500 g chicken legs, skinless",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup thick curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "2 tsp kashmiri chilli, tandoori masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "1 tsp mustard oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Slash the chicken deeply; rub with lemon, chilli and salt.",
+    "timerSec": 900
+   },
+   {
+    "text": "Coat in curd, ginger-garlic, tandoori masala and oil; marinate (overnight is best).",
+    "timerSec": 3600
+   },
+   {
+    "text": "Air fry, turning halfway, until 74 °C inside.",
+    "timerSec": 1320
+   },
+   {
+    "text": "Rest 5 minutes and serve with onion rings.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 22,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 11
+  },
+  "tags": [
+   "high-protein",
+   "keto"
+  ]
+ },
+ {
+  "id": "chicken-tikka",
+  "name": "Chicken tikka",
+  "description": "Boneless thigh tikka with charred edges.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 12,
+  "kcal": 300,
+  "proteinG": 36,
+  "carbsG": 5,
+  "fatG": 15,
+  "ingredients": [
+   {
+    "text": "400 g boneless chicken thigh",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup thick curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp besan",
+    "key": "besan",
+    "optional": true
+   },
+   {
+    "text": "2 tsp kashmiri chilli, garam masala, kasuri methi",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cube chicken, rub with lemon and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Coat in curd, besan, ginger-garlic, spices and oil.",
+    "timerSec": 1800
+   },
+   {
+    "text": "Skewer or lay on the tray; air fry, turning halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein",
+   "meal-prep"
+  ]
+ },
+ {
+  "id": "chicken-seekh",
+  "name": "Chicken seekh kabab",
+  "description": "Minced chicken kababs with herbs, no skewers needed.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 12,
+  "kcal": 280,
+  "proteinG": 34,
+  "carbsG": 6,
+  "fatG": 13,
+  "ingredients": [
+   {
+    "text": "400 g chicken mince",
+    "key": "chicken_mince",
+    "optional": false
+   },
+   {
+    "text": "1 onion, finely grated and squeezed",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 green chilli",
+    "key": "green_chilli",
+    "optional": true
+   },
+   {
+    "text": "mint, coriander",
+    "key": "coriander",
+    "optional": true
+   },
+   {
+    "text": "1 tsp garam masala, chilli, cumin",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Knead mince with onion, ginger-garlic, herbs, spices and salt for 2 minutes. Chill.",
+    "timerSec": 900
+   },
+   {
+    "text": "Shape long kababs with wet hands.",
+    "timerSec": null
+   },
+   {
+    "text": "Brush with oil and air fry, turning halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "chicken-65",
+  "name": "Chicken 65",
+  "description": "Curry-leaf chicken bites with a spicy coat.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 14,
+  "kcal": 300,
+  "proteinG": 34,
+  "carbsG": 10,
+  "fatG": 13,
+  "ingredients": [
+   {
+    "text": "400 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp cornflour",
+    "key": "cornflour",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "2 tsp kashmiri chilli, pepper",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "curry leaves",
+    "key": "curry_leaves",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Marinate chicken pieces with curd, cornflour, ginger-garlic, spices and salt.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Spray with oil and air fry, shaking halfway.",
+    "timerSec": 840
+   },
+   {
+    "text": "Toss with crisped curry leaves and green chilli.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "malai-tikka",
+  "name": "Malai chicken tikka",
+  "description": "Mild, creamy cashew-and-curd chicken tikka.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 12,
+  "kcal": 350,
+  "proteinG": 37,
+  "carbsG": 6,
+  "fatG": 20,
+  "ingredients": [
+   {
+    "text": "400 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "1/3 cup thick curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp cashew paste or cream",
+    "key": "cream",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp white pepper, cardamom",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp grated cheese",
+    "key": "cheese",
+    "optional": true
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Rub chicken with ginger-garlic and salt.",
+    "timerSec": 600
+   },
+   {
+    "text": "Coat in curd, cashew paste, cheese and spices.",
+    "timerSec": 1800
+   },
+   {
+    "text": "Air fry, turning halfway, until lightly golden.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "amritsari-fish",
+  "name": "Amritsari fish",
+  "description": "Ajwain-spiced besan-coated fish fingers.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 260,
+  "proteinG": 30,
+  "carbsG": 12,
+  "fatG": 10,
+  "ingredients": [
+   {
+    "text": "400 g firm white fish",
+    "key": "fish",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp besan",
+    "key": "besan",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp rice flour",
+    "key": "rice_flour",
+    "optional": true
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ajwain, chilli, chaat masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut fish into fingers; rub with lemon and salt.",
+    "timerSec": 600
+   },
+   {
+    "text": "Coat in besan, rice flour, ginger-garlic, ajwain and chilli with a splash of water.",
+    "timerSec": null
+   },
+   {
+    "text": "Spray with oil and air fry, flipping halfway.",
+    "timerSec": 600
+   },
+   {
+    "text": "Finish with chaat masala.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 10,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "high-protein",
+   "omega-3"
+  ]
+ },
+ {
+  "id": "fish-tikka",
+  "name": "Fish tikka",
+  "description": "Chunky fish in a mustard-curd marinade.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 240,
+  "proteinG": 31,
+  "carbsG": 5,
+  "fatG": 10,
+  "ingredients": [
+   {
+    "text": "400 g firm fish (basa, surmai)",
+    "key": "fish",
+    "optional": false
+   },
+   {
+    "text": "1/3 cup curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tsp mustard oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, ajwain, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cube fish and coat in curd, mustard oil, ginger-garlic, spices, lemon and salt.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Air fry, turning gently halfway.",
+    "timerSec": 600
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 10,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "high-protein",
+   "omega-3",
+   "keto"
+  ]
+ },
+ {
+  "id": "tandoori-prawns",
+  "name": "Tandoori prawns",
+  "description": "Quick, juicy prawns in 8 minutes.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER",
+   "SNACK"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 8,
+  "kcal": 190,
+  "proteinG": 30,
+  "carbsG": 4,
+  "fatG": 6,
+  "ingredients": [
+   {
+    "text": "300 g prawns, cleaned",
+    "key": "prawns",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp kashmiri chilli, garam masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Marinate prawns with curd, ginger-garlic, spices, lemon, oil and salt.",
+    "timerSec": 900
+   },
+   {
+    "text": "Air fry, shaking halfway, until pink and curled.",
+    "timerSec": 480
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 8,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 4
+  },
+  "tags": [
+   "high-protein",
+   "low-cal"
+  ]
+ },
+ {
+  "id": "keema-shimla-mirch",
+  "name": "Keema stuffed capsicum",
+  "description": "Capsicums filled with spiced chicken keema.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 20,
+  "cookMin": 15,
+  "kcal": 320,
+  "proteinG": 33,
+  "carbsG": 12,
+  "fatG": 15,
+  "ingredients": [
+   {
+    "text": "2 large capsicums",
+    "key": "capsicum",
+    "optional": false
+   },
+   {
+    "text": "300 g chicken mince",
+    "key": "chicken_mince",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 tomato",
+    "key": "tomato",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp garam masala, chilli, turmeric",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the keema with onion, tomato, ginger-garlic, spices and salt until dry.",
+    "timerSec": null
+   },
+   {
+    "text": "Hollow the capsicums and stuff with keema.",
+    "timerSec": null
+   },
+   {
+    "text": "Rub with oil and air fry until blistered.",
+    "timerSec": 900
+   }
+  ],
+  "airFryer": {
+   "tempC": 180,
+   "minutes": 15,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "chilli-chicken",
+  "name": "Chilli chicken (dry)",
+  "description": "Indo-Chinese favourite with air-crisped chicken.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 20,
+  "cookMin": 14,
+  "kcal": 330,
+  "proteinG": 35,
+  "carbsG": 14,
+  "fatG": 14,
+  "ingredients": [
+   {
+    "text": "400 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp cornflour",
+    "key": "cornflour",
+    "optional": false
+   },
+   {
+    "text": "1 egg white",
+    "key": "egg",
+    "optional": true
+   },
+   {
+    "text": "1 capsicum",
+    "key": "capsicum",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp soy sauce",
+    "key": "soy_sauce",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp chilli sauce",
+    "key": "chilli_sauce",
+    "optional": true
+   },
+   {
+    "text": "4 garlic cloves",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coat chicken with egg white, cornflour, soy and salt.",
+    "timerSec": 900
+   },
+   {
+    "text": "Air fry, shaking halfway.",
+    "timerSec": 720
+   },
+   {
+    "text": "Air fry the capsicum and onion for 2 minutes.",
+    "timerSec": 120
+   },
+   {
+    "text": "Toss everything in garlic, soy and chilli sauce.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "tandoori-drumsticks",
+  "name": "Spicy drumsticks",
+  "description": "Kid-friendly chicken drumsticks with a crisp skin.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 10,
+  "cookMin": 24,
+  "kcal": 360,
+  "proteinG": 34,
+  "carbsG": 4,
+  "fatG": 22,
+  "ingredients": [
+   {
+    "text": "6 chicken drumsticks",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "2 tsp chilli, tandoori masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Slash the drumsticks and marinate with everything.",
+    "timerSec": 1800
+   },
+   {
+    "text": "Air fry, turning halfway, until 74 °C at the bone.",
+    "timerSec": 1440
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 24,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 12
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "mutton-seekh",
+  "name": "Mutton seekh kabab",
+  "description": "Rich lamb kababs with garam masala and mint.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 14,
+  "kcal": 380,
+  "proteinG": 30,
+  "carbsG": 5,
+  "fatG": 27,
+  "ingredients": [
+   {
+    "text": "400 g mutton mince",
+    "key": "mutton_mince",
+    "optional": false
+   },
+   {
+    "text": "1 onion, grated and squeezed",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "mint",
+    "key": "mint",
+    "optional": true
+   },
+   {
+    "text": "1 tsp garam masala, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Knead mince with onion, ginger-garlic, mint, spices and salt; chill.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Shape kababs and air fry, turning halfway.",
+    "timerSec": 840
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "shami-kabab",
+  "name": "Chicken shami kabab",
+  "description": "Chicken and chana dal kababs that freeze well.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 4,
+  "prepMin": 30,
+  "cookMin": 12,
+  "kcal": 240,
+  "proteinG": 26,
+  "carbsG": 14,
+  "fatG": 8,
+  "ingredients": [
+   {
+    "text": "400 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "1/3 cup chana dal",
+    "key": "chana_dal",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp whole garam masala, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 egg",
+    "key": "egg",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Pressure-cook chicken, dal, onion, ginger-garlic and spices with little water until dry.",
+    "timerSec": null
+   },
+   {
+    "text": "Grind with the egg and salt into a smooth mix.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape 12 patties, brush with oil and air fry, flipping halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein",
+   "meal-prep"
+  ]
+ },
+ {
+  "id": "pepper-chicken",
+  "name": "Pepper chicken",
+  "description": "Chettinad-style black-pepper chicken, dry and fiery.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 14,
+  "kcal": 310,
+  "proteinG": 36,
+  "carbsG": 6,
+  "fatG": 15,
+  "ingredients": [
+   {
+    "text": "400 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "2 tsp crushed black pepper, fennel",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "curry leaves",
+    "key": "curry_leaves",
+    "optional": true
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Marinate chicken with pepper, fennel, ginger-garlic, lemon, oil and salt.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Air fry with curry leaves, shaking halfway.",
+    "timerSec": 840
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 14,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 7
+  },
+  "tags": [
+   "high-protein",
+   "keto"
+  ]
+ },
+ {
+  "id": "butter-chicken-lite",
+  "name": "Butter chicken (lite)",
+  "description": "Air-fryer tikka finished in a light tomato-cashew makhani.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "CURRY",
+  "servings": 3,
+  "prepMin": 20,
+  "cookMin": 12,
+  "kcal": 380,
+  "proteinG": 34,
+  "carbsG": 14,
+  "fatG": 21,
+  "ingredients": [
+   {
+    "text": "450 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "3 tomatoes",
+    "key": "tomato",
+    "optional": false
+   },
+   {
+    "text": "10 cashews",
+    "key": "cashew",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp butter",
+    "key": "butter",
+    "optional": false
+   },
+   {
+    "text": "2 tsp kashmiri chilli, garam masala, kasuri methi",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Marinate chicken in curd, ginger-garlic, chilli and salt.",
+    "timerSec": 1800
+   },
+   {
+    "text": "Air fry the chicken until charred.",
+    "timerSec": 720
+   },
+   {
+    "text": "Simmer tomatoes and cashews, blend smooth, finish with butter, methi and garam masala.",
+    "timerSec": null
+   },
+   {
+    "text": "Add the tikka and simmer 5 minutes.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "chicken-kathi-roll",
+  "name": "Chicken kathi roll",
+  "description": "Chicken tikka rolled in roti with onions and chutney.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 20,
+  "cookMin": 12,
+  "kcal": 430,
+  "proteinG": 34,
+  "carbsG": 40,
+  "fatG": 15,
+  "ingredients": [
+   {
+    "text": "300 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "2 whole-wheat rotis",
+    "key": "roti",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tsp tikka masala",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 onion",
+    "key": "onion",
+    "optional": false
+   },
+   {
+    "text": "mint chutney",
+    "key": "mint",
+    "optional": true
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Marinate chicken strips with curd, tikka masala, oil and salt.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Air fry, turning halfway.",
+    "timerSec": 720
+   },
+   {
+    "text": "Roll in warm rotis with onions and chutney.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein",
+   "lunchbox"
+  ]
+ },
+ {
+  "id": "rava-fish-fry",
+  "name": "Rava fish fry",
+  "description": "Goan-style semolina-crusted fish slices.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "MAIN",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 280,
+  "proteinG": 30,
+  "carbsG": 16,
+  "fatG": 10,
+  "ingredients": [
+   {
+    "text": "4 fish steaks (surmai, pomfret)",
+    "key": "fish",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp rava",
+    "key": "rava",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp chilli, turmeric",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Rub fish with ginger-garlic, spices, lemon and salt.",
+    "timerSec": 900
+   },
+   {
+    "text": "Press into rava on both sides.",
+    "timerSec": null
+   },
+   {
+    "text": "Spray with oil and air fry, flipping halfway.",
+    "timerSec": 600
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 10,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 5
+  },
+  "tags": [
+   "high-protein",
+   "omega-3"
+  ]
+ },
+ {
+  "id": "achari-chicken-tikka",
+  "name": "Achari chicken tikka",
+  "description": "Pickle-spiced chicken with mustard oil tang.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "LUNCH",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 15,
+  "cookMin": 12,
+  "kcal": 310,
+  "proteinG": 36,
+  "carbsG": 5,
+  "fatG": 16,
+  "ingredients": [
+   {
+    "text": "400 g boneless chicken",
+    "key": "chicken",
+    "optional": false
+   },
+   {
+    "text": "1/3 cup curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp mustard oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1 tsp fennel, kalonji, mustard, methi seeds",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "lemon",
+    "key": "lemon",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coarsely crush the seeds.",
+    "timerSec": null
+   },
+   {
+    "text": "Coat chicken in curd, mustard oil, seeds, ginger-garlic, lemon and salt.",
+    "timerSec": 1800
+   },
+   {
+    "text": "Air fry, turning halfway.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 200,
+   "minutes": 12,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": 6
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "egg-keema-scotch",
+  "name": "Desi scotch eggs",
+  "description": "Boiled eggs wrapped in spiced chicken keema.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "DINNER"
+  ],
+  "diet": "NONVEG",
+  "category": "STARTER",
+  "servings": 2,
+  "prepMin": 25,
+  "cookMin": 15,
+  "kcal": 360,
+  "proteinG": 36,
+  "carbsG": 6,
+  "fatG": 21,
+  "ingredients": [
+   {
+    "text": "4 boiled eggs",
+    "key": "egg",
+    "optional": false
+   },
+   {
+    "text": "250 g chicken mince",
+    "key": "chicken_mince",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ginger-garlic paste",
+    "key": "ginger_garlic",
+    "optional": false
+   },
+   {
+    "text": "1 tsp garam masala, chilli",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "coriander",
+    "key": "coriander",
+    "optional": true
+   },
+   {
+    "text": "breadcrumbs",
+    "key": "breadcrumbs",
+    "optional": false
+   },
+   {
+    "text": "1 tsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "salt",
+    "key": "salt",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Season the mince with ginger-garlic, spices, coriander and salt.",
+    "timerSec": null
+   },
+   {
+    "text": "Wrap each egg evenly in mince and roll in breadcrumbs.",
+    "timerSec": null
+   },
+   {
+    "text": "Spray with oil and air fry, turning halfway.",
+    "timerSec": 900
+   }
+  ],
+  "airFryer": {
+   "tempC": 190,
+   "minutes": 15,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": 8
+  },
+  "tags": [
+   "high-protein"
+  ]
+ },
+ {
+  "id": "jaggery-banana-cake",
+  "name": "Atta banana jaggery cake",
+  "description": "Eggless wholewheat cake sweetened with banana and jaggery.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK",
+   "BREAKFAST"
+  ],
+  "diet": "VEG",
+  "category": "DESSERT",
+  "servings": 6,
+  "prepMin": 15,
+  "cookMin": 25,
+  "kcal": 210,
+  "proteinG": 4,
+  "carbsG": 36,
+  "fatG": 6,
+  "ingredients": [
+   {
+    "text": "1 cup atta",
+    "key": "atta",
+    "optional": false
+   },
+   {
+    "text": "2 ripe bananas",
+    "key": "banana",
+    "optional": false
+   },
+   {
+    "text": "1/3 cup jaggery",
+    "key": "jaggery",
+    "optional": false
+   },
+   {
+    "text": "1/2 cup curd",
+    "key": "curd",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp oil",
+    "key": "oil",
+    "optional": false
+   },
+   {
+    "text": "1 tsp baking powder, 1/2 tsp soda",
+    "key": "baking_soda",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp cardamom",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "walnuts",
+    "key": "walnut",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mash bananas with jaggery, curd and oil.",
+    "timerSec": null
+   },
+   {
+    "text": "Fold in flour, raising agents and cardamom; add walnuts.",
+    "timerSec": null
+   },
+   {
+    "text": "Pour into a lined 15 cm tin, cover with foil and air fry.",
+    "timerSec": 1200
+   },
+   {
+    "text": "Uncover and bake until a skewer comes out clean.",
+    "timerSec": 300
+   }
+  ],
+  "airFryer": {
+   "tempC": 160,
+   "minutes": 25,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "kids"
+  ]
+ },
+ {
+  "id": "spiced-apple",
+  "name": "Cinnamon jaggery apple",
+  "description": "Warm baked apple with oats crumble.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "DESSERT",
+  "servings": 2,
+  "prepMin": 5,
+  "cookMin": 12,
+  "kcal": 180,
+  "proteinG": 3,
+  "carbsG": 32,
+  "fatG": 5,
+  "ingredients": [
+   {
+    "text": "2 apples",
+    "key": "apple",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp oats",
+    "key": "oats",
+    "optional": false
+   },
+   {
+    "text": "1 tbsp jaggery",
+    "key": "jaggery",
+    "optional": false
+   },
+   {
+    "text": "1 tsp ghee",
+    "key": "ghee",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp cinnamon",
+    "key": "spices",
+    "optional": false
+   },
+   {
+    "text": "curd to serve",
+    "key": "curd",
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Core the apples and slice in half.",
+    "timerSec": null
+   },
+   {
+    "text": "Mix oats, jaggery, ghee and cinnamon; pile on top.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry until soft and the crumble is golden.",
+    "timerSec": 720
+   }
+  ],
+  "airFryer": {
+   "tempC": 170,
+   "minutes": 12,
+   "tray": false,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "low-cal"
+  ]
+ },
+ {
+  "id": "coconut-ladoo-baked",
+  "name": "Baked coconut cookies",
+  "description": "Crisp coconut and jaggery cookies, no maida.",
+  "cuisine": "Indian",
+  "mealTypes": [
+   "SNACK"
+  ],
+  "diet": "VEG",
+  "category": "DESSERT",
+  "servings": 6,
+  "prepMin": 15,
+  "cookMin": 10,
+  "kcal": 150,
+  "proteinG": 2,
+  "carbsG": 16,
+  "fatG": 9,
+  "ingredients": [
+   {
+    "text": "1 cup desiccated coconut",
+    "key": "coconut",
+    "optional": false
+   },
+   {
+    "text": "1/3 cup jaggery powder",
+    "key": "jaggery",
+    "optional": false
+   },
+   {
+    "text": "3 tbsp atta",
+    "key": "atta",
+    "optional": false
+   },
+   {
+    "text": "2 tbsp ghee",
+    "key": "ghee",
+    "optional": false
+   },
+   {
+    "text": "1/2 tsp cardamom",
+    "key": "spices",
+    "optional": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix everything into a crumbly dough that holds when pressed.",
+    "timerSec": null
+   },
+   {
+    "text": "Shape 12 small cookies on a lined tray.",
+    "timerSec": null
+   },
+   {
+    "text": "Air fry until the edges turn golden.",
+    "timerSec": 600
+   },
+   {
+    "text": "Cool on the tray; they firm up as they cool.",
+    "timerSec": null
+   }
+  ],
+  "airFryer": {
+   "tempC": 160,
+   "minutes": 10,
+   "tray": true,
+   "preheat": true,
+   "flipAtMin": null
+  },
+  "tags": [
+   "festival"
+  ]
+ }
+]

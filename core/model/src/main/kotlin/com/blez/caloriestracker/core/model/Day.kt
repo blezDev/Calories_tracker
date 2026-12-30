@@ -16,3 +16,6 @@ data class DaySummary(
 }
 
 data class WeighIn(val date: LocalDate, val weightKg: Double)
+
+/** One day's meal totals, for streaks, quests and reports. */
+data class DayLog(val date: LocalDate, val meals: Int, val kcal: Double, val proteinG: Double, val firstMealMs: Long?)

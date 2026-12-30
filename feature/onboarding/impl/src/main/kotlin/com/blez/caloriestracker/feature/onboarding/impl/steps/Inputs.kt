@@ -30,12 +30,19 @@ internal fun NumberField(
     value: Float,
     range: ClosedFloatingPointRange<Float>,
     step: Float,
+    unitToggle: (@Composable () -> Unit)? = null,
     onValue: (Float) -> Unit,
 ) {
     GbCard {
+        if (unitToggle != null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f))
+                unitToggle()
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(label, style = Gb.type.label, color = Gb.spec.textMuted)
+                if (unitToggle == null) Text(label, style = Gb.type.label, color = Gb.spec.textMuted)
                 Text(display, style = Gb.type.bigNumber, color = Gb.spec.text)
             }
             Stepper("", { onValue((value - step).coerceIn(range)) }, { onValue((value + step).coerceIn(range)) })
@@ -84,4 +91,10 @@ internal fun cmText(cm: Double, imperial: Boolean): String {
     return "${inches / 12}′ ${inches % 12}″"
 }
 
-internal fun hm(minute: Int) = "%02d:%02d".format((minute / 60) % 24, minute % 60)
+internal fun hm(minute: Int, use24Hour: Boolean = true): String {
+    val h = Math.floorMod(minute / 60, 24)
+    val m = Math.floorMod(minute, 60)
+    if (use24Hour) return "%02d:%02d".format(h, m)
+    val h12 = if (h % 12 == 0) 12 else h % 12
+    return "%d:%02d %s".format(h12, m, if (h < 12) "AM" else "PM")
+}

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import com.blez.caloriestracker.core.ui.ChoiceChip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -84,9 +85,20 @@ internal class AboutYouStep @Inject constructor() : OnboardingStep {
                 Box(Modifier.weight(1f)) { Tile("Male", null, draft.sex == Sex.MALE) { update { it.copy(sex = Sex.MALE) } } }
                 Box(Modifier.weight(1f)) { Tile("Female", null, draft.sex == Sex.FEMALE) { update { it.copy(sex = Sex.FEMALE) } } }
             }
-            Chips(UnitSystem.entries, { it == draft.unit }, { if (it == UnitSystem.METRIC) "kg / cm" else "lb / ft" }) { u -> update { it.copy(unit = u) } }
+            Chips(UnitSystem.entries, { it == draft.unit }, { if (it == UnitSystem.METRIC) "kg / cm" else "lb / ft" }) { u -> update { it.copy(unit = u, heightInFeet = u == UnitSystem.IMPERIAL) } }
             NumberField("Age", "${draft.ageYears} years", draft.ageYears.toFloat(), 14f..90f, 1f) { v -> update { it.copy(ageYears = v.toInt()) } }
-            NumberField("Height", cmText(draft.heightCm, imperial), draft.heightCm.toFloat(), 130f..220f, 1f) { v -> update { it.copy(heightCm = v.toDouble()) } }
+            val feet = draft.heightInFeet
+            NumberField(
+                "Height", cmText(draft.heightCm, feet), draft.heightCm.toFloat(), 130f..220f,
+                // Feet mode moves an inch at a time.
+                step = if (feet) 2.54f else 1f,
+                unitToggle = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ChoiceChip("cm", !feet, { update { it.copy(heightInFeet = false) } })
+                        ChoiceChip("ft · in", feet, { update { it.copy(heightInFeet = true) } })
+                    }
+                },
+            ) { v -> update { it.copy(heightCm = v.toDouble()) } }
             NumberField("Weight", kgText(draft.weightKg, imperial), draft.weightKg.toFloat(), 35f..200f, 0.5f) { v ->
                 update { d ->
                     val keepGap = d.targetKg - d.weightKg

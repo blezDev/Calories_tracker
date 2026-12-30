@@ -34,6 +34,8 @@ class GymBuddyApp : Application(), SingletonImageLoader.Factory {
         .build()
 
     override fun onCreate() {
+        // A restore staged by "Import backup" is swapped in before Room/DataStore open anything.
+        com.blez.caloriestracker.core.data.repository.BackupStaging.applyStaged(this)
         super.onCreate()
         // Alarms can be lost (force-stop, OEM battery savers): re-plan the next water reminder on every start.
         appScope.launch { runCatching { waterReminder.reschedule() } }

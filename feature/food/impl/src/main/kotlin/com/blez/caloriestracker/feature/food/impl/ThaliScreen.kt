@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,10 +47,10 @@ import com.blez.caloriestracker.core.ui.Stepper
 import kotlin.math.roundToInt
 
 @Composable
-internal fun ThaliRoute(viewModel: ThaliViewModel, onBack: () -> Unit) {
+internal fun ThaliRoute(viewModel: ThaliViewModel, onBack: () -> Unit, onScan: () -> Unit = {}, onSnap: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.logged.collect { onBack() } }
-    ThaliScreen(state, onBack, viewModel::onQuery, viewModel::onMealType, viewModel::change, viewModel::clear, viewModel::log)
+    ThaliScreen(state, onBack, viewModel::onQuery, viewModel::onMealType, viewModel::change, viewModel::clear, viewModel::log, onScan, onSnap)
 }
 
 @Composable
@@ -61,6 +62,8 @@ internal fun ThaliScreen(
     onChange: (Food, Double) -> Unit,
     onClear: () -> Unit,
     onLog: () -> Unit,
+    onScan: () -> Unit = {},
+    onSnap: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(Gb.spec.background).statusBarsPadding()) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -93,7 +96,23 @@ internal fun ThaliScreen(
                     PlateTotals(state)
                 }
             }
-            item { SearchField(state.query, onQuery) }
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) { SearchField(state.query, onQuery) }
+                    var camMenu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    Box {
+                        Box(
+                            Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(Gb.spec.surface)
+                                .clickable(role = Role.Button) { camMenu = true }.semantics { contentDescription = "Add from camera" },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(GbIcons.Camera, null, tint = Gb.spec.accent) }
+                        androidx.compose.material3.DropdownMenu(camMenu, { camMenu = false }) {
+                            androidx.compose.material3.DropdownMenuItem({ Text("Snap your meal") }, { camMenu = false; onSnap() })
+                            androidx.compose.material3.DropdownMenuItem({ Text("Scan a nutrition label") }, { camMenu = false; onScan() })
+                        }
+                    }
+                }
+            }
             items(state.results, key = { it.id }) { food ->
                 FoodRow(food, state.plate[food] ?: 0.0, onChange)
             }

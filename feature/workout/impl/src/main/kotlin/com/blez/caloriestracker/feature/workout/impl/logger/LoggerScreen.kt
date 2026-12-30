@@ -78,8 +78,31 @@ internal fun LoggerScreen(
     onOpenExercise: (String) -> Unit,
     onFinished: () -> Unit,
     onPlates: (Double) -> Unit,
+    onAsk: (String) -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val mic = com.blez.caloriestracker.core.voice.rememberVoiceInput(
+        onResult = vm::voice,
+        onError = { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_SHORT).show() },
+    )
+    val proposal by vm.voiceProposal.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.voiceNote.collect { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_SHORT).show() } }
+    LaunchedEffect(Unit) { vm.ask.collect(onAsk) }
+    proposal?.let { p ->
+        AlertDialog(
+            onDismissRequest = vm::dismissVoice,
+            title = { Text(p.title) },
+            text = {
+                androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("“${p.heard}”", style = Gb.type.label, color = Gb.spec.textMuted)
+                    p.lines.forEach { Text(it, style = Gb.type.bodyStrong, color = Gb.spec.text) }
+                }
+            },
+            confirmButton = { TextButton(onClick = vm::confirmVoice) { Text("Log") } },
+            dismissButton = { TextButton(onClick = { vm.dismissVoice(); mic.start() }) { Text("Retry") } },
+        )
+    }
     var summary by remember { mutableStateOf<FinishSummary?>(null) }
     var confirmFinish by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
@@ -101,6 +124,10 @@ internal fun LoggerScreen(
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             TopBar(w?.session?.name ?: "Workout", onBack) {
                 if (w != null) {
+                    if (mic.available) {
+                        com.blez.caloriestracker.core.voice.MicButton(mic, size = 44.dp)
+                        androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
+                    }
                     Text(
                         "Finish", style = Gb.type.bodyStrong, color = Gb.spec.onAccent,
                         modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Gb.spec.accent)
