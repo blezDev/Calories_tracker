@@ -45,6 +45,9 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout_set WHERE sessionId = :sessionId ORDER BY exerciseOrder, setIndex")
     suspend fun sets(sessionId: Long): List<WorkoutSetEntity>
 
+    @Query("UPDATE workout_set SET supersetGroup = :group WHERE sessionId = :sessionId AND exerciseOrder IN (:orders)")
+    suspend fun setSuperset(sessionId: Long, orders: List<Int>, group: Int?)
+
     @Insert suspend fun insertSet(s: WorkoutSetEntity): Long
     @Update suspend fun updateSet(s: WorkoutSetEntity)
 

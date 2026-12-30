@@ -38,6 +38,8 @@ import com.blez.caloriestracker.core.ui.BuddyMood
 import com.blez.caloriestracker.core.ui.GbCard
 import com.blez.caloriestracker.core.ui.MacroRow
 import com.blez.caloriestracker.core.ui.Overline
+import com.blez.caloriestracker.core.ui.PrimaryButton
+import com.blez.caloriestracker.core.ui.SecondaryButton
 import com.blez.caloriestracker.core.ui.ProgressRing
 import com.blez.caloriestracker.core.ui.litres
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,9 +53,19 @@ internal fun HomeRoute(
     onAddFood: (MealType?) -> Unit,
     onOpenWater: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenInjuries: () -> Unit,
+    onOpenLogger: () -> Unit,
+    onOpenTrain: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreen(state, onAddFood, onOpenWater, onOpenSettings, viewModel::addGlass, viewModel::removeGlass)
+    val checkIns by viewModel.checkIns.collectAsStateWithLifecycle()
+    val rest by viewModel.restDay.collectAsStateWithLifecycle()
+    HomeScreen(
+        state, onAddFood, onOpenWater, onOpenSettings, viewModel::addGlass, viewModel::removeGlass, checkIns, viewModel::checkIn, onOpenInjuries,
+        restCard = {
+            RestDayCard(rest, onToggle = viewModel::setRestDay, onStart = { viewModel.startMobility(onOpenLogger) }, onTrain = onOpenTrain)
+        },
+    )
 }
 
 @Composable
@@ -64,6 +76,10 @@ internal fun HomeScreen(
     onOpenSettings: () -> Unit,
     onAddGlass: () -> Unit,
     onRemoveGlass: () -> Unit,
+    checkIns: List<com.blez.caloriestracker.core.model.Injury> = emptyList(),
+    onCheckIn: (Long, Int) -> Unit = { _, _ -> },
+    onOpenInjuries: () -> Unit = {},
+    restCard: @Composable () -> Unit = {},
 ) {
     val summary = state.summary
     LazyColumn(
@@ -72,6 +88,8 @@ internal fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Header(state.name, summary, onOpenSettings) }
+        item(key = "rest-day") { restCard() }
+        items(checkIns.size, key = { "injury-${checkIns[it].id}" }) { InjuryCheckInCard(checkIns[it], onCheckIn, onOpenInjuries) }
         if (summary != null) {
             item { TargetCard(summary, state.proteinFirst) }
             item { WaterCard(summary, state.glassMl, onAddGlass, onRemoveGlass, onOpenWater) }
@@ -228,5 +246,85 @@ private fun MealsCard(s: DaySummary, onAddFood: (MealType?) -> Unit) {
                 ) { Icon(GbIcons.Plus, null, tint = Gb.spec.accent, modifier = Modifier.size(20.dp)) }
             }
         }
+    }
+}
+
+
+@Composable
+private fun InjuryCheckInCard(i: com.blez.caloriestracker.core.model.Injury, onCheckIn: (Long, Int) -> Unit, onOpen: () -> Unit) {
+    GbCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("How's your ${i.area.label.lowercase()} today?", style = Gb.type.bodyStrong, color = Gb.spec.text, modifier = Modifier.weight(1f))
+            Text("Log", style = Gb.type.label, color = Gb.spec.accent, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onOpen).padding(6.dp))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Gone", "1", "2", "3", "4", "5").forEachIndexed { n, label ->
+                Box(
+                    Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp)).background(Gb.spec.surfaceHigh)
+                        .clickable { onCheckIn(i.id, n) }
+                        .semantics { contentDescription = "Pain $n of 5" },
+                    contentAlignment = Alignment.Center,
+                ) { Text(label, style = Gb.type.label, color = Gb.spec.text) }
+            }
+        }
+        Text("0 = gone (closes it), 5 = severe", style = Gb.type.label, color = Gb.spec.textMuted)
+    }
+}
+
+
+@Composable
+private fun RestDayCard(r: HomeViewModel.RestDay, onToggle: (Boolean) -> Unit, onStart: () -> Unit, onTrain: () -> Unit) {
+    if (!r.isRestDay) {
+        val days = r.daysSinceWorkout
+        if (days != null && days >= 3 && !r.hasActiveWorkout) {
+            GbCard {
+                Text("It's been $days days since your last workout", style = Gb.type.bodyStrong, color = Gb.spec.text)
+                Text("Rested and ready to go back? Even a short session keeps the habit alive.", style = Gb.type.label, color = Gb.spec.textMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PrimaryButton("Go train", onTrain, Modifier.weight(1f))
+                    SecondaryButton("Rest day", { onToggle(true) }, Modifier.weight(1f))
+                }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gb.spec.surface).clickable { onToggle(true) }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Taking a rest day?", style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f))
+                Text("Switch to recovery", style = Gb.type.label, color = Gb.spec.accent)
+            }
+        }
+        return
+    }
+    val restHue = androidx.compose.ui.graphics.Color(0xFF4DD9AC)
+    GbCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Overline("Rest day", color = restHue)
+                Text("Recover and come back stronger", style = Gb.type.title, color = Gb.spec.text)
+            }
+            Text("End", style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onToggle(false) }.padding(8.dp))
+        }
+        if (r.recovering.isNotEmpty()) {
+            Text("Still recovering: ${r.recovering.joinToString().lowercase()}", style = Gb.type.label, color = Gb.spec.textMuted)
+        }
+        if (r.mobility.isNotEmpty()) {
+            val minutes = (r.mobility.size * (com.blez.caloriestracker.core.domain.calc.RestDayPlan.HOLD_SEC + 30)) / 60
+            Text("Mobility · about $minutes min", style = Gb.type.bodyStrong, color = Gb.spec.text)
+            Text(r.mobility.joinToString(" · ") { it.name }, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 3)
+            PrimaryButton(if (r.hasActiveWorkout) "Open current session" else "Start mobility session", onStart)
+        }
+        RecoveryLine("Easy walk", "Light movement helps: aim for about 5,000 steps, no pace goal.")
+        RecoveryLine("Sleep", "Bed by ${r.sleepBy} for a ${r.wake} wake-up. Most muscle repair happens asleep.")
+        RecoveryLine("Water", "Hit your water target today; recovery runs on it.")
+    }
+}
+
+@Composable
+private fun RecoveryLine(title: String, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, style = Gb.type.bodyStrong, color = Gb.spec.text, modifier = Modifier.width(84.dp))
+        Text(text, style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f))
     }
 }

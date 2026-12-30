@@ -28,6 +28,9 @@ internal class HomeEntry @Inject constructor() : FeatureEntry {
                 onAddFood = { type -> navController.navigate(ThaliRoute(type?.name)) },
                 onOpenWater = { navController.navigate(HydrationRoute) },
                 onOpenSettings = { navController.navigate(SettingsRoute) },
+                onOpenInjuries = { navController.navigate(com.blez.caloriestracker.feature.body.api.InjuriesRoute) },
+                onOpenLogger = { navController.navigate(com.blez.caloriestracker.feature.workout.api.LoggerRoute) },
+                onOpenTrain = { navController.navigate(com.blez.caloriestracker.feature.workout.api.TrainRoute) { launchSingleTop = true } },
             )
         }
     }

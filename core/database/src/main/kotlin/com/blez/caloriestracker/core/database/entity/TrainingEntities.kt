@@ -38,6 +38,7 @@ data class WorkoutSetEntity(
     val isWarmup: Boolean,
     val completed: Boolean,
     val completedAtMs: Long?,
+    val supersetGroup: Int? = null,
 )
 
 @Entity(tableName = "personal_record", indices = [Index("exerciseId"), Index("achievedAtMs")])

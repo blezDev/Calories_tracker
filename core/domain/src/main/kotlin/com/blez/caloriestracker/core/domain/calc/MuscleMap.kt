@@ -38,7 +38,8 @@ object MuscleMap {
     /** Joints an exercise puts real load through (for the injury log). */
     fun joints(e: Exercise): Set<Joint> {
         val n = e.name.lowercase()
-        val muscles = primary(e) + secondary(e)
+        // Primary movers only: a hip thrust's hamstrings help, but the knee isn't really loaded.
+        val muscles = primary(e)
         val j = mutableSetOf<Joint>()
         if (muscles.any { it in setOf(MuscleGroup.CHEST, MuscleGroup.FRONT_DELTS, MuscleGroup.SIDE_DELTS, MuscleGroup.REAR_DELTS) } ||
             listOf("press", "dip", "pull-up", "pull up", "chin", "pulldown", "raise", "fly", "push-up", "push up").any { it in n }

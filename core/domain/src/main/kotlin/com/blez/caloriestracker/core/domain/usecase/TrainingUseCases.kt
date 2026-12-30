@@ -25,3 +25,19 @@ class ObserveMuscleLoad @Inject constructor(
         }
     }
 }
+
+
+/** Starts (or continues) a rest-day mobility session with timed holds. Returns false if a workout is already running. */
+class StartMobilitySession @Inject constructor(
+    private val workouts: WorkoutRepository,
+    private val time: TimeProvider,
+) {
+    suspend operator fun invoke(moves: List<com.blez.caloriestracker.core.model.Exercise>): Boolean {
+        if (workouts.activeNow() != null) return false
+        if (moves.isEmpty()) return false
+        val id = workouts.start("Mobility", time.nowMs())
+        workouts.setRest(id, null, 15)
+        moves.forEach { workouts.addExercise(id, it, sets = 1, weightKg = null, reps = null, durationSec = com.blez.caloriestracker.core.domain.calc.RestDayPlan.HOLD_SEC) }
+        return true
+    }
+}

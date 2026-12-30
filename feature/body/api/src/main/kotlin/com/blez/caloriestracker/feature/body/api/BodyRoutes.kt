@@ -8,3 +8,5 @@ import kotlinx.serialization.Serializable
 /** 0 ids mean "oldest" / "newest". */
 @Serializable data class PhotoCompareRoute(val series: String, val beforeId: Long = 0, val afterId: Long = 0)
 @Serializable data class TimelapseRoute(val series: String)
+/** Injury log: body diagram, daily check-in, history. */
+@Serializable data object InjuriesRoute

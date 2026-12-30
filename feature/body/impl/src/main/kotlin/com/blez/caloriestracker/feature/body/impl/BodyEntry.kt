@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.blez.caloriestracker.core.navigation.FeatureEntry
+import com.blez.caloriestracker.feature.body.api.InjuriesRoute
 import com.blez.caloriestracker.feature.body.api.PhotoCameraRoute
 import com.blez.caloriestracker.feature.body.api.PhotoCompareRoute
 import com.blez.caloriestracker.feature.body.api.PhotosRoute
@@ -36,6 +37,9 @@ internal class BodyEntry @Inject constructor() : FeatureEntry {
         }
         builder.composable<PhotoCompareRoute> {
             CompareScreen(hiltViewModel(), onBack = { navController.popBackStack() })
+        }
+        builder.composable<InjuriesRoute> {
+            com.blez.caloriestracker.feature.body.impl.injury.InjuryScreen(hiltViewModel(), onBack = { navController.popBackStack() })
         }
         builder.composable<TimelapseRoute> {
             TimelapseScreen(hiltViewModel(), onBack = { navController.popBackStack() })

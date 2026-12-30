@@ -48,6 +48,7 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
                 onHiit = { navController.navigate(HiitRoute) },
                 onPhotos = { navController.navigate(com.blez.caloriestracker.feature.body.api.PhotosRoute()) },
                 onHeatmap = { navController.navigate(com.blez.caloriestracker.feature.workout.api.HeatmapRoute) },
+                onInjuries = { navController.navigate(com.blez.caloriestracker.feature.body.api.InjuriesRoute) },
             )
         }
         builder.composable<com.blez.caloriestracker.feature.workout.api.HeatmapRoute> {

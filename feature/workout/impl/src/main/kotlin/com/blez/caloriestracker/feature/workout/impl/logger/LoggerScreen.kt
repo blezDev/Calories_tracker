@@ -92,6 +92,8 @@ internal fun LoggerScreen(
     var passedGhost by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.ghostPassed.collect { passedGhost = true; delay(2500); passedGhost = false } }
     val swap by vm.swap.collectAsStateWithLifecycle()
+    var switchTo by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { vm.switches.collect { switchTo = it; delay(4000); switchTo = null } }
     swap?.let { SwapDialog(it, vm, onOpenExercise) }
 
     val w = s.workout
@@ -119,6 +121,14 @@ internal fun LoggerScreen(
                 Stat("Time", "%d:%02d".format(elapsed / 60, elapsed % 60))
                 Stat("Volume", "${kg(s.volumeKg)} kg")
                 Stat("Sets", "${s.doneSets}")
+            }
+            switchTo?.let { name ->
+                Text(
+                    "Superset: straight to $name, no rest",
+                    style = Gb.type.bodyStrong, color = Gb.spec.onAccent,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(Gb.spec.accent).padding(horizontal = 14.dp, vertical = 10.dp),
+                )
             }
             s.ghost?.let { d ->
                 GhostBanner(s.ghostName.orEmpty(), s.ghostDateMs, d, passedGhost)
@@ -195,6 +205,12 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (b.exercise != null) ExerciseImage(b.exercise, Modifier.size(48.dp).clickable { onOpen(b.exercise.id) }, showGoogleLink = false)
             Column(Modifier.weight(1f).clickable { b.exercise?.let { onOpen(it.id) } }) {
+                b.superset?.let { tag ->
+                    Text(
+                        tag, style = Gb.type.label, color = Gb.spec.onAccent,
+                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Gb.spec.accent).padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                }
                 Text(b.name, style = Gb.type.bodyStrong, color = Gb.spec.text, maxLines = 2)
                 b.target?.let { t ->
                     Text(
@@ -217,6 +233,16 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
                 contentAlignment = Alignment.Center,
             ) { Icon(GbIcons.Close, null, tint = Gb.spec.textMuted, modifier = Modifier.size(18.dp)) }
         }
+        b.injury?.let { area ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Gb.spec.warning.copy(alpha = 0.14f))
+                    .clickable(enabled = !timed) { vm.openSwap(b) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Loads your ${area.lowercase()}. Weight held, no progression.", style = Gb.type.label, color = Gb.spec.warning, modifier = Modifier.weight(1f))
+                if (!timed) Text("Swap", style = Gb.type.label, color = Gb.spec.accent)
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
             Header("Set", 34); Header("Previous", 0, Modifier.weight(1f))
             if (timed) Header("Sec", 64) else { if (weighted) Header("kg", 64); Header("Reps", 56) }
@@ -226,11 +252,24 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
             SetRow(i, set, b.previous.getOrNull(i), timed, weighted, vm)
             if (set.id == lastCompleted && set.completed && !timed) RirPicker { vm.setRir(set, it) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 "+ Add set", style = Gb.type.bodyStrong, color = Gb.spec.accent,
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { vm.addSet(b.order) }.padding(8.dp),
             )
+            if (b.superset != null) {
+                Text(
+                    "Unlink", style = Gb.type.bodyStrong, color = Gb.spec.textMuted,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { vm.unlink(b.order) }.padding(8.dp),
+                )
+            }
+            if (!b.isLast && !b.nextInGroup) {
+                Text(
+                    if (b.superset != null) "Add next ↓" else "Superset ↓", style = Gb.type.bodyStrong, color = Gb.spec.textMuted,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { vm.linkWithNext(b.order) }.padding(8.dp)
+                        .semantics { contentDescription = "Make a superset with the next exercise" },
+                )
+            }
             if (b.exercise?.equipment?.any { it == "BARBELL" || it == "SMITH MACHINE" } == true) {
                 val w = b.sets.firstOrNull { !it.completed }?.weightKg ?: b.sets.lastOrNull()?.weightKg ?: 60.0
                 Text(
@@ -405,7 +444,11 @@ private fun SwapDialog(o: SwapOptions, vm: LoggerViewModel, onOpen: (String) -> 
                 if (o.options.isEmpty()) {
                     Text("No close alternatives with your equipment. Try changing the equipment profile in Programs.", style = Gb.type.body, color = Gb.spec.textMuted)
                 } else {
-                    Text("Same main muscles, different kit. Sets already done stay as they are.", style = Gb.type.label, color = Gb.spec.textMuted)
+                    Text(
+                        (o.injury?.let { "Options that spare your ${it.lowercase()}, for the same muscles. " } ?: "Same main muscles, different kit. ") +
+                            "Sets already done stay as they are.",
+                        style = Gb.type.label, color = Gb.spec.textMuted,
+                    )
                 }
                 o.options.forEach { e ->
                     Row(

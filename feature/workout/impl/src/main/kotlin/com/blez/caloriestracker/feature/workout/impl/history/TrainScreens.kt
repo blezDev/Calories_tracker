@@ -78,8 +78,11 @@ internal fun TrainScreen(
     onHiit: () -> Unit,
     onPhotos: () -> Unit,
     onHeatmap: () -> Unit,
+    onInjuries: () -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val injuries by vm.openInjuries.collectAsStateWithLifecycle()
+    val nudges by vm.nudges.collectAsStateWithLifecycle()
     var cardioOpen by remember { mutableStateOf(false) }
     if (cardioOpen) CardioDialog(onDismiss = { cardioOpen = false }, onSave = { t, m, d -> vm.logCardio(t, m, d); cardioOpen = false })
     val readiness by vm.readinessToday.collectAsStateWithLifecycle()
@@ -112,6 +115,56 @@ internal fun TrainScreen(
                         if (s.weekSessions == 0) "No workouts yet this week. Let's change that." else "${s.weekSessions} ${if (s.weekSessions == 1) "workout" else "workouts"} this week. Keep it rolling.",
                         style = Gb.type.label, color = Gb.spec.textMuted,
                     )
+                }
+            }
+        }
+        if (s.active == null) nudges.gymPrompt?.let { name ->
+            item {
+                GbCard {
+                    Overline("Usual training time${nudges.usualTime?.let { " · $it" } ?: ""}")
+                    Text("Starting $name?", style = Gb.type.title, color = Gb.spec.text)
+                    Text("Everything's ready, with your targets filled in.", style = Gb.type.label, color = Gb.spec.textMuted)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PrimaryButton("Start", {
+                            val id = nudges.gymRepeatId
+                            gate { if (id != null) vm.repeatSession(id, onResume) else vm.startProgramDay(onResume) }
+                        }, Modifier.weight(1f))
+                        SecondaryButton("Not today", { vm.dismissGymPrompt() }, Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        nudges.deloadActiveUntil?.let { until ->
+            item {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gb.spec.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Deload week", style = Gb.type.bodyStrong, color = Gb.spec.text)
+                        Text(
+                            "About 60% of your sets at the same weight, until ${java.time.LocalDate.ofEpochDay(until).format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ENGLISH))}.",
+                            style = Gb.type.label, color = Gb.spec.textMuted,
+                        )
+                    }
+                    Text("End", style = Gb.type.label, color = Gb.spec.accent, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { vm.endDeload() }.padding(8.dp))
+                }
+            }
+        }
+        if (nudges.deloadReasons.isNotEmpty()) {
+            item {
+                GbCard {
+                    Overline("Recovery")
+                    Text("Time for a deload week?", style = Gb.type.title, color = Gb.spec.text)
+                    Text(
+                        nudges.deloadReasons.joinToString("; ").replaceFirstChar { it.uppercase() } +
+                            ". A lighter week (about 60% of the sets, same weight) lets you come back stronger.",
+                        style = Gb.type.label, color = Gb.spec.textMuted,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PrimaryButton("Start deload week", { vm.acceptDeload() }, Modifier.weight(1f))
+                        SecondaryButton("Not now", { vm.dismissDeload() }, Modifier.weight(1f))
+                    }
                 }
             }
         }
@@ -201,6 +254,30 @@ internal fun TrainScreen(
                 )
                 ToolTile(GbIcons.Clock, GbHues.History, "History", "Past workouts", Modifier.weight(1f), onHistory)
                 ToolTile(GbIcons.Camera, GbHues.Photos, "Photos", "Selfies, body", Modifier.weight(1f), onPhotos)
+            }
+        }
+        item {
+            val hue = if (injuries.isEmpty()) GbHues.History else Color(0xFFFF6B6B)
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(hue.copy(alpha = 0.12f))
+                    .clickable(onClick = onInjuries).padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(hue), contentAlignment = Alignment.Center) {
+                    Icon(GbIcons.Heart, null, tint = Color(0xFF111111), modifier = Modifier.size(20.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Injury log", style = Gb.type.bodyStrong, color = Gb.spec.text)
+                    Text(
+                        when (injuries.size) {
+                            0 -> "Nothing logged. Tap if something hurts."
+                            1 -> "${injuries[0].area.label}: pain ${injuries[0].pain}/5, lifts adjusted"
+                            else -> "${injuries.size} active: " + injuries.joinToString { it.area.label.lowercase() }
+                        },
+                        style = Gb.type.label, color = Gb.spec.textMuted,
+                    )
+                }
+                Text("›", style = Gb.type.title, color = Gb.spec.textMuted)
             }
         }
         if (s.recent.isNotEmpty()) {

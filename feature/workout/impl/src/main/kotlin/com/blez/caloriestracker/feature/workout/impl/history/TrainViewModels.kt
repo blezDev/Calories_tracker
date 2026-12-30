@@ -48,7 +48,12 @@ class TrainViewModel @Inject constructor(
     exercises: ExerciseRepository,
     private val time: TimeProvider,
     muscleLoad: com.blez.caloriestracker.core.domain.usecase.ObserveMuscleLoad,
+    injuries: com.blez.caloriestracker.core.domain.repository.InjuryRepository,
 ) : ViewModel() {
+    val openInjuries: StateFlow<List<com.blez.caloriestracker.core.model.Injury>> = injuries.injuries
+        .map { all -> all.filter { it.isOpen } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     private val names = flow { emit(exercises.all().associate { it.id to it.name }) }
     private val nextUp = combine(users.settings, names) { s, n ->
         val st = s.program ?: return@combine null
@@ -69,6 +74,39 @@ class TrainViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun today() = time.today().toEpochDay()
+
+    /** Deload suggestion and "Starting push day?" prompt. */
+    data class Nudges(
+        val deloadReasons: List<String> = emptyList(),
+        val deloadActiveUntil: Long? = null,
+        val gymPrompt: String? = null,
+        val gymRepeatId: Long? = null,
+        val usualTime: String? = null,
+    )
+
+    val nudges: StateFlow<Nudges> = combine(
+        workouts.history, workouts.records, workouts.completedSetsBetween(time.nowMs() - 21 * 86_400_000L, Long.MAX_VALUE),
+        users.settings, combine(workouts.active, nextUp) { a, n -> a to n },
+    ) { h, r, sets, st, (active, next) ->
+        val today = time.today()
+        val reasons = com.blez.caloriestracker.core.domain.calc.DeloadCalc.reasons(h, sets, r, st, today, time.zone(), time.nowMs())
+        val ask = com.blez.caloriestracker.core.domain.calc.GymTime.shouldAsk(h, st, time.zone(), time.nowMs(), active != null)
+        val last = h.firstOrNull { (it.volumeKg ?: 0.0) > 0 }
+        val usual = com.blez.caloriestracker.core.domain.calc.GymTime.usualMinute(h, time.zone(), time.nowMs())
+        Nudges(
+            deloadReasons = reasons,
+            deloadActiveUntil = st.deloadUntilEpochDay?.takeIf { it >= today.toEpochDay() },
+            gymPrompt = if (!ask) null else next?.dayName ?: last?.name,
+            gymRepeatId = if (ask && next == null) last?.id else null,
+            usualTime = usual?.let { com.blez.caloriestracker.core.domain.calc.GymTime.label(it) },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Nudges())
+
+    fun acceptDeload() = viewModelScope.launch { users.updateSettings { it.copy(deloadUntilEpochDay = time.today().toEpochDay() + 6) } }
+    fun dismissDeload() = viewModelScope.launch { users.updateSettings { it.copy(deloadDismissedEpochDay = time.today().toEpochDay()) } }
+    fun endDeload() = viewModelScope.launch { users.updateSettings { it.copy(deloadUntilEpochDay = time.today().toEpochDay() - 1) } }
+    fun dismissGymPrompt() = viewModelScope.launch { users.updateSettings { it.copy(gymPromptDismissedEpochDay = time.today().toEpochDay()) } }
+    fun repeatSession(id: Long, then: () -> Unit) = viewModelScope.launch { if (manager.repeatSession(id)) then() }
 
     fun saveReadiness(r: com.blez.caloriestracker.core.model.Readiness) = viewModelScope.launch { manager.saveReadiness(r) }
 

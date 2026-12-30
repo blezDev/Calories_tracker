@@ -83,6 +83,8 @@ internal class WorkoutRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun setSuperset(sessionId: Long, exerciseOrders: List<Int>, group: Int?) = dao.setSuperset(sessionId, exerciseOrders, group)
+
     override suspend fun lastFinishedNamed(name: String, excludeId: Long): WorkoutWithSets? {
         val s = dao.lastFinishedNamed(name, excludeId) ?: return null
         return session(s.id)
@@ -125,8 +127,8 @@ internal class WorkoutRepositoryImpl @Inject constructor(
     }
 
     private fun WorkoutSessionEntity.toModel() = WorkoutSession(id, name, startedAtMs, endedAtMs, notes, kcal, volumeKg, restSeconds, restEndsAtMs)
-    private fun WorkoutSetEntity.toModel() = LoggedSet(id, sessionId, exerciseId, exerciseName, exerciseOrder, setIndex, reps, weightKg, durationSec, rpe, rir, isWarmup, completed, completedAtMs)
-    private fun LoggedSet.toEntity() = WorkoutSetEntity(id, sessionId, exerciseId, exerciseName, exerciseOrder, setIndex, reps, weightKg, durationSec, rpe, rir, isWarmup, completed, completedAtMs)
+    private fun WorkoutSetEntity.toModel() = LoggedSet(id, sessionId, exerciseId, exerciseName, exerciseOrder, setIndex, reps, weightKg, durationSec, rpe, rir, isWarmup, completed, completedAtMs, supersetGroup)
+    private fun LoggedSet.toEntity() = WorkoutSetEntity(id, sessionId, exerciseId, exerciseName, exerciseOrder, setIndex, reps, weightKg, durationSec, rpe, rir, isWarmup, completed, completedAtMs, supersetGroup)
     private fun PersonalRecordEntity.toModel() = PersonalRecord(id, exerciseId, exerciseName, runCatching { PrType.valueOf(type) }.getOrDefault(PrType.WEIGHT), value, weightKg, reps, sessionId, achievedAtMs)
     private fun PersonalRecord.toEntity() = PersonalRecordEntity(0, exerciseId, exerciseName, type.name, value, weightKg, reps, sessionId, achievedAtMs)
 }

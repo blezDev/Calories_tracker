@@ -2,7 +2,6 @@ package com.blez.caloriestracker.core.domain.calc
 
 import com.blez.caloriestracker.core.model.EquipmentProfile
 import com.blez.caloriestracker.core.model.Exercise
-import com.blez.caloriestracker.core.model.Joint
 import com.blez.caloriestracker.core.model.LoggedSet
 
 /** "Machine busy": alternatives that hit the same main muscles with a similar movement, using your equipment. */
@@ -11,7 +10,7 @@ object ExerciseSwap {
         current: Exercise,
         all: List<Exercise>,
         profile: EquipmentProfile,
-        avoidJoints: Set<Joint> = emptySet(),
+        avoid: (Exercise) -> Boolean = { false },
         count: Int = 3,
     ): List<Exercise> {
         val primary = MuscleMap.primary(current)
@@ -20,7 +19,7 @@ object ExerciseSwap {
         val pattern = movement(current.name)
         return all.asSequence()
             .filter { it.id != current.id && profile.allows(it) && !it.isTimed }
-            .filter { MuscleMap.joints(it).none { j -> j in avoidJoints } }
+            .filter { !avoid(it) && !isDrill(it) }
             .map { e ->
                 val p = MuscleMap.primary(e)
                 val overlap = (p intersect primary).size
@@ -38,6 +37,12 @@ object ExerciseSwap {
             .distinctBy { it.name.lowercase() }
             .take(count)
             .toList()
+    }
+
+    /** Stretches, yoga poses and footwork drills are never a swap for a lift. */
+    private fun isDrill(e: Exercise): Boolean {
+        val n = e.name.lowercase()
+        return listOf("stretch", "pose", "yoga", "dog", "feet", "mobility", "warm", "circle", "roll", "rotation").any { it in n }
     }
 
     private fun movement(name: String): String? {

@@ -32,6 +32,14 @@ data class AppSettings(
     val restSeconds: Int = 90,
     /** Pre-workout readiness check-ins, newest last (kept ~6 weeks). */
     val readiness: List<Readiness> = emptyList(),
+    /** Accepted deload week runs through this day. */
+    val deloadUntilEpochDay: Long? = null,
+    /** Last time a deload was suggested and dismissed ("Not now"). */
+    val deloadDismissedEpochDay: Long? = null,
+    /** "Starting push day?" dismissed on this day. */
+    val gymPromptDismissedEpochDay: Long? = null,
+    /** Manual rest day toggled on for this day (Home recovery layout). */
+    val restDayEpochDay: Long? = null,
 )
 
 /** Sleep, soreness and energy, each 1 (bad) to 5 (great). [adjust]: the user took the suggested lighter targets. */

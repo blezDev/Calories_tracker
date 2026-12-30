@@ -63,6 +63,8 @@ data class LoggedSet(
     val isWarmup: Boolean = false,
     val completed: Boolean = false,
     val completedAtMs: Long? = null,
+    /** Exercises sharing a group run as a superset / tri-set / circuit. */
+    val supersetGroup: Int? = null,
 )
 
 data class WorkoutSession(

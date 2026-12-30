@@ -5,6 +5,8 @@ import androidx.room.Database
 import com.blez.caloriestracker.core.database.dao.ApiCacheDao
 import com.blez.caloriestracker.core.database.dao.BodyPhotoDao
 import com.blez.caloriestracker.core.database.entity.BodyPhotoEntity
+import com.blez.caloriestracker.core.database.entity.InjuryCheckInEntity
+import com.blez.caloriestracker.core.database.entity.InjuryEntity
 import com.blez.caloriestracker.core.database.dao.RecordDao
 import com.blez.caloriestracker.core.database.dao.WorkoutDao
 import com.blez.caloriestracker.core.database.entity.ApiCacheEntity
@@ -27,16 +29,19 @@ import com.blez.caloriestracker.core.database.entity.WeighInEntity
  * 1 – food, meal_entry, water_log, weigh_in
  * 2 – workout_session, workout_set, personal_record, api_cache, image_lookup (auto-migration: new tables only)
  * 3 – body_photo (auto-migration: new table only)
+ * 4 – injury, injury_checkin (auto-migration: new tables only)
+ * 5 – workout_set.supersetGroup (auto-migration: nullable column)
  */
 @Database(
     entities = [
         FoodEntity::class, MealEntryEntity::class, WaterLogEntity::class, WeighInEntity::class,
         WorkoutSessionEntity::class, WorkoutSetEntity::class, PersonalRecordEntity::class,
         ApiCacheEntity::class, ImageLookupEntity::class, BodyPhotoEntity::class,
+        InjuryEntity::class, InjuryCheckInEntity::class,
     ],
-    version = 3,
+    version = 5,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 abstract class GymBuddyDatabase : RoomDatabase() {
     abstract fun foodDao(): FoodDao
@@ -47,4 +52,5 @@ abstract class GymBuddyDatabase : RoomDatabase() {
     abstract fun recordDao(): RecordDao
     abstract fun apiCacheDao(): ApiCacheDao
     abstract fun bodyPhotoDao(): BodyPhotoDao
+    abstract fun injuryDao(): com.blez.caloriestracker.core.database.dao.InjuryDao
 }

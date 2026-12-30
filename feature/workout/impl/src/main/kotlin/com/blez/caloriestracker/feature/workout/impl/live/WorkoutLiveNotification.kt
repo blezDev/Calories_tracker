@@ -66,13 +66,14 @@ class WorkoutLiveNotification @Inject constructor(
         if (!canPost()) return
         ensureChannels()
         val s = w.session
-        val next = w.sets.firstOrNull { !it.completed }
+        val next = com.blez.caloriestracker.core.domain.calc.Supersets.next(w.sets)
         val done = w.sets.count { it.completed }
         val restEnds = s.restEndsAtMs?.takeIf { it > time.nowMs() }
 
         val title = when {
             restEnds != null && next != null -> "Rest · next: ${next.exerciseName}"
             restEnds != null -> "Rest"
+            next != null && next.supersetGroup != null -> "Superset · ${next.exerciseName} · set ${setNumber(w, next)}"
             next != null -> "${next.exerciseName} · set ${setNumber(w, next)}"
             else -> "All sets done · tap Finish in the app"
         }
@@ -123,7 +124,7 @@ class WorkoutLiveNotification @Inject constructor(
     internal fun showRestOver(w: WorkoutWithSets) {
         if (!canPost()) return
         ensureChannels()
-        val next = w.sets.firstOrNull { !it.completed }
+        val next = com.blez.caloriestracker.core.domain.calc.Supersets.next(w.sets)
         NotificationManagerCompat.from(context).notify(
             ID_REST,
             NotificationCompat.Builder(context, CH_REST)

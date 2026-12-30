@@ -31,6 +31,25 @@ enum class Joint(val label: String) {
 /** Something on the body diagram: a muscle or a joint. */
 sealed interface BodyArea {
     val label: String
-    data class Muscle(val group: MuscleGroup) : BodyArea { override val label get() = group.label }
-    data class JointArea(val joint: Joint) : BodyArea { override val label get() = joint.label }
+    /** Stable storage key: "M:QUADS" or "J:KNEE". */
+    val key: String
+    data class Muscle(val group: MuscleGroup) : BodyArea {
+        override val label get() = group.label
+        override val key get() = "M:${group.name}"
+    }
+    data class JointArea(val joint: Joint) : BodyArea {
+        override val label get() = joint.label
+        override val key get() = "J:${joint.name}"
+    }
+
+    companion object {
+        fun fromKey(key: String): BodyArea? {
+            val (kind, name) = key.split(':', limit = 2).takeIf { it.size == 2 } ?: return null
+            return when (kind) {
+                "M" -> MuscleGroup.entries.firstOrNull { it.name == name }?.let(::Muscle)
+                "J" -> Joint.entries.firstOrNull { it.name == name }?.let(::JointArea)
+                else -> null
+            }
+        }
+    }
 }

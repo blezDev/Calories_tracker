@@ -45,6 +45,8 @@ interface WorkoutRepository {
     suspend fun swapExercise(sessionId: Long, exerciseOrder: Int, exercise: Exercise, weightKg: Double?, reps: Int?, durationSec: Int?)
     /** The most recent finished session with this name (the ghost to race), other than [excludeId]. */
     suspend fun lastFinishedNamed(name: String, excludeId: Long): WorkoutWithSets?
+    /** Puts these exercises in one superset group (null ungroups them). */
+    suspend fun setSuperset(sessionId: Long, exerciseOrders: List<Int>, group: Int?)
 }
 
 interface BodyPhotoRepository {
@@ -62,4 +64,18 @@ interface BodyPhotoRepository {
         eyes: com.blez.caloriestracker.core.model.EyePair?,
     ): com.blez.caloriestracker.core.model.BodyPhoto
     suspend fun delete(photo: com.blez.caloriestracker.core.model.BodyPhoto)
+}
+
+interface InjuryRepository {
+    /** Open injuries first, then history. */
+    val injuries: kotlinx.coroutines.flow.Flow<List<com.blez.caloriestracker.core.model.Injury>>
+    suspend fun open(): List<com.blez.caloriestracker.core.model.Injury>
+    suspend fun add(area: com.blez.caloriestracker.core.model.BodyArea, pain: Int, expectedDays: Int, notes: String): Long
+    /** Today's pain; 0 closes it. */
+    suspend fun checkIn(id: Long, pain: Int)
+    suspend fun close(id: Long)
+    suspend fun reopen(id: Long)
+    suspend fun delete(id: Long)
+    /** Closes injuries whose expected recovery time has passed. */
+    suspend fun autoClose()
 }

@@ -32,6 +32,14 @@ data class ExerciseBlock(
     val target: OverloadTarget?,
     /** Previous session's sets, matched by set index, for the "Previous" column. */
     val previous: List<LoggedSet>,
+    /** Open injury this lift loads (label), if any. */
+    val injury: String? = null,
+    /** "A1", "A2" … when part of a superset. */
+    val superset: String? = null,
+    /** True when it's the last exercise (nothing below to link with). */
+    val isLast: Boolean = false,
+    /** The exercise below is already in this superset. */
+    val nextInGroup: Boolean = false,
 )
 
 data class LoggerUiState(
@@ -48,7 +56,7 @@ data class LoggerUiState(
 )
 
 /** "Machine busy" sheet: alternatives for the exercise at [order]. */
-data class SwapOptions(val order: Int, val from: String, val options: List<Exercise>)
+data class SwapOptions(val order: Int, val from: String, val options: List<Exercise>, val injury: String? = null)
 
 data class FinishSummary(val kcal: Int, val range: Int, val volumeKg: Double)
 
@@ -60,6 +68,7 @@ class LoggerViewModel @Inject constructor(
     val time: TimeProvider,
     private val users: com.blez.caloriestracker.core.domain.repository.UserRepository,
     private val haptics: com.blez.caloriestracker.core.haptics.HapticEngine,
+    private val injuryRepo: com.blez.caloriestracker.core.domain.repository.InjuryRepository,
 ) : ViewModel() {
     private val ghostSession = MutableStateFlow<WorkoutWithSets?>(null)
     private var ghostFor: Long? = null
@@ -85,10 +94,23 @@ class LoggerViewModel @Inject constructor(
             val id = sets.first().exerciseId
             ExerciseBlock(order, c[id], sets.first().exerciseName, sets, t[id], p[id].orEmpty())
         }
-        LoggerUiState(false, w, blocks, Volume.of(w.sets), w.sets.count { it.completed }, last)
+        val labels = com.blez.caloriestracker.core.domain.calc.Supersets.labels(w.sets)
+        val lastOrder = blocks.maxOfOrNull { it.order }
+        LoggerUiState(
+            false, w, blocks.mapIndexed { i, b ->
+                val tag = labels[b.order]
+                val nextTag = blocks.getOrNull(i + 1)?.let { labels[it.order] }
+                b.copy(superset = tag, isLast = b.order == lastOrder, nextInGroup = tag != null && nextTag?.first() == tag.first())
+            },
+            Volume.of(w.sets), w.sets.count { it.completed }, last,
+        )
     }
 
-    val state: StateFlow<LoggerUiState> = combine(base, ghostSession) { s, g ->
+    val state: StateFlow<LoggerUiState> = combine(base, ghostSession, injuryRepo.injuries) { s0, g, inj ->
+        val open = inj.filter { it.isOpen }
+        val s = s0.copy(blocks = s0.blocks.map { b ->
+            b.copy(injury = b.exercise?.let { com.blez.caloriestracker.core.domain.calc.InjuryRules.affecting(it, open).firstOrNull()?.area?.label })
+        })
         val w = s.workout
         if (w == null || g == null) return@combine s
         val d = com.blez.caloriestracker.core.domain.calc.GhostCalc.delta(w.sets, w.session.startedAtMs, g.sets, g.session.startedAtMs)
@@ -157,11 +179,21 @@ class LoggerViewModel @Inject constructor(
     fun openSwap(b: ExerciseBlock) = viewModelScope.launch {
         val e = b.exercise ?: return@launch
         val profile = users.settings.first().equipmentProfile
-        val options = com.blez.caloriestracker.core.domain.calc.ExerciseSwap.alternatives(e, catalog.value.values.toList(), profile)
-        swap.value = SwapOptions(b.order, b.name, options)
+        val open = injuryRepo.open()
+        val options = com.blez.caloriestracker.core.domain.calc.ExerciseSwap.alternatives(
+            e, catalog.value.values.toList(), profile,
+            avoid = { com.blez.caloriestracker.core.domain.calc.InjuryRules.affecting(it, open).isNotEmpty() },
+        )
+        swap.value = SwapOptions(b.order, b.name, options, b.injury)
     }
 
     fun closeSwap() { swap.value = null }
+
+    /** Superset switch announcements from the session manager. */
+    val switches = manager.switches
+
+    fun linkWithNext(order: Int) = viewModelScope.launch { manager.linkWithNext(order) }
+    fun unlink(order: Int) = viewModelScope.launch { manager.unlink(order) }
 
     fun swapTo(order: Int, e: Exercise) = viewModelScope.launch {
         val id = state.value.workout?.session?.id ?: return@launch

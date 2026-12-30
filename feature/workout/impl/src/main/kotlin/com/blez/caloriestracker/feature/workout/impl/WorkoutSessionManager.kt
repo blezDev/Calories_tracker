@@ -32,10 +32,35 @@ class WorkoutSessionManager @Inject constructor(
     private val users: UserRepository,
     private val time: TimeProvider,
     private val haptics: HapticEngine,
+    private val injuries: com.blez.caloriestracker.core.domain.repository.InjuryRepository,
 ) {
     private val _prs = MutableSharedFlow<List<PersonalRecord>>(extraBufferCapacity = 4)
     /** New records worth celebrating (PR stamp). */
     val prs: SharedFlow<List<PersonalRecord>> = _prs
+    private val _switches = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    /** Superset switch: the exercise to move to now (no rest). */
+    val switches: SharedFlow<String> = _switches
+
+    /** Links the exercise at [order] with the next one into a superset (joining an existing group). */
+    suspend fun linkWithNext(order: Int) {
+        val w = workouts.activeNow() ?: return
+        val orders = w.sets.map { it.exerciseOrder }.distinct().sorted()
+        val nextOrder = orders.firstOrNull { it > order } ?: return
+        val group = w.sets.firstOrNull { it.exerciseOrder == order }?.supersetGroup
+            ?: w.sets.firstOrNull { it.exerciseOrder == nextOrder }?.supersetGroup ?: order
+        val members = w.sets.filter { it.supersetGroup == group }.map { it.exerciseOrder } + order + nextOrder
+        workouts.setSuperset(w.session.id, members.distinct(), group)
+        haptics.play(HapticEvent.SELECT)
+    }
+
+    suspend fun unlink(order: Int) {
+        val w = workouts.activeNow() ?: return
+        val group = w.sets.firstOrNull { it.exerciseOrder == order }?.supersetGroup ?: return
+        workouts.setSuperset(w.session.id, listOf(order), null)
+        // A group of one is no group.
+        val left = w.sets.filter { it.supersetGroup == group && it.exerciseOrder != order }.map { it.exerciseOrder }.distinct()
+        if (left.size == 1) workouts.setSuperset(w.session.id, left, null)
+    }
 
     suspend fun start(name: String = defaultName()): Long {
         val existing = workouts.activeNow()?.session?.id
@@ -53,15 +78,44 @@ class WorkoutSessionManager @Inject constructor(
         val day = program.days[state.nextDay % program.days.size]
         start(day.name)
         val catalog = exercises.all().associateBy { it.id }
-        day.exerciseIds.mapNotNull { catalog[it] }.forEach { addExercise(it) }
+        // Swap lifts that would load an open injury for the closest safe alternative.
+        val open = injuries.open()
+        val profile = users.settings.first().equipmentProfile
+        val all = catalog.values.toList()
+        day.exerciseIds.mapNotNull { catalog[it] }.forEach { e ->
+            val pick = if (com.blez.caloriestracker.core.domain.calc.InjuryRules.affecting(e, open).isEmpty()) e
+            else com.blez.caloriestracker.core.domain.calc.ExerciseSwap.alternatives(e, all, profile, avoid = { com.blez.caloriestracker.core.domain.calc.InjuryRules.affecting(it, open).isNotEmpty() }, count = 1).firstOrNull()
+            pick?.let { addExercise(it) }
+        }
         return true
     }
 
     suspend fun target(exercise: Exercise): OverloadTarget {
-        val base = OverloadCoach.next(exercise, workouts.recentSetsFor(exercise.id, 3))
+        val recent = workouts.recentSetsFor(exercise.id, 3)
+        var base = OverloadCoach.next(exercise, recent)
+        // Injury: hold the last weight instead of progressing.
+        val hurt = com.blez.caloriestracker.core.domain.calc.InjuryRules.affecting(exercise, injuries.open()).firstOrNull()
+        if (hurt != null) {
+            val lastW = recent.firstOrNull()?.filter { it.completed && !it.isWarmup }?.mapNotNull { it.weightKg }?.maxOrNull()
+            base = base.copy(weightKg = lastW ?: base.weightKg, reason = "Progression paused while your ${hurt.area.label.lowercase()} heals.")
+        }
         val today = time.today().toEpochDay()
-        val r = users.settings.first().readiness.lastOrNull { it.epochDay == today }
-        return com.blez.caloriestracker.core.domain.calc.ReadinessCalc.apply(base, r)
+        val settings = users.settings.first()
+        val r = settings.readiness.lastOrNull { it.epochDay == today }
+        val withReadiness = com.blez.caloriestracker.core.domain.calc.ReadinessCalc.apply(base, r)
+        return com.blez.caloriestracker.core.domain.calc.DeloadCalc.apply(withReadiness, settings, today)
+    }
+
+    /** Starts a new session with the same exercises as a past one (gym auto-detect "Start"). */
+    suspend fun repeatSession(sessionId: Long): Boolean {
+        if (workouts.activeNow() != null) return true
+        val past = workouts.session(sessionId) ?: return false
+        val catalog = exercises.all().associateBy { it.id }
+        val ids = past.sets.sortedBy { it.exerciseOrder }.map { it.exerciseId }.distinct()
+        if (ids.isEmpty()) return false
+        start(past.session.name)
+        ids.mapNotNull { catalog[it] }.forEach { addExercise(it) }
+        return true
     }
 
     suspend fun saveReadiness(r: com.blez.caloriestracker.core.model.Readiness) {
@@ -93,7 +147,14 @@ class WorkoutSessionManager @Inject constructor(
         } else {
             haptics.play(HapticEvent.SUCCESS)
         }
-        val session = workouts.activeNow()?.session ?: return
+        val active = workouts.activeNow() ?: return
+        val session = active.session
+        // Superset: go straight to the partner exercise; the shared rest comes after the round.
+        if (com.blez.caloriestracker.core.domain.calc.Supersets.isSwitch(done, active.sets)) {
+            workouts.setRest(session.id, null)
+            com.blez.caloriestracker.core.domain.calc.Supersets.next(active.sets)?.let { _switches.tryEmit(it.exerciseName) }
+            return
+        }
         workouts.setRest(session.id, time.nowMs() + session.restSeconds * 1000L)
     }
 
@@ -104,7 +165,7 @@ class WorkoutSessionManager @Inject constructor(
 
     /** "Set done" from the notification: completes the next open set with its planned numbers. */
     suspend fun completeNextSet(): Boolean {
-        val next = workouts.activeNow()?.sets?.firstOrNull { !it.completed } ?: return false
+        val next = workouts.activeNow()?.sets?.let { com.blez.caloriestracker.core.domain.calc.Supersets.next(it) } ?: return false
         complete(next)
         return true
     }
