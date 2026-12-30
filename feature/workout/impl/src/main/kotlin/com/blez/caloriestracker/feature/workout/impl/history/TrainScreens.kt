@@ -1,5 +1,13 @@
 package com.blez.caloriestracker.feature.workout.impl.history
 
+import com.blez.caloriestracker.core.designsystem.GbHues
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +72,7 @@ internal fun TrainScreen(
     onPrograms: () -> Unit,
     onPlates: () -> Unit,
     onHiit: () -> Unit,
+    onPhotos: () -> Unit,
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     var cardioOpen by remember { mutableStateOf(false) }
@@ -117,17 +126,37 @@ internal fun TrainScreen(
                 }
             }
         }
-        item { NavCard(GbIcons.Search, "Exercise library", "220 exercises with demos and how-tos", onLibrary) }
-        item { NavCard(GbIcons.Check, "Programs", if (s.nextUp == null) "Ready-made routines that tell you what to do" else "Following ${s.nextUp!!.programName}", onPrograms) }
+        item { Section("Plan") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ToolTile("Log cardio", "Walk, run, cycle…", Modifier.weight(1f)) { cardioOpen = true }
-                ToolTile("HIIT timer", "Work / rest rounds", Modifier.weight(1f), onHiit)
-                ToolTile("Plates", "Bar loading + warm-up", Modifier.weight(1f), onPlates)
+                BigTile(GbIcons.Search, GbHues.Library, "Exercise library", "220 moves with demos", Modifier.weight(1f), onLibrary)
+                BigTile(
+                    GbIcons.Calendar, GbHues.Programs, "Programs",
+                    s.nextUp?.let { "Following ${it.programName}" } ?: "Routines that tell you what to do",
+                    Modifier.weight(1f), onPrograms,
+                )
             }
         }
-        item { NavCard(GbIcons.Flame, "PR wall", if (s.prCount == 0) "Your records show up here" else if (s.prCount == 1) "1 weight record" else "${s.prCount} weight records", onPrs) }
-        item { NavCard(GbIcons.Undo, "History", "Past workouts", onHistory) }
+        item { Section("Quick tools") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ToolTile(GbIcons.Heart, GbHues.Cardio, "Log cardio", "Walk, run, cycle", Modifier.weight(1f)) { cardioOpen = true }
+                ToolTile(GbIcons.Timer, GbHues.Hiit, "HIIT timer", "Work / rest", Modifier.weight(1f), onHiit)
+                ToolTile(GbIcons.Dumbbell, GbHues.Plates, "Plates", "Bar + warm-up", Modifier.weight(1f), onPlates)
+            }
+        }
+        item { Section("Progress") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ToolTile(
+                    GbIcons.Trophy, GbHues.Records, "PR wall",
+                    when (s.prCount) { 0 -> "No records yet"; 1 -> "1 record"; else -> "${s.prCount} records" },
+                    Modifier.weight(1f), onPrs,
+                )
+                ToolTile(GbIcons.Clock, GbHues.History, "History", "Past workouts", Modifier.weight(1f), onHistory)
+                ToolTile(GbIcons.Camera, GbHues.Photos, "Photos", "Selfies, body", Modifier.weight(1f), onPhotos)
+            }
+        }
         if (s.recent.isNotEmpty()) {
             item { Overline("Recent") }
             items(s.recent, key = { it.id }) { SessionRow(it) }
@@ -144,27 +173,51 @@ private fun Big(value: String, label: String) {
 }
 
 @Composable
-private fun NavCard(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(Gb.spec.cornerRadius)).background(Gb.spec.surface).clickable(onClick = onClick).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+private fun Section(title: String) {
+    Text(title, style = Gb.type.title, color = Gb.spec.text, modifier = Modifier.padding(top = 8.dp))
+}
+
+/** Solid colour badge with a dark icon: the colour is what tells options apart. */
+@Composable
+private fun Badge(icon: ImageVector, hue: Color, size: Dp = 40.dp) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(hue), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = Gb.spec.onAccent, modifier = Modifier.size(size * 0.55f))
+    }
+}
+
+private fun tileBackground(hue: Color) = Brush.verticalGradient(listOf(hue.copy(alpha = 0.22f), hue.copy(alpha = 0.08f)))
+
+@Composable
+private fun BigTile(icon: ImageVector, hue: Color, title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(Gb.spec.cornerRadius)
+    Column(
+        modifier.heightIn(min = 132.dp).clip(shape).background(Gb.spec.surface).background(tileBackground(hue))
+            .border(1.dp, hue.copy(alpha = 0.35f), shape)
+            .clickable(role = Role.Button, onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(icon, null, tint = Gb.spec.accent)
-        Column(Modifier.weight(1f)) {
+        Badge(icon, hue, 44.dp)
+        Column {
             Text(title, style = Gb.type.bodyStrong, color = Gb.spec.text)
-            Text(subtitle, style = Gb.type.label, color = Gb.spec.textMuted)
+            Text(subtitle, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 2)
         }
     }
 }
 
 @Composable
-private fun ToolTile(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ToolTile(icon: ImageVector, hue: Color, title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(Gb.spec.cornerRadius)
     Column(
-        modifier.heightIn(min = 88.dp).clip(RoundedCornerShape(Gb.spec.cornerRadius)).background(Gb.spec.surface).clickable(onClick = onClick).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier.heightIn(min = 118.dp).clip(shape).background(Gb.spec.surface).background(tileBackground(hue))
+            .border(1.dp, hue.copy(alpha = 0.35f), shape)
+            .clickable(role = Role.Button, onClick = onClick).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(title, style = Gb.type.bodyStrong, color = Gb.spec.text)
-        Text(subtitle, style = Gb.type.label, color = Gb.spec.textMuted)
+        Badge(icon, hue)
+        Column {
+            Text(title, style = Gb.type.bodyStrong, color = Gb.spec.text, maxLines = 1)
+            Text(subtitle, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 2)
+        }
     }
 }
 

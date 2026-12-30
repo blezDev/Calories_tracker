@@ -84,6 +84,7 @@ dependencies {
     implementation(project(":feature:settings:impl"))
     implementation(project(":feature:updates:impl"))
     implementation(project(":feature:workout:impl"))
+    implementation(project(":feature:body:impl"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

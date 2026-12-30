@@ -42,3 +42,20 @@ interface WorkoutRepository {
     suspend fun logCardio(type: com.blez.caloriestracker.core.model.CardioType, minutes: Int, distanceKm: Double?, kcal: Int, endedAtMs: Long)
     suspend fun deleteSession(sessionId: Long)
 }
+
+interface BodyPhotoRepository {
+    fun photos(series: com.blez.caloriestracker.core.model.PhotoSeries): Flow<List<com.blez.caloriestracker.core.model.BodyPhoto>>
+    val counts: Flow<Map<com.blez.caloriestracker.core.model.PhotoSeries, Int>>
+    suspend fun latest(series: com.blez.caloriestracker.core.model.PhotoSeries): com.blez.caloriestracker.core.model.BodyPhoto?
+    suspend fun byId(id: Long): com.blez.caloriestracker.core.model.BodyPhoto?
+    suspend fun oldestFirst(series: com.blez.caloriestracker.core.model.PhotoSeries): List<com.blez.caloriestracker.core.model.BodyPhoto>
+    /** Saves JPEG bytes privately, tags the photo with the latest weigh-in, and returns it. */
+    suspend fun save(
+        series: com.blez.caloriestracker.core.model.PhotoSeries,
+        jpeg: ByteArray,
+        width: Int,
+        height: Int,
+        eyes: com.blez.caloriestracker.core.model.EyePair?,
+    ): com.blez.caloriestracker.core.model.BodyPhoto
+    suspend fun delete(photo: com.blez.caloriestracker.core.model.BodyPhoto)
+}

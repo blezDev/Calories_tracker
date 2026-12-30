@@ -50,4 +50,11 @@ object GbIcons {
     val SkipNext = icon("skip_next", "M6 6v12l8.5-6z", "M16 6h2v12h-2z", filled = true)
     val SkipPrevious = icon("skip_previous", "M18 6v12l-8.5-6z", "M6 6h2v12H6z", filled = true)
     val Music = icon("music", "M9 18V5l11-2v13", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z")
+    val Camera = icon("camera", "M4 8h3l2-3h6l2 3h3v11H4z", "M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z")
+    val Calendar = icon("calendar", "M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4")
+    val Heart = icon("heart", "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z", "M3 12h4l2-3 3 6 2-3h7")
+    val Timer = icon("timer", "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M12 9v4l2.5 2", "M9 2h6")
+    val Trophy = icon("trophy", "M8 4h8v5a4 4 0 0 1-8 0z", "M8 6H5a3 3 0 0 0 3 4", "M16 6h3a3 3 0 0 1-3 4", "M12 13v4", "M8 20h8")
+    val Dumbbell = icon("dumbbell", "M3 10v4", "M6 7v10", "M18 7v10", "M21 10v4", "M6 12h12")
+    val Clock = icon("clock", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2")
 }

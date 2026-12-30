@@ -40,6 +40,8 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun exercises(impl: com.blez.caloriestracker.core.data.repository.ExerciseRepositoryImpl): com.blez.caloriestracker.core.domain.repository.ExerciseRepository
     @Binds @Singleton abstract fun workouts(impl: com.blez.caloriestracker.core.data.repository.WorkoutRepositoryImpl): com.blez.caloriestracker.core.domain.repository.WorkoutRepository
 
+    @Binds @Singleton abstract fun bodyPhotos(impl: com.blez.caloriestracker.core.data.repository.BodyPhotoRepositoryImpl): com.blez.caloriestracker.core.domain.repository.BodyPhotoRepository
+
     @Binds @dagger.multibindings.IntoSet
     abstract fun remoteRefresh(impl: com.blez.caloriestracker.core.data.remote.RemoteRefresh): com.blez.caloriestracker.core.common.AppInitializer
 

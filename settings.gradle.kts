@@ -41,7 +41,7 @@ include(":core:navigation")
 include(":core:haptics")
 
 // Features (api + impl)
-listOf("onboarding", "home", "food", "hydration", "settings", "updates", "workout").forEach { feature ->
+listOf("onboarding", "home", "food", "hydration", "settings", "updates", "workout", "body").forEach { feature ->
     include(":feature:$feature:api")
     include(":feature:$feature:impl")
 }

@@ -46,6 +46,7 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
                 onPrograms = { navController.navigate(ProgramsRoute) },
                 onPlates = { navController.navigate(PlatesRoute()) },
                 onHiit = { navController.navigate(HiitRoute) },
+                onPhotos = { navController.navigate(com.blez.caloriestracker.feature.body.api.PhotosRoute()) },
             )
         }
         builder.composable<LoggerRoute> {

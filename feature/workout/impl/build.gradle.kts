@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(project(":feature:workout:api"))
+    implementation(project(":feature:body:api"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.coil.compose)
     implementation(libs.androidx.media3.exoplayer)

@@ -27,4 +27,5 @@ object DatabaseModule {
     @Provides fun workoutDao(db: GymBuddyDatabase) = db.workoutDao()
     @Provides fun recordDao(db: GymBuddyDatabase) = db.recordDao()
     @Provides fun apiCacheDao(db: GymBuddyDatabase) = db.apiCacheDao()
+    @Provides fun bodyPhotoDao(db: GymBuddyDatabase) = db.bodyPhotoDao()
 }

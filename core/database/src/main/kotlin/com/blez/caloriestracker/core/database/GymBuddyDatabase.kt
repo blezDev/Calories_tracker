@@ -3,6 +3,8 @@ package com.blez.caloriestracker.core.database
 import androidx.room.AutoMigration
 import androidx.room.Database
 import com.blez.caloriestracker.core.database.dao.ApiCacheDao
+import com.blez.caloriestracker.core.database.dao.BodyPhotoDao
+import com.blez.caloriestracker.core.database.entity.BodyPhotoEntity
 import com.blez.caloriestracker.core.database.dao.RecordDao
 import com.blez.caloriestracker.core.database.dao.WorkoutDao
 import com.blez.caloriestracker.core.database.entity.ApiCacheEntity
@@ -24,16 +26,17 @@ import com.blez.caloriestracker.core.database.entity.WeighInEntity
  * Version history (add a Migration in DatabaseModule for every bump; never use destructive migration):
  * 1 – food, meal_entry, water_log, weigh_in
  * 2 – workout_session, workout_set, personal_record, api_cache, image_lookup (auto-migration: new tables only)
+ * 3 – body_photo (auto-migration: new table only)
  */
 @Database(
     entities = [
         FoodEntity::class, MealEntryEntity::class, WaterLogEntity::class, WeighInEntity::class,
         WorkoutSessionEntity::class, WorkoutSetEntity::class, PersonalRecordEntity::class,
-        ApiCacheEntity::class, ImageLookupEntity::class,
+        ApiCacheEntity::class, ImageLookupEntity::class, BodyPhotoEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class GymBuddyDatabase : RoomDatabase() {
     abstract fun foodDao(): FoodDao
@@ -43,4 +46,5 @@ abstract class GymBuddyDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
     abstract fun recordDao(): RecordDao
     abstract fun apiCacheDao(): ApiCacheDao
+    abstract fun bodyPhotoDao(): BodyPhotoDao
 }
