@@ -37,6 +37,7 @@ data class TrainUiState(
     val weekVolume: Double = 0.0,
     val weekKcal: Int = 0,
     val prCount: Int = 0,
+    val load: com.blez.caloriestracker.core.domain.calc.MuscleLoad? = null,
 )
 
 @HiltViewModel
@@ -46,6 +47,7 @@ class TrainViewModel @Inject constructor(
     private val users: UserRepository,
     exercises: ExerciseRepository,
     private val time: TimeProvider,
+    muscleLoad: com.blez.caloriestracker.core.domain.usecase.ObserveMuscleLoad,
 ) : ViewModel() {
     private val names = flow { emit(exercises.all().associate { it.id to it.name }) }
     private val nextUp = combine(users.settings, names) { s, n ->
@@ -57,9 +59,9 @@ class TrainViewModel @Inject constructor(
 
     private val weekStart = time.today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay(time.zone()).toInstant().toEpochMilli()
 
-    val state: StateFlow<TrainUiState> = combine(workouts.active, workouts.history, workouts.records, nextUp) { a, h, r, n ->
+    val state: StateFlow<TrainUiState> = combine(workouts.active, workouts.history, workouts.records, nextUp, muscleLoad()) { a, h, r, n, load ->
         val week = h.filter { it.startedAtMs >= weekStart }
-        TrainUiState(n, a, h.take(5), week.size, week.sumOf { it.volumeKg ?: 0.0 }, week.sumOf { it.kcal ?: 0 }, r.count { it.type == PrType.WEIGHT })
+        TrainUiState(n, a, h.take(5), week.size, week.sumOf { it.volumeKg ?: 0.0 }, week.sumOf { it.kcal ?: 0 }, r.count { it.type == PrType.WEIGHT }, load)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainUiState())
 
     fun start(then: () -> Unit) = viewModelScope.launch { manager.start(); then() }

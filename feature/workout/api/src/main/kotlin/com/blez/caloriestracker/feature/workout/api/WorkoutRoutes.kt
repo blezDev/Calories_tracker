@@ -32,3 +32,5 @@ data class PlatesRoute(val weightKg: Double = 60.0)
 
 @Serializable
 data object HiitRoute
+
+@Serializable data object HeatmapRoute

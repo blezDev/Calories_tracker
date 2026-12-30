@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,6 +75,7 @@ internal fun TrainScreen(
     onPlates: () -> Unit,
     onHiit: () -> Unit,
     onPhotos: () -> Unit,
+    onHeatmap: () -> Unit,
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     var cardioOpen by remember { mutableStateOf(false) }
@@ -123,6 +126,29 @@ internal fun TrainScreen(
                 Overline("This week")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Big("${s.weekSessions}", "workouts"); Big(kg(s.weekVolume.roundToInt().toDouble()), "kg lifted"); Big("${s.weekKcal}", "kcal")
+                }
+            }
+        }
+        item {
+            GbCard(Modifier.clip(RoundedCornerShape(Gb.spec.cornerRadius)).clickable(role = Role.Button, onClick = onHeatmap)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Overline("Muscles · last 7 days", )
+                    Spacer(Modifier.weight(1f))
+                    Text("Open ›", style = Gb.type.label, color = Gb.spec.textMuted)
+                }
+                com.blez.caloriestracker.feature.workout.impl.heatmap.HeatmapPreview(s.load, Modifier.align(Alignment.CenterHorizontally).height(200.dp))
+                val l = s.load
+                if (l != null) {
+                    val missing = com.blez.caloriestracker.core.model.MuscleGroup.entries.count { l.of(it) == 0.0 && it != com.blez.caloriestracker.core.model.MuscleGroup.NECK }
+                    Text(
+                        when {
+                            l.sets.isEmpty() -> "Log a workout to light this up."
+                            l.recovering.isNotEmpty() -> "Recovering: ${l.recovering.joinToString { it.label.lowercase() }}"
+                            missing > 0 -> "$missing muscle groups not trained yet"
+                            else -> "Every muscle group trained. Nice."
+                        },
+                        style = Gb.type.label, color = Gb.spec.textMuted,
+                    )
                 }
             }
         }
