@@ -89,6 +89,10 @@ internal fun LoggerScreen(
     LaunchedEffect(Unit) { while (true) { now = vm.time.nowMs(); delay(1000) } }
     LaunchedEffect(Unit) { vm.finished.collect { r -> if (r == null) onFinished() else summary = r } }
     LaunchedEffect(Unit) { vm.prs.collect { prStamp = it; delay(2600); prStamp = emptyList() } }
+    var passedGhost by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { vm.ghostPassed.collect { passedGhost = true; delay(2500); passedGhost = false } }
+    val swap by vm.swap.collectAsStateWithLifecycle()
+    swap?.let { SwapDialog(it, vm, onOpenExercise) }
 
     val w = s.workout
     Box(Modifier.fillMaxSize().background(Gb.spec.background)) {
@@ -115,6 +119,9 @@ internal fun LoggerScreen(
                 Stat("Time", "%d:%02d".format(elapsed / 60, elapsed % 60))
                 Stat("Volume", "${kg(s.volumeKg)} kg")
                 Stat("Sets", "${s.doneSets}")
+            }
+            s.ghost?.let { d ->
+                GhostBanner(s.ghostName.orEmpty(), s.ghostDateMs, d, passedGhost)
             }
             LazyColumn(
                 Modifier.weight(1f),
@@ -196,6 +203,13 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
                         style = Gb.type.label, color = Gb.spec.accent,
                     )
                 }
+            }
+            if (b.exercise != null && !timed && b.sets.any { !it.completed }) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { vm.openSwap(b) }
+                        .semantics { contentDescription = "Machine busy? Swap ${b.name}" },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(GbIcons.Swap, null, tint = Gb.spec.textMuted, modifier = Modifier.size(20.dp)) }
             }
             Box(
                 Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { vm.removeExercise(b.order) }
@@ -350,4 +364,65 @@ private fun PrStamp(records: List<PersonalRecord>) {
             style = Gb.type.number, color = Gb.spec.onAccent,
         )
     }
+}
+
+
+@Composable
+private fun GhostBanner(name: String, dateMs: Long?, d: com.blez.caloriestracker.core.domain.calc.GhostDelta, passed: Boolean) {
+    val ahead = d.reps > 0 || d.volumeKg > 0.5
+    val color = when { d.matchedSets == 0 -> Gb.spec.textMuted; ahead -> Gb.spec.accent; d.reps == 0 && kotlin.math.abs(d.volumeKg) < 0.5 -> Gb.spec.text; else -> Gb.spec.warning }
+    val date = dateMs?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }
+        ?.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ENGLISH))
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(if (passed) Gb.spec.accent.copy(alpha = 0.18f) else Gb.spec.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (passed) "You passed the ghost!" else "Racing your ghost",
+                style = Gb.type.bodyStrong, color = if (passed) Gb.spec.accent else Gb.spec.text, modifier = Modifier.weight(1f),
+            )
+            Text(date ?: name, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 1)
+        }
+        Text(
+            if (d.matchedSets == 0) "Finish a set to compare" else buildList {
+                add((if (d.reps >= 0) "+" else "−") + "${kotlin.math.abs(d.reps)} reps")
+                add((if (d.volumeKg >= 0) "+" else "−") + "${kg(kotlin.math.abs(d.volumeKg))} kg")
+                d.secondsAhead?.let { t -> add("%d:%02d %s".format(kotlin.math.abs(t) / 60, kotlin.math.abs(t) % 60, if (t >= 0) "ahead" else "behind")) }
+            }.joinToString("  ·  "),
+            style = Gb.type.bodyStrong, color = color,
+        )
+    }
+}
+
+@Composable
+private fun SwapDialog(o: SwapOptions, vm: LoggerViewModel, onOpen: (String) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = vm::closeSwap,
+        title = { Text("Swap ${o.from}") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (o.options.isEmpty()) {
+                    Text("No close alternatives with your equipment. Try changing the equipment profile in Programs.", style = Gb.type.body, color = Gb.spec.textMuted)
+                } else {
+                    Text("Same main muscles, different kit. Sets already done stay as they are.", style = Gb.type.label, color = Gb.spec.textMuted)
+                }
+                o.options.forEach { e ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gb.spec.surfaceHigh)
+                            .clickable(role = Role.Button) { vm.swapTo(o.order, e) }.padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ExerciseImage(e, Modifier.size(48.dp), showGoogleLink = false)
+                        Column(Modifier.weight(1f)) {
+                            Text(e.name, style = Gb.type.bodyStrong, color = Gb.spec.text, maxLines = 2)
+                            Text(e.equipment.joinToString { it.lowercase() }.replaceFirstChar { it.uppercase() }, style = Gb.type.label, color = Gb.spec.textMuted)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(vm::closeSwap) { Text("Cancel") } },
+    )
 }

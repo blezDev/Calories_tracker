@@ -69,6 +69,25 @@ internal class WorkoutRepositoryImpl @Inject constructor(
     override suspend fun deleteSet(setId: Long) = dao.deleteSet(setId)
     override suspend fun removeExercise(sessionId: Long, exerciseOrder: Int) = dao.deleteExercise(sessionId, exerciseOrder)
 
+    override suspend fun swapExercise(sessionId: Long, exerciseOrder: Int, exercise: Exercise, weightKg: Double?, reps: Int?, durationSec: Int?) {
+        val block = dao.sets(sessionId).filter { it.exerciseOrder == exerciseOrder }
+        val open = block.filter { !it.completed }
+        if (open.isEmpty()) return
+        if (block.none { it.completed }) {
+            // Nothing done yet: swap in place so the exercise keeps its position.
+            open.forEach { dao.updateSet(it.copy(exerciseId = exercise.id, exerciseName = exercise.name, weightKg = weightKg, reps = reps, durationSec = durationSec, rir = null, rpe = null)) }
+        } else {
+            // Some sets done: those stay; the rest move to the alternative at the end.
+            open.forEach { dao.deleteSet(it.id) }
+            addExercise(sessionId, exercise, open.size, weightKg, reps, durationSec)
+        }
+    }
+
+    override suspend fun lastFinishedNamed(name: String, excludeId: Long): WorkoutWithSets? {
+        val s = dao.lastFinishedNamed(name, excludeId) ?: return null
+        return session(s.id)
+    }
+
     override suspend fun setRest(sessionId: Long, restEndsAtMs: Long?, restSeconds: Int?) {
         val s = dao.session(sessionId) ?: return
         dao.updateSession(s.copy(restEndsAtMs = restEndsAtMs, restSeconds = restSeconds ?: s.restSeconds))

@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WorkoutDao {
+    @Query("SELECT * FROM workout_session WHERE name = :name AND endedAtMs IS NOT NULL AND id != :excludeId ORDER BY startedAtMs DESC LIMIT 1")
+    suspend fun lastFinishedNamed(name: String, excludeId: Long): WorkoutSessionEntity?
+
     @Query("SELECT * FROM workout_session WHERE endedAtMs IS NULL ORDER BY startedAtMs DESC LIMIT 1")
     fun observeActive(): Flow<WorkoutSessionEntity?>
 

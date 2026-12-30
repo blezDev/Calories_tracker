@@ -41,6 +41,10 @@ interface WorkoutRepository {
     /** Saves a finished cardio activity as its own session (shows in history, counts as burned). */
     suspend fun logCardio(type: com.blez.caloriestracker.core.model.CardioType, minutes: Int, distanceKm: Double?, kcal: Int, endedAtMs: Long)
     suspend fun deleteSession(sessionId: Long)
+    /** Replaces an exercise's not-yet-done sets with [exercise]; done sets stay as they were. */
+    suspend fun swapExercise(sessionId: Long, exerciseOrder: Int, exercise: Exercise, weightKg: Double?, reps: Int?, durationSec: Int?)
+    /** The most recent finished session with this name (the ghost to race), other than [excludeId]. */
+    suspend fun lastFinishedNamed(name: String, excludeId: Long): WorkoutWithSets?
 }
 
 interface BodyPhotoRepository {

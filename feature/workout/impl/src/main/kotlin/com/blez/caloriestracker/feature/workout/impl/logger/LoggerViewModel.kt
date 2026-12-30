@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -40,7 +41,14 @@ data class LoggerUiState(
     val volumeKg: Double = 0.0,
     val doneSets: Int = 0,
     val lastCompletedSetId: Long? = null,
+    /** The session being raced and how we're doing against it. */
+    val ghostName: String? = null,
+    val ghostDateMs: Long? = null,
+    val ghost: com.blez.caloriestracker.core.domain.calc.GhostDelta? = null,
 )
+
+/** "Machine busy" sheet: alternatives for the exercise at [order]. */
+data class SwapOptions(val order: Int, val from: String, val options: List<Exercise>)
 
 data class FinishSummary(val kcal: Int, val range: Int, val volumeKg: Double)
 
@@ -50,7 +58,17 @@ class LoggerViewModel @Inject constructor(
     private val exercises: ExerciseRepository,
     private val manager: WorkoutSessionManager,
     val time: TimeProvider,
+    private val users: com.blez.caloriestracker.core.domain.repository.UserRepository,
+    private val haptics: com.blez.caloriestracker.core.haptics.HapticEngine,
 ) : ViewModel() {
+    private val ghostSession = MutableStateFlow<WorkoutWithSets?>(null)
+    private var ghostFor: Long? = null
+    private var wasAhead = false
+    val swap = MutableStateFlow<SwapOptions?>(null)
+    private val _ghostPassed = Channel<Unit>(Channel.CONFLATED)
+    /** Fires once when you pull ahead of the ghost. */
+    val ghostPassed = _ghostPassed.receiveAsFlow()
+
     private val targets = MutableStateFlow<Map<String, OverloadTarget>>(emptyMap())
     private val previous = MutableStateFlow<Map<String, List<LoggedSet>>>(emptyMap())
     private val catalog = MutableStateFlow<Map<String, Exercise>>(emptyMap())
@@ -61,19 +79,38 @@ class LoggerViewModel @Inject constructor(
     val finished = _finished.receiveAsFlow()
     val prs = manager.prs
 
-    val state: StateFlow<LoggerUiState> = combine(workouts.active, targets, previous, catalog, lastCompleted) { w, t, p, c, last ->
+    private val base = combine(workouts.active, targets, previous, catalog, lastCompleted) { w, t, p, c, last ->
         if (w == null) return@combine LoggerUiState(loading = false)
         val blocks = w.exercises.map { (order, sets) ->
             val id = sets.first().exerciseId
             ExerciseBlock(order, c[id], sets.first().exerciseName, sets, t[id], p[id].orEmpty())
         }
         LoggerUiState(false, w, blocks, Volume.of(w.sets), w.sets.count { it.completed }, last)
+    }
+
+    val state: StateFlow<LoggerUiState> = combine(base, ghostSession) { s, g ->
+        val w = s.workout
+        if (w == null || g == null) return@combine s
+        val d = com.blez.caloriestracker.core.domain.calc.GhostCalc.delta(w.sets, w.session.startedAtMs, g.sets, g.session.startedAtMs)
+        val ahead = d.matchedSets > 0 && (d.reps > 0 || d.volumeKg > 0.5)
+        if (ahead && !wasAhead) {
+            haptics.play(com.blez.caloriestracker.core.haptics.HapticEvent.SUCCESS)
+            _ghostPassed.trySend(Unit)
+        }
+        wasAhead = ahead
+        s.copy(ghostName = g.session.name, ghostDateMs = g.session.startedAtMs, ghost = d)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoggerUiState())
 
     init {
         viewModelScope.launch {
             catalog.value = exercises.all().associateBy { it.id }
             workouts.active.collect { w ->
+                // Ghost: the last finished session with the same name, looked up once per workout.
+                if (w != null && ghostFor != w.session.id) {
+                    ghostFor = w.session.id
+                    ghostSession.value = workouts.lastFinishedNamed(w.session.name, w.session.id)
+                        ?.takeIf { g -> g.sets.any { it.completed } }
+                }
                 val ids = w?.sets?.map { it.exerciseId }?.distinct().orEmpty()
                 val missing = ids.filter { it !in targets.value }
                 missing.forEach { id ->
@@ -116,6 +153,26 @@ class LoggerViewModel @Inject constructor(
     fun skipRest() = viewModelScope.launch { manager.skipRest() }
     fun setRestLength(sec: Int) = viewModelScope.launch { manager.setRestLength(sec) }
     fun start() = viewModelScope.launch { manager.start() }
+
+    fun openSwap(b: ExerciseBlock) = viewModelScope.launch {
+        val e = b.exercise ?: return@launch
+        val profile = users.settings.first().equipmentProfile
+        val options = com.blez.caloriestracker.core.domain.calc.ExerciseSwap.alternatives(e, catalog.value.values.toList(), profile)
+        swap.value = SwapOptions(b.order, b.name, options)
+    }
+
+    fun closeSwap() { swap.value = null }
+
+    fun swapTo(order: Int, e: Exercise) = viewModelScope.launch {
+        val id = state.value.workout?.session?.id ?: return@launch
+        val t = manager.target(e)
+        workouts.swapExercise(
+            id, order, e, t.weightKg,
+            reps = if (e.isTimed) null else t.reps.last,
+            durationSec = if (e.isTimed) 60 else null,
+        )
+        swap.value = null
+    }
 
     fun finish() = viewModelScope.launch {
         val r = manager.finish()

@@ -57,4 +57,5 @@ object GbIcons {
     val Trophy = icon("trophy", "M8 4h8v5a4 4 0 0 1-8 0z", "M8 6H5a3 3 0 0 0 3 4", "M16 6h3a3 3 0 0 1-3 4", "M12 13v4", "M8 20h8")
     val Dumbbell = icon("dumbbell", "M3 10v4", "M6 7v10", "M18 7v10", "M21 10v4", "M6 12h12")
     val Clock = icon("clock", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2")
+    val Swap = icon("swap", "M4 8h14", "M15 5l3 3-3 3", "M20 16H6", "M9 13l-3 3 3 3")
 }
