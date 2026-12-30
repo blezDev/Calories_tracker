@@ -1,0 +1,232 @@
+package com.blez.caloriestracker.feature.home.impl
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.blez.caloriestracker.core.designsystem.Gb
+import com.blez.caloriestracker.core.designsystem.GbIcons
+import com.blez.caloriestracker.core.model.DaySummary
+import com.blez.caloriestracker.core.model.MealType
+import com.blez.caloriestracker.core.ui.BuddyMascot
+import com.blez.caloriestracker.core.ui.BuddyMood
+import com.blez.caloriestracker.core.ui.GbCard
+import com.blez.caloriestracker.core.ui.MacroRow
+import com.blez.caloriestracker.core.ui.Overline
+import com.blez.caloriestracker.core.ui.ProgressRing
+import com.blez.caloriestracker.core.ui.litres
+import androidx.compose.ui.text.style.TextOverflow
+import java.time.LocalTime
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+@Composable
+internal fun HomeRoute(
+    viewModel: HomeViewModel,
+    onAddFood: (MealType?) -> Unit,
+    onOpenWater: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    HomeScreen(state, onAddFood, onOpenWater, onOpenSettings, viewModel::addGlass, viewModel::removeGlass)
+}
+
+@Composable
+internal fun HomeScreen(
+    state: HomeUiState,
+    onAddFood: (MealType?) -> Unit,
+    onOpenWater: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onAddGlass: () -> Unit,
+    onRemoveGlass: () -> Unit,
+) {
+    val summary = state.summary
+    LazyColumn(
+        Modifier.fillMaxSize().background(Gb.spec.background).statusBarsPadding(),
+        contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { Header(state.name, summary, onOpenSettings) }
+        if (summary != null) {
+            item { TargetCard(summary, state.proteinFirst) }
+            item { WaterCard(summary, state.glassMl, onAddGlass, onRemoveGlass, onOpenWater) }
+            item { MealsCard(summary, onAddFood) }
+        }
+    }
+}
+
+@Composable
+private fun Header(name: String?, summary: DaySummary?, onOpenSettings: () -> Unit) {
+    val hour = LocalTime.now().hour
+    val greeting = when (hour) { in 4..11 -> "Good morning"; in 12..16 -> "Good afternoon"; else -> "Good evening" }
+    val mood = when {
+        summary == null -> BuddyMood.HAPPY
+        summary.kcalLeft < -150 -> BuddyMood.SAD
+        hour >= 22 || hour < 5 -> BuddyMood.SLEEPY
+        summary.eaten.kcal > 0 -> BuddyMood.CHEER
+        else -> BuddyMood.HAPPY
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        BuddyMascot(mood, size = 52.dp)
+        Column(Modifier.weight(1f)) {
+            Text(if (name.isNullOrBlank()) greeting else "$greeting, $name", style = Gb.type.title, color = Gb.spec.text)
+            Text(buddyLine(summary), style = Gb.type.label, color = Gb.spec.textMuted)
+        }
+        Box(
+            Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Gb.spec.surface)
+                .clickable(role = Role.Button, onClick = onOpenSettings)
+                .semantics { contentDescription = "Settings" },
+            contentAlignment = Alignment.Center,
+        ) { Icon(GbIcons.Settings, null, tint = Gb.spec.text) }
+    }
+}
+
+private fun buddyLine(s: DaySummary?): String = when {
+    s == null -> "Loading your day…"
+    s.eaten.kcal == 0.0 -> "Fresh day. Log your first meal and I'll do the maths."
+    s.kcalLeft < 0 -> "${abs(s.kcalLeft)} kcal over. A walk evens it out — no stress."
+    s.proteinLeft <= 0 -> "Protein done! You're a machine."
+    else -> "${s.kcalLeft} kcal and ${s.proteinLeft} g protein to go."
+}
+
+@Composable
+private fun TargetCard(s: DaySummary, proteinFirst: Boolean) {
+    val t = s.targets
+    GbCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (proteinFirst) {
+                ProgressRing(
+                    fraction = (s.eaten.proteinG / t.proteinG).toFloat(),
+                    centerValue = "${s.proteinLeft.coerceAtLeast(0)}",
+                    centerLabel = "g protein left",
+                    description = "${s.eaten.proteinG.roundToInt()} of ${t.proteinG} grams protein eaten",
+                )
+            } else {
+                val over = s.kcalLeft < 0
+                ProgressRing(
+                    fraction = (s.eaten.kcal / (t.kcal + s.burnedKcal)).toFloat(),
+                    centerValue = "${abs(s.kcalLeft)}",
+                    centerLabel = if (over) "kcal over" else "kcal left",
+                    description = "${s.eaten.kcal.roundToInt()} of ${t.kcal} kilocalories eaten",
+                    color = if (over) Gb.spec.warning else Gb.spec.accent,
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Stat("Eaten", "${s.eaten.kcal.roundToInt()}", "kcal")
+                Stat("Target", "${t.kcal}", "kcal")
+                Stat("Burned", "${s.burnedKcal}", "kcal")
+            }
+        }
+        if (proteinFirst) {
+            MacroRow("Calories", "${s.eaten.kcal.roundToInt()} / ${t.kcal}", (s.eaten.kcal / t.kcal).toFloat(), Gb.spec.accent)
+        } else {
+            MacroRow("Protein", "${s.eaten.proteinG.roundToInt()} / ${t.proteinG} g", (s.eaten.proteinG / t.proteinG).toFloat(), Gb.spec.accent)
+        }
+        MacroRow("Carbs", "${s.eaten.carbsG.roundToInt()} / ${t.carbsG} g", (s.eaten.carbsG / t.carbsG).toFloat(), Gb.spec.warning)
+        MacroRow("Fat", "${s.eaten.fatG.roundToInt()} / ${t.fatG} g", (s.eaten.fatG / t.fatG).toFloat(), Gb.spec.water)
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: String, unit: String) {
+    Column {
+        Text(label, style = Gb.type.label, color = Gb.spec.textMuted)
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(value, style = Gb.type.number, color = Gb.spec.text)
+            Spacer(Modifier.width(4.dp))
+            Text(unit, style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.padding(bottom = 3.dp))
+        }
+    }
+}
+
+@Composable
+private fun WaterCard(s: DaySummary, glassMl: Int, onAdd: () -> Unit, onRemove: () -> Unit, onOpen: () -> Unit) {
+    val target = s.targets.waterMl
+    GbCard(Modifier.clickable(onClick = onOpen)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Overline("Water", Gb.spec.water)
+                Text("${litres(s.waterMl)} / ${litres(target)} L", style = Gb.type.number, color = Gb.spec.text)
+            }
+            RoundIconButton(GbIcons.Minus, "Remove last glass", onRemove, filled = false)
+            Spacer(Modifier.width(8.dp))
+            RoundIconButton(GbIcons.Plus, "Add a $glassMl ml glass", onAdd, filled = true)
+        }
+        val glasses = (target / glassMl).coerceIn(1, 16)
+        val filled = s.waterMl / glassMl
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(glasses) { i ->
+                Box(
+                    Modifier.weight(1f).height(18.dp).clip(RoundedCornerShape(4.dp))
+                        .background(if (i < filled) Gb.spec.water else Gb.spec.surfaceHigh),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit, filled: Boolean) {
+    Box(
+        Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+            .background(if (filled) Gb.spec.water else Gb.spec.surfaceHigh)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = if (filled) Gb.spec.background else Gb.spec.text) }
+}
+
+@Composable
+private fun MealsCard(s: DaySummary, onAddFood: (MealType?) -> Unit) {
+    GbCard {
+        Overline("Meals")
+        MealType.entries.forEach { type ->
+            val entries = s.meals.filter { it.mealType == type }
+            val kcal = entries.sumOf { it.kcal }.roundToInt()
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onAddFood(type) }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(type.label, style = Gb.type.bodyStrong, color = Gb.spec.text)
+                    Text(
+                        if (entries.isEmpty()) "Nothing yet" else entries.joinToString { it.foodName },
+                        style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (kcal > 0) Text("$kcal kcal", style = Gb.type.bodyStrong, color = Gb.spec.text)
+                Spacer(Modifier.width(10.dp))
+                Box(
+                    Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Gb.spec.surfaceHigh)
+                        .semantics { contentDescription = "Add to ${type.label}" },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(GbIcons.Plus, null, tint = Gb.spec.accent, modifier = Modifier.size(20.dp)) }
+            }
+        }
+    }
+}

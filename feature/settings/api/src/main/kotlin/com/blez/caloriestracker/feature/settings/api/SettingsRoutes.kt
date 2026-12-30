@@ -1,0 +1,6 @@
+package com.blez.caloriestracker.feature.settings.api
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object SettingsRoute

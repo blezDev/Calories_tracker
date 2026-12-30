@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # No secrets on CI builds: API keys are empty and the release uses debug signing.
+      - name: Build debug + lint
+        run: ./gradlew assembleDebug lintDebug --stacktrace
+
+      - name: Module graph check (features may only depend on other features' :api)
+        run: |
+          bad=$(grep -rn 'project(":feature:[a-z]*:impl")' feature --include=build.gradle.kts || true)
+          if [ -n "$bad" ]; then echo "Feature depends on another feature's :impl:"; echo "$bad"; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html

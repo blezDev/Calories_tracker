@@ -1,0 +1,50 @@
+package com.blez.caloriestracker.core.data.di
+
+import com.blez.caloriestracker.core.common.ApplicationScope
+import com.blez.caloriestracker.core.common.Dispatcher
+import com.blez.caloriestracker.core.common.GbDispatcher
+import com.blez.caloriestracker.core.common.SystemTimeProvider
+import com.blez.caloriestracker.core.common.TimeProvider
+import com.blez.caloriestracker.core.data.repository.FoodRepositoryImpl
+import com.blez.caloriestracker.core.data.repository.MealRepositoryImpl
+import com.blez.caloriestracker.core.data.repository.UpdateRepositoryImpl
+import com.blez.caloriestracker.core.data.repository.UserRepositoryImpl
+import com.blez.caloriestracker.core.data.repository.WaterRepositoryImpl
+import com.blez.caloriestracker.core.data.repository.WeightRepositoryImpl
+import com.blez.caloriestracker.core.domain.repository.FoodRepository
+import com.blez.caloriestracker.core.domain.repository.MealRepository
+import com.blez.caloriestracker.core.domain.repository.UpdateRepository
+import com.blez.caloriestracker.core.domain.repository.UserRepository
+import com.blez.caloriestracker.core.domain.repository.WaterRepository
+import com.blez.caloriestracker.core.domain.repository.WeightRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DataModule {
+    @Binds @Singleton abstract fun user(impl: UserRepositoryImpl): UserRepository
+    @Binds @Singleton abstract fun food(impl: FoodRepositoryImpl): FoodRepository
+    @Binds @Singleton abstract fun meal(impl: MealRepositoryImpl): MealRepository
+    @Binds @Singleton abstract fun water(impl: WaterRepositoryImpl): WaterRepository
+    @Binds @Singleton abstract fun weight(impl: WeightRepositoryImpl): WeightRepository
+    @Binds @Singleton abstract fun update(impl: UpdateRepositoryImpl): UpdateRepository
+
+    companion object {
+        @Provides @Singleton fun time(): TimeProvider = SystemTimeProvider()
+
+        @Provides @Dispatcher(GbDispatcher.IO) fun ioDispatcher(): CoroutineDispatcher = Dispatchers.IO
+        @Provides @Dispatcher(GbDispatcher.DEFAULT) fun defaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+        @Provides @Singleton @ApplicationScope
+        fun appScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    }
+}

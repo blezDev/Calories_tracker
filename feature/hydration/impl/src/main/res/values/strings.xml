@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="water_channel_name">Drink-water reminders</string>
+    <string name="water_channel_desc">Gentle nudges to drink water between your wake-up and bed times</string>
+    <string name="water_title">Water break 💧</string>
+    <string name="water_text">%1$s of %2$s L so far — about %3$d glass(es) behind.</string>
+    <string name="water_action_one">+1 glass</string>
+    <string name="water_action_two">+2 glasses</string>
+    <string name="water_action_snooze">Snooze 15 min</string>
+    <string name="water_logged">Logged! %1$s of %2$s L.</string>
+</resources>

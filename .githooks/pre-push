@@ -1,0 +1,24 @@
+#!/bin/sh
+# Blocks pushes made with the wrong GitHub account (the repo lives under blezDev).
+# Enable once per clone:  git config core.hooksPath .githooks
+remote_url="$2"
+owner=$(printf '%s' "$remote_url" | sed -n 's#.*github\.com[:/]\([^/]*\)/.*#\1#p')
+[ -z "$owner" ] && exit 0   # not a GitHub remote
+
+if ! command -v gh >/dev/null 2>&1; then
+  echo "pre-push: gh CLI not found; can't verify the GitHub account for $owner." >&2
+  exit 1
+fi
+login=$(gh api user --jq .login 2>/dev/null)
+if [ "$login" != "$owner" ]; then
+  echo "pre-push: active GitHub account is '${login:-none}', but this remote belongs to '$owner'." >&2
+  echo "          Run: gh auth login (as $owner) or gh auth switch -u $owner, then gh auth setup-git" >&2
+  exit 1
+fi
+
+email=$(git log -1 --format=%ae 2>/dev/null)
+case "$email" in
+  *users.noreply.github.com) ;;
+  *) echo "pre-push: warning: last commit email '$email' will be public on GitHub." >&2 ;;
+esac
+exit 0
