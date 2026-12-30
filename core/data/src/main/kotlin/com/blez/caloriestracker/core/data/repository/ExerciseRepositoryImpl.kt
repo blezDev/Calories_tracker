@@ -6,20 +6,48 @@ import com.blez.caloriestracker.core.domain.repository.ExerciseRepository
 import com.blez.caloriestracker.core.model.Exercise
 import com.blez.caloriestracker.core.model.ExerciseCategory
 import com.blez.caloriestracker.core.model.ExerciseSource
+import com.blez.caloriestracker.core.data.remote.ExerciseRemote
+import com.blez.caloriestracker.core.data.remote.ImageLookup
+import com.blez.caloriestracker.core.model.ImageHit
 import javax.inject.Inject
+import javax.inject.Singleton
 
-internal class ExerciseRepositoryImpl @Inject constructor(private val assets: ExerciseAssets) : ExerciseRepository {
+@Singleton
+internal class ExerciseRepositoryImpl @Inject constructor(
+    private val assets: ExerciseAssets,
+    private val remote: ExerciseRemote,
+    private val images: ImageLookup,
+) : ExerciseRepository {
     @Volatile private var cache: List<Exercise>? = null
 
     override suspend fun all(): List<Exercise> = cache ?: run {
         val (synced, builtin) = assets.load()
         // Built-in staples first in name collisions; ExerciseDB names are often "Pull up"/"Pull-up" duplicates.
-        val list = (builtin.map { it.toModel(ExerciseSource.BUILTIN) } + synced.map { it.toModel(ExerciseSource.EXERCISEDB) })
+        // Exercises ExerciseDB added after this build was made come from the local API cache.
+        val list = (builtin.map { it.toModel(ExerciseSource.BUILTIN) } + synced.map { it.toModel(ExerciseSource.EXERCISEDB) } +
+            remote.cachedExtras().map { it.toModel(ExerciseSource.EXERCISEDB) })
             .distinctBy { it.id }
+            .map { e -> if (e.imageUrl != null) e else withPhoto(e, images.cached(photoQuery(e))) }
             .sortedBy { it.name.lowercase() }
         cache = list
         list
     }
+
+    /** Drops the in-memory list so the next read picks up newly cached exercises or photos. */
+    fun invalidate() { cache = null }
+
+    /** Finds photos for exercises without media (the built-in lifts). Returns how many were found. */
+    suspend fun fillMissingPhotos(): Int {
+        var found = 0
+        all().filter { it.imageUrl == null }.forEach { e -> if (images.find(photoQuery(e)) != null) found++ }
+        if (found > 0) invalidate()
+        return found
+    }
+
+    private fun photoQuery(e: Exercise) = e.name.lowercase().replace("-", " ") + " workout"
+
+    private fun withPhoto(e: Exercise, hit: ImageHit?) =
+        if (hit == null) e else e.copy(imageUrl = hit.url, imageCredit = hit.credit, imageCreditUrl = hit.creditUrl)
 
     override suspend fun byId(id: String): Exercise? = all().firstOrNull { it.id == id }
 

@@ -30,6 +30,9 @@ data class Exercise(
     val related: List<String>,
     val category: ExerciseCategory,
     val source: ExerciseSource,
+    /** Attribution for photos found by search (e.g. "Jane Doe on Unsplash"), with a link to show beside it. */
+    val imageCredit: String? = null,
+    val imageCreditUrl: String? = null,
 ) {
     val isWeighted: Boolean get() = equipment.any { it != "BODY WEIGHT" }
     val isTimed: Boolean get() = category == ExerciseCategory.CARDIO || category == ExerciseCategory.MOBILITY ||
@@ -150,3 +153,6 @@ enum class CardioType(val label: String, val met: Double, val hasDistance: Boole
     DANCE("Dance", 6.0, false),
     HIIT("HIIT", 8.0, false),
 }
+
+/** A photo found by search for something that has no media of its own. */
+data class ImageHit(val url: String, val source: String, val credit: String?, val creditUrl: String?)

@@ -1,6 +1,10 @@
 package com.blez.caloriestracker.core.network.di
 
+import com.blez.caloriestracker.core.common.ApiKeys
 import com.blez.caloriestracker.core.common.AppInfo
+import com.blez.caloriestracker.core.network.exercisedb.ExerciseDbApi
+import com.blez.caloriestracker.core.network.images.PixabayApi
+import com.blez.caloriestracker.core.network.images.UnsplashApi
 import com.blez.caloriestracker.core.network.github.GitHubApi
 import dagger.Module
 import dagger.Provides
@@ -44,4 +48,36 @@ object NetworkModule {
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(GitHubApi::class.java)
+
+    private fun retrofit(baseUrl: String, client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+
+    /** RapidAPI headers go only on ExerciseDB calls, never to other hosts. */
+    @Provides
+    @Singleton
+    fun exerciseDbApi(client: OkHttpClient, json: Json, keys: ApiKeys): ExerciseDbApi = retrofit(
+        ExerciseDbApi.BASE_URL,
+        client.newBuilder().addInterceptor { chain ->
+            chain.proceed(
+                chain.request().newBuilder()
+                    .header("x-rapidapi-host", ExerciseDbApi.HOST)
+                    .header("x-rapidapi-key", keys.exerciseDb)
+                    .build(),
+            )
+        }.build(),
+        json,
+    ).create(ExerciseDbApi::class.java)
+
+    @Provides
+    @Singleton
+    fun unsplashApi(client: OkHttpClient, json: Json): UnsplashApi =
+        retrofit("https://api.unsplash.com/", client, json).create(UnsplashApi::class.java)
+
+    @Provides
+    @Singleton
+    fun pixabayApi(client: OkHttpClient, json: Json): PixabayApi =
+        retrofit("https://pixabay.com/", client, json).create(PixabayApi::class.java)
 }

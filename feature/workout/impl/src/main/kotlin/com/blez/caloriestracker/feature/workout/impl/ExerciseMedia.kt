@@ -56,6 +56,24 @@ fun ExerciseImage(exercise: Exercise, modifier: Modifier = Modifier, hd: Boolean
                 onError = { failed = true },
                 modifier = Modifier.fillMaxSize(),
             )
+            // Search photos (Unsplash/Pixabay) must credit the photographer, linked back to them.
+            val credit = exercise.imageCredit
+            if (credit != null && showGoogleLink) {
+                val context = LocalContext.current
+                Text(
+                    "Photo: $credit",
+                    style = Gb.type.label.copy(fontSize = 11.sp),
+                    color = androidx.compose.ui.graphics.Color.White,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(8.dp)
+                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                        .clickable(enabled = exercise.imageCreditUrl != null) {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(exercise.imageCreditUrl)))
+                        }
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
         } else {
             ImageFallback(exercise, showGoogleLink)
         }

@@ -1,5 +1,6 @@
 package com.blez.caloriestracker
 
+import com.blez.caloriestracker.core.common.ApiKeys
 import com.blez.caloriestracker.core.common.AppInfo
 import dagger.Module
 import dagger.Provides
@@ -17,5 +18,13 @@ object AppModule {
         override val versionCode = BuildConfig.VERSION_CODE
         override val githubRepo = BuildConfig.GITHUB_REPO
         override val isDebug = BuildConfig.DEBUG
+    }
+
+    @Provides
+    @Singleton
+    fun apiKeys(): ApiKeys = object : ApiKeys {
+        override val exerciseDb = BuildConfig.EXERCISEDB_API_KEY
+        override val unsplash = BuildConfig.UNSPLASH_ACCESS_KEY
+        override val pixabay = BuildConfig.PIXABAY_API_KEY
     }
 }
