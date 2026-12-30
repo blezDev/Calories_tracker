@@ -83,10 +83,14 @@ dependencies {
     implementation(project(":feature:hydration:impl"))
     implementation(project(":feature:settings:impl"))
     implementation(project(":feature:updates:impl"))
+    implementation(project(":feature:workout:impl"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(project(":core:network"))
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.kotlinx.serialization.json)
 }

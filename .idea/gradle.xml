@@ -55,6 +55,9 @@
             <option value="$PROJECT_DIR$/feature/updates" />
             <option value="$PROJECT_DIR$/feature/updates/api" />
             <option value="$PROJECT_DIR$/feature/updates/impl" />
+            <option value="$PROJECT_DIR$/feature/workout" />
+            <option value="$PROJECT_DIR$/feature/workout/api" />
+            <option value="$PROJECT_DIR$/feature/workout/impl" />
           </set>
         </option>
       </GradleProjectSettings>

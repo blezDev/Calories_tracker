@@ -37,6 +37,8 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun water(impl: WaterRepositoryImpl): WaterRepository
     @Binds @Singleton abstract fun weight(impl: WeightRepositoryImpl): WeightRepository
     @Binds @Singleton abstract fun update(impl: UpdateRepositoryImpl): UpdateRepository
+    @Binds @Singleton abstract fun exercises(impl: com.blez.caloriestracker.core.data.repository.ExerciseRepositoryImpl): com.blez.caloriestracker.core.domain.repository.ExerciseRepository
+    @Binds @Singleton abstract fun workouts(impl: com.blez.caloriestracker.core.data.repository.WorkoutRepositoryImpl): com.blez.caloriestracker.core.domain.repository.WorkoutRepository
 
     companion object {
         @Provides @Singleton fun time(): TimeProvider = SystemTimeProvider()

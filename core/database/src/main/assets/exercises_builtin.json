@@ -1,0 +1,657 @@
+[
+ {
+  "id": "gb_back_squat",
+  "name": "Barbell Back Squat",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "THIGHS",
+   "HIPS"
+  ],
+  "equipments": [
+   "BARBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "QUADRICEPS",
+   "GLUTEUS MAXIMUS"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS",
+   "ERECTOR SPINAE",
+   "ADDUCTOR MAGNUS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Set the bar on your upper back, feet shoulder-width, toes slightly out.",
+   "Brace your core, then sit down and back between your hips.",
+   "Go to at least parallel with knees tracking over toes.",
+   "Drive up through mid-foot, keeping your chest up."
+  ],
+  "tips": [
+   "Don't let knees cave in.",
+   "Keep the bar over mid-foot the whole time."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_deadlift",
+  "name": "Barbell Deadlift",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "BACK",
+   "HIPS"
+  ],
+  "equipments": [
+   "BARBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "GLUTEUS MAXIMUS",
+   "HAMSTRINGS",
+   "ERECTOR SPINAE"
+  ],
+  "secondaryMuscles": [
+   "QUADRICEPS",
+   "TRAPEZIUS MIDDLE FIBERS",
+   "LATISSIMUS DORSI"
+  ],
+  "overview": null,
+  "instructions": [
+   "Stand with the bar over mid-foot, hip-width stance.",
+   "Hinge and grip just outside your legs; shins touch the bar.",
+   "Flatten your back, pull the slack out, then push the floor away.",
+   "Lock out with hips and knees together; lower under control."
+  ],
+  "tips": [
+   "Never round your lower back.",
+   "Keep the bar dragging up your legs."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_ohp",
+  "name": "Barbell Overhead Press",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "SHOULDERS"
+  ],
+  "equipments": [
+   "BARBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "ANTERIOR DELTOID"
+  ],
+  "secondaryMuscles": [
+   "LATERAL DELTOID",
+   "TRICEPS BRACHII",
+   "TRAPEZIUS UPPER FIBERS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Hold the bar at collarbone height, grip just outside shoulders.",
+   "Squeeze glutes and brace.",
+   "Press straight up, moving your head back then through.",
+   "Lock out overhead and lower to the collarbone."
+  ],
+  "tips": [
+   "Don't lean back excessively.",
+   "Keep wrists stacked over elbows."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_bb_row",
+  "name": "Barbell Bent-over Row",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "BACK"
+  ],
+  "equipments": [
+   "BARBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "LATISSIMUS DORSI"
+  ],
+  "secondaryMuscles": [
+   "TRAPEZIUS MIDDLE FIBERS",
+   "POSTERIOR DELTOID",
+   "BICEPS BRACHII"
+  ],
+  "overview": null,
+  "instructions": [
+   "Hinge to about 45° with a flat back, bar at arm's length.",
+   "Pull the bar to your lower ribs, elbows back.",
+   "Squeeze shoulder blades together, then lower slowly."
+  ],
+  "tips": [
+   "Don't jerk with your hips.",
+   "Keep your neck neutral."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_incline_bench",
+  "name": "Incline Barbell Bench Press",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "CHEST"
+  ],
+  "equipments": [
+   "BARBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "PECTORALIS MAJOR CLAVICULAR HEAD"
+  ],
+  "secondaryMuscles": [
+   "ANTERIOR DELTOID",
+   "TRICEPS BRACHII"
+  ],
+  "overview": null,
+  "instructions": [
+   "Set the bench to 30–45°. Grip slightly wider than shoulders.",
+   "Lower the bar to your upper chest with elbows ~45°.",
+   "Press up and slightly back to lockout."
+  ],
+  "tips": [
+   "Keep shoulder blades pinned back.",
+   "Feet planted, no bouncing."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_lat_pulldown",
+  "name": "Lat Pulldown",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "BACK"
+  ],
+  "equipments": [
+   "CABLE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "LATISSIMUS DORSI"
+  ],
+  "secondaryMuscles": [
+   "TERES MAJOR",
+   "BICEPS BRACHII",
+   "POSTERIOR DELTOID"
+  ],
+  "overview": null,
+  "instructions": [
+   "Grip the bar a bit wider than shoulders, thighs under the pad.",
+   "Pull the bar to your upper chest, driving elbows down.",
+   "Control it back up to full stretch."
+  ],
+  "tips": [
+   "Don't swing your torso.",
+   "Lead with elbows, not hands."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_seated_cable_row",
+  "name": "Seated Cable Row",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "BACK"
+  ],
+  "equipments": [
+   "CABLE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "LATISSIMUS DORSI",
+   "TRAPEZIUS MIDDLE FIBERS"
+  ],
+  "secondaryMuscles": [
+   "POSTERIOR DELTOID",
+   "BICEPS BRACHII"
+  ],
+  "overview": null,
+  "instructions": [
+   "Sit tall, knees soft, handle at arm's length.",
+   "Row to your stomach, squeezing shoulder blades.",
+   "Return slowly without rounding forward."
+  ],
+  "tips": [
+   "Keep your torso still.",
+   "Pause for a second at the squeeze."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_leg_press",
+  "name": "Leg Press",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "THIGHS"
+  ],
+  "equipments": [
+   "LEVERAGE MACHINE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "QUADRICEPS",
+   "GLUTEUS MAXIMUS"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS",
+   "ADDUCTOR MAGNUS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Feet shoulder-width on the platform, back flat on the pad.",
+   "Lower until knees reach about 90°.",
+   "Press back up without locking knees hard."
+  ],
+  "tips": [
+   "Don't let your lower back lift off the pad.",
+   "Keep knees in line with toes."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_leg_extension",
+  "name": "Leg Extension",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "THIGHS"
+  ],
+  "equipments": [
+   "LEVERAGE MACHINE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "QUADRICEPS"
+  ],
+  "secondaryMuscles": [],
+  "overview": null,
+  "instructions": [
+   "Pad just above your ankles, knees in line with the pivot.",
+   "Extend your legs fully and squeeze.",
+   "Lower slowly."
+  ],
+  "tips": [
+   "Don't kick with momentum."
+  ],
+  "related": [],
+  "category": "isolation"
+ },
+ {
+  "id": "gb_leg_curl",
+  "name": "Lying Leg Curl",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "THIGHS"
+  ],
+  "equipments": [
+   "LEVERAGE MACHINE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "HAMSTRINGS"
+  ],
+  "secondaryMuscles": [
+   "GASTROCNEMIUS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Lie face down, pad just above your heels.",
+   "Curl your heels toward your glutes.",
+   "Lower under control."
+  ],
+  "tips": [
+   "Keep hips pressed into the bench."
+  ],
+  "related": [],
+  "category": "isolation"
+ },
+ {
+  "id": "gb_hip_thrust",
+  "name": "Barbell Hip Thrust",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "HIPS"
+  ],
+  "equipments": [
+   "BARBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "GLUTEUS MAXIMUS"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS",
+   "QUADRICEPS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Upper back on a bench, bar padded over your hips.",
+   "Drive through heels to lift hips until your body is flat.",
+   "Squeeze glutes at the top, lower slowly."
+  ],
+  "tips": [
+   "Chin tucked, ribs down.",
+   "Don't over-arch your back."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_cable_pushdown",
+  "name": "Triceps Rope Pushdown",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "UPPER ARMS"
+  ],
+  "equipments": [
+   "CABLE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "TRICEPS BRACHII"
+  ],
+  "secondaryMuscles": [],
+  "overview": null,
+  "instructions": [
+   "Grip the rope, elbows pinned to your sides.",
+   "Push down until arms are straight, spreading the rope.",
+   "Return to 90° slowly."
+  ],
+  "tips": [
+   "Elbows don't move forward."
+  ],
+  "related": [],
+  "category": "isolation"
+ },
+ {
+  "id": "gb_bb_curl",
+  "name": "Barbell Curl",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "UPPER ARMS"
+  ],
+  "equipments": [
+   "BARBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "BICEPS BRACHII"
+  ],
+  "secondaryMuscles": [
+   "BRACHIALIS",
+   "BRACHIORADIALIS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Stand tall, underhand grip at shoulder width.",
+   "Curl the bar up keeping elbows at your sides.",
+   "Lower fully."
+  ],
+  "tips": [
+   "No swinging."
+  ],
+  "related": [],
+  "category": "isolation"
+ },
+ {
+  "id": "gb_chest_fly",
+  "name": "Pec Deck Fly",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "CHEST"
+  ],
+  "equipments": [
+   "LEVERAGE MACHINE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "PECTORALIS MAJOR STERNAL HEAD"
+  ],
+  "secondaryMuscles": [
+   "ANTERIOR DELTOID"
+  ],
+  "overview": null,
+  "instructions": [
+   "Sit with handles at chest height, slight bend in elbows.",
+   "Bring the handles together in a hugging arc.",
+   "Open slowly to a comfortable stretch."
+  ],
+  "tips": [
+   "Keep the elbow angle fixed."
+  ],
+  "related": [],
+  "category": "isolation"
+ },
+ {
+  "id": "gb_db_bench",
+  "name": "Dumbbell Bench Press",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "CHEST"
+  ],
+  "equipments": [
+   "DUMBBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "PECTORALIS MAJOR STERNAL HEAD"
+  ],
+  "secondaryMuscles": [
+   "ANTERIOR DELTOID",
+   "TRICEPS BRACHII"
+  ],
+  "overview": null,
+  "instructions": [
+   "Lie on a flat bench, dumbbells at chest level.",
+   "Press up until arms are straight above your chest.",
+   "Lower slowly to a deep stretch."
+  ],
+  "tips": [
+   "Shoulder blades back and down."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_db_shoulder_press",
+  "name": "Seated Dumbbell Shoulder Press",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "SHOULDERS"
+  ],
+  "equipments": [
+   "DUMBBELL"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "ANTERIOR DELTOID"
+  ],
+  "secondaryMuscles": [
+   "LATERAL DELTOID",
+   "TRICEPS BRACHII"
+  ],
+  "overview": null,
+  "instructions": [
+   "Sit upright, dumbbells at shoulder height, palms forward.",
+   "Press overhead until arms are straight.",
+   "Lower back to shoulder height."
+  ],
+  "tips": [
+   "Don't arch your lower back."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_face_pull",
+  "name": "Cable Face Pull",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "SHOULDERS"
+  ],
+  "equipments": [
+   "CABLE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "POSTERIOR DELTOID"
+  ],
+  "secondaryMuscles": [
+   "TRAPEZIUS MIDDLE FIBERS",
+   "INFRASPINATUS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Set the rope at face height.",
+   "Pull towards your eyes, elbows high, rotating hands out.",
+   "Return slowly."
+  ],
+  "tips": [
+   "Light weight, perfect form."
+  ],
+  "related": [],
+  "category": "isolation"
+ },
+ {
+  "id": "gb_smith_squat",
+  "name": "Smith Machine Squat",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "THIGHS"
+  ],
+  "equipments": [
+   "SMITH MACHINE"
+  ],
+  "type": "STRENGTH",
+  "targetMuscles": [
+   "QUADRICEPS",
+   "GLUTEUS MAXIMUS"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Bar on upper back, feet slightly in front of the bar.",
+   "Sit down to parallel.",
+   "Drive back up."
+  ],
+  "tips": [
+   "Brace before every rep."
+  ],
+  "related": [],
+  "category": "compound"
+ },
+ {
+  "id": "gb_treadmill",
+  "name": "Treadmill Walk / Run",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "FULL BODY"
+  ],
+  "equipments": [
+   "MACHINE"
+  ],
+  "type": "CARDIO",
+  "targetMuscles": [
+   "QUADRICEPS"
+  ],
+  "secondaryMuscles": [
+   "GASTROCNEMIUS",
+   "GLUTEUS MAXIMUS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Start slow for 3–5 minutes.",
+   "Set a pace you can hold.",
+   "Cool down for the last few minutes."
+  ],
+  "tips": [
+   "Incline walking is easy on joints and burns well."
+  ],
+  "related": [],
+  "category": "cardio"
+ },
+ {
+  "id": "gb_cycle",
+  "name": "Stationary Bike",
+  "imageUrl": null,
+  "imageUrlHd": null,
+  "videoUrl": null,
+  "bodyParts": [
+   "FULL BODY"
+  ],
+  "equipments": [
+   "MACHINE"
+  ],
+  "type": "CARDIO",
+  "targetMuscles": [
+   "QUADRICEPS"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS",
+   "GLUTEUS MAXIMUS"
+  ],
+  "overview": null,
+  "instructions": [
+   "Set the seat so your knee is slightly bent at the bottom.",
+   "Warm up, then ride at a steady effort."
+  ],
+  "tips": [
+   "Great low-impact option on leg recovery days."
+  ],
+  "related": [],
+  "category": "cardio"
+ }
+]

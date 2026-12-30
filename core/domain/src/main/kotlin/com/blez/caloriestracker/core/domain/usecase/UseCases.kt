@@ -39,15 +39,17 @@ class ObserveDaySummary @Inject constructor(
     private val targets: ObserveDailyTargets,
     private val meals: MealRepository,
     private val water: WaterRepository,
+    private val workouts: com.blez.caloriestracker.core.domain.repository.WorkoutRepository,
 ) {
     operator fun invoke(date: LocalDate): Flow<DaySummary> = combine(
         targets(),
         meals.entriesFor(date),
         water.totalMlFor(date),
         water.glassesFor(date),
-    ) { t, entries, waterMl, glasses ->
+        workouts.kcalBurnedOn(date),
+    ) { t, entries, waterMl, glasses, burned ->
         val eaten = entries.fold(Macros()) { acc, e -> acc + Macros(e.kcal, e.proteinG, e.carbsG, e.fatG) }
-        DaySummary(date, eaten, burnedKcal = 0, waterMl = waterMl, glassesLogged = glasses, targets = t, meals = entries)
+        DaySummary(date, eaten, burnedKcal = burned, waterMl = waterMl, glassesLogged = glasses, targets = t, meals = entries)
     }
 }
 

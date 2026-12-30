@@ -1,6 +1,15 @@
 package com.blez.caloriestracker.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
+import com.blez.caloriestracker.core.database.dao.ApiCacheDao
+import com.blez.caloriestracker.core.database.dao.RecordDao
+import com.blez.caloriestracker.core.database.dao.WorkoutDao
+import com.blez.caloriestracker.core.database.entity.ApiCacheEntity
+import com.blez.caloriestracker.core.database.entity.ImageLookupEntity
+import com.blez.caloriestracker.core.database.entity.PersonalRecordEntity
+import com.blez.caloriestracker.core.database.entity.WorkoutSessionEntity
+import com.blez.caloriestracker.core.database.entity.WorkoutSetEntity
 import androidx.room.RoomDatabase
 import com.blez.caloriestracker.core.database.dao.FoodDao
 import com.blez.caloriestracker.core.database.dao.MealDao
@@ -14,15 +23,24 @@ import com.blez.caloriestracker.core.database.entity.WeighInEntity
 /**
  * Version history (add a Migration in DatabaseModule for every bump; never use destructive migration):
  * 1 – food, meal_entry, water_log, weigh_in
+ * 2 – workout_session, workout_set, personal_record, api_cache, image_lookup (auto-migration: new tables only)
  */
 @Database(
-    entities = [FoodEntity::class, MealEntryEntity::class, WaterLogEntity::class, WeighInEntity::class],
-    version = 1,
+    entities = [
+        FoodEntity::class, MealEntryEntity::class, WaterLogEntity::class, WeighInEntity::class,
+        WorkoutSessionEntity::class, WorkoutSetEntity::class, PersonalRecordEntity::class,
+        ApiCacheEntity::class, ImageLookupEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class GymBuddyDatabase : RoomDatabase() {
     abstract fun foodDao(): FoodDao
     abstract fun mealDao(): MealDao
     abstract fun waterDao(): WaterDao
     abstract fun weighInDao(): WeighInDao
+    abstract fun workoutDao(): WorkoutDao
+    abstract fun recordDao(): RecordDao
+    abstract fun apiCacheDao(): ApiCacheDao
 }

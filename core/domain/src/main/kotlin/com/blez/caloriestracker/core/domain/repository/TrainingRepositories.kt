@@ -1,0 +1,41 @@
+package com.blez.caloriestracker.core.domain.repository
+
+import com.blez.caloriestracker.core.model.Exercise
+import com.blez.caloriestracker.core.model.LoggedSet
+import com.blez.caloriestracker.core.model.PersonalRecord
+import com.blez.caloriestracker.core.model.WorkoutSession
+import com.blez.caloriestracker.core.model.WorkoutWithSets
+import kotlinx.coroutines.flow.Flow
+
+interface ExerciseRepository {
+    suspend fun all(): List<Exercise>
+    suspend fun byId(id: String): Exercise?
+}
+
+interface WorkoutRepository {
+    val active: Flow<WorkoutWithSets?>
+    val history: Flow<List<WorkoutSession>>
+    val records: Flow<List<PersonalRecord>>
+
+    /** Completed working sets in [fromMs, toMs] (heatmap, weekly stats). */
+    fun completedSetsBetween(fromMs: Long, toMs: Long): Flow<List<LoggedSet>>
+
+    /** Estimated kcal of workouts finished on [date] (local time). */
+    fun kcalBurnedOn(date: java.time.LocalDate): Flow<Int>
+
+    suspend fun activeNow(): WorkoutWithSets?
+    suspend fun session(id: Long): WorkoutWithSets?
+    suspend fun start(name: String, nowMs: Long): Long
+    suspend fun addExercise(sessionId: Long, exercise: Exercise, sets: Int, weightKg: Double?, reps: Int?, durationSec: Int?)
+    suspend fun addSet(sessionId: Long, exerciseOrder: Int)
+    suspend fun updateSet(set: LoggedSet)
+    suspend fun deleteSet(setId: Long)
+    suspend fun removeExercise(sessionId: Long, exerciseOrder: Int)
+    suspend fun setRest(sessionId: Long, restEndsAtMs: Long?, restSeconds: Int? = null)
+    /** Last [sessions] finished sessions' sets for an exercise, newest session first. */
+    suspend fun recentSetsFor(exerciseId: String, sessions: Int = 3): List<List<LoggedSet>>
+    suspend fun recordsFor(exerciseId: String): List<PersonalRecord>
+    suspend fun saveRecords(records: List<PersonalRecord>)
+    suspend fun finish(sessionId: Long, endedAtMs: Long, kcal: Int, volumeKg: Double)
+    suspend fun discard(sessionId: Long)
+}
