@@ -132,6 +132,7 @@ internal fun LoggerScreen(
                     )
                 }
             }
+            com.blez.caloriestracker.feature.workout.impl.music.MusicBar(Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             val restEnds = w.session.restEndsAtMs
             if (restEnds != null && restEnds > now) {
                 RestBar(((restEnds - now) / 1000).toInt(), w.session.restSeconds, vm)

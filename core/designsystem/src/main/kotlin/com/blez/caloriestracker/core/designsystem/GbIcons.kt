@@ -45,4 +45,9 @@ object GbIcons {
     val Trash = icon("trash", "M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13")
     val Undo = icon("undo", "M9 14L4 9l5-5", "M4 9h10a6 6 0 0 1 0 12h-3")
 
+    val Play = icon("play", "M8 5v14l11-7z", filled = true)
+    val Pause = icon("pause", "M7 5h3v14H7z", "M14 5h3v14h-3z", filled = true)
+    val SkipNext = icon("skip_next", "M6 6v12l8.5-6z", "M16 6h2v12h-2z", filled = true)
+    val SkipPrevious = icon("skip_previous", "M18 6v12l-8.5-6z", "M6 6h2v12H6z", filled = true)
+    val Music = icon("music", "M9 18V5l11-2v13", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z")
 }

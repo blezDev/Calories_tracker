@@ -222,6 +222,7 @@ internal fun HiitScreen(vm: HiitViewModel, onBack: () -> Unit) {
                     Text("${s.remainingSec}", style = Gb.type.headline.copy(fontSize = 96.sp), color = Gb.spec.text, textAlign = TextAlign.Center)
                 }
             }
+            com.blez.caloriestracker.feature.workout.impl.music.MusicBar(Modifier.padding(horizontal = 16.dp))
             Box(Modifier.padding(16.dp).navigationBarsPadding()) { SecondaryButton("Stop", vm::stop, Modifier.fillMaxWidth()) }
         }
     }
