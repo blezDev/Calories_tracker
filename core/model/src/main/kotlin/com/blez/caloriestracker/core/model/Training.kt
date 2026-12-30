@@ -120,3 +120,33 @@ data class WorkoutWithSets(val session: WorkoutSession, val sets: List<LoggedSet
     val exercises: List<Pair<Int, List<LoggedSet>>>
         get() = sets.groupBy { it.exerciseOrder }.toSortedMap().map { it.key to it.value.sortedBy { s -> s.setIndex } }
 }
+
+/** A ready-made routine: days of exercises, cycled in order. */
+data class Program(
+    val id: String,
+    val name: String,
+    val summary: String,
+    val daysPerWeek: Int,
+    val level: TrainingExperience,
+    val equipment: EquipmentProfile,
+    val days: List<ProgramDay>,
+)
+
+data class ProgramDay(val name: String, val exerciseIds: List<String>)
+
+/** Quick cardio entry types with typical MET values (Compendium of Physical Activities, rounded). */
+enum class CardioType(val label: String, val met: Double, val hasDistance: Boolean) {
+    WALK("Walk", 3.5, true),
+    BRISK_WALK("Brisk walk", 4.8, true),
+    RUN("Run", 9.0, true),
+    CYCLE("Cycling", 7.0, true),
+    SKIPPING("Skipping", 11.0, false),
+    SWIM("Swimming", 7.0, true),
+    STAIRS("Stair climbing", 8.0, false),
+    BADMINTON("Badminton", 5.5, false),
+    CRICKET("Cricket", 5.0, false),
+    FOOTBALL("Football", 7.0, false),
+    YOGA("Yoga", 2.5, false),
+    DANCE("Dance", 6.0, false),
+    HIIT("HIIT", 8.0, false),
+}

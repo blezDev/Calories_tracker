@@ -10,6 +10,12 @@ import com.blez.caloriestracker.core.navigation.TopLevelTab
 import com.blez.caloriestracker.feature.workout.api.ExerciseDetailRoute
 import com.blez.caloriestracker.feature.workout.api.ExerciseLibraryRoute
 import com.blez.caloriestracker.feature.workout.api.HistoryRoute
+import com.blez.caloriestracker.feature.workout.api.HiitRoute
+import com.blez.caloriestracker.feature.workout.api.PlatesRoute
+import com.blez.caloriestracker.feature.workout.api.ProgramsRoute
+import com.blez.caloriestracker.feature.workout.impl.tools.HiitScreen
+import com.blez.caloriestracker.feature.workout.impl.tools.PlatesScreen
+import com.blez.caloriestracker.feature.workout.impl.tools.ProgramsScreen
 import com.blez.caloriestracker.feature.workout.api.LoggerRoute
 import com.blez.caloriestracker.feature.workout.api.PrWallRoute
 import com.blez.caloriestracker.feature.workout.api.TrainRoute
@@ -37,6 +43,9 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
                 onLibrary = { navController.navigate(ExerciseLibraryRoute()) },
                 onHistory = { navController.navigate(HistoryRoute) },
                 onPrs = { navController.navigate(PrWallRoute) },
+                onPrograms = { navController.navigate(ProgramsRoute) },
+                onPlates = { navController.navigate(PlatesRoute()) },
+                onHiit = { navController.navigate(HiitRoute) },
             )
         }
         builder.composable<LoggerRoute> {
@@ -46,6 +55,7 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
                 onAddExercise = { navController.navigate(ExerciseLibraryRoute(pickForWorkout = true)) },
                 onOpenExercise = { navController.navigate(ExerciseDetailRoute(it)) },
                 onFinished = { navController.popBackStack(TrainRoute, inclusive = false) },
+                onPlates = { navController.navigate(PlatesRoute(it)) },
             )
         }
         builder.composable<ExerciseLibraryRoute> {
@@ -70,6 +80,9 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
         }
         builder.composable<HistoryRoute> { HistoryScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
         builder.composable<PrWallRoute> { PrWallScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
+        builder.composable<ProgramsRoute> { ProgramsScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
+        builder.composable<PlatesRoute> { PlatesScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
+        builder.composable<HiitRoute> { HiitScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
     }
 }
 

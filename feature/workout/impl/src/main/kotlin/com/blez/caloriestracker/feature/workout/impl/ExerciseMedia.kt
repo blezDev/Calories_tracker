@@ -26,7 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -64,9 +66,14 @@ fun ExerciseImage(exercise: Exercise, modifier: Modifier = Modifier, hd: Boolean
 private fun ImageFallback(exercise: Exercise, showGoogleLink: Boolean) {
     val context = LocalContext.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(8.dp)) {
+        val label = (exercise.bodyParts.firstOrNull() ?: exercise.category.label).lowercase().replaceFirstChar { it.uppercase() }
         Text(
-            (exercise.bodyParts.firstOrNull() ?: exercise.category.label).lowercase().replaceFirstChar { it.uppercase() },
-            style = Gb.type.overline, color = Gb.spec.accent,
+            label,
+            // Small list tiles get a smaller, non-spaced label so words don't break mid-word.
+            style = if (showGoogleLink) Gb.type.overline else Gb.type.label.copy(fontSize = 11.sp, lineHeight = 13.sp),
+            color = Gb.spec.accent,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
         )
         if (showGoogleLink) {
             Text(
@@ -76,8 +83,6 @@ private fun ImageFallback(exercise: Exercise, showGoogleLink: Boolean) {
                     .clickable(role = Role.Button) { context.startActivity(Intent(Intent.ACTION_VIEW, googleImageSearch(exercise.name))) }
                     .background(Gb.spec.surface).padding(horizontal = 12.dp, vertical = 8.dp),
             )
-        } else {
-            Icon(GbIcons.Flame, null, tint = Gb.spec.textMuted)
         }
     }
 }

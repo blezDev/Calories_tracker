@@ -38,4 +38,7 @@ interface WorkoutRepository {
     suspend fun saveRecords(records: List<PersonalRecord>)
     suspend fun finish(sessionId: Long, endedAtMs: Long, kcal: Int, volumeKg: Double)
     suspend fun discard(sessionId: Long)
+    /** Saves a finished cardio activity as its own session (shows in history, counts as burned). */
+    suspend fun logCardio(type: com.blez.caloriestracker.core.model.CardioType, minutes: Int, distanceKm: Double?, kcal: Int, endedAtMs: Long)
+    suspend fun deleteSession(sessionId: Long)
 }

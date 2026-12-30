@@ -4,6 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.blez.caloriestracker.core.common.TimeProvider
 import com.blez.caloriestracker.core.domain.repository.WorkoutRepository
+import com.blez.caloriestracker.core.domain.repository.ExerciseRepository
+import com.blez.caloriestracker.core.domain.repository.UserRepository
+import com.blez.caloriestracker.core.domain.calc.CardioCalories
+import com.blez.caloriestracker.core.domain.calc.Programs
+import com.blez.caloriestracker.core.model.CardioType
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import com.blez.caloriestracker.core.model.PersonalRecord
 import com.blez.caloriestracker.core.model.PrType
 import com.blez.caloriestracker.core.model.WorkoutSession
@@ -20,7 +27,10 @@ import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
+data class NextUp(val programName: String, val dayName: String, val exercises: List<String>)
+
 data class TrainUiState(
+    val nextUp: NextUp? = null,
     val active: WorkoutWithSets? = null,
     val recent: List<WorkoutSession> = emptyList(),
     val weekSessions: Int = 0,
@@ -31,23 +41,40 @@ data class TrainUiState(
 
 @HiltViewModel
 class TrainViewModel @Inject constructor(
-    workouts: WorkoutRepository,
+    private val workouts: WorkoutRepository,
     private val manager: WorkoutSessionManager,
-    time: TimeProvider,
+    private val users: UserRepository,
+    exercises: ExerciseRepository,
+    private val time: TimeProvider,
 ) : ViewModel() {
+    private val names = flow { emit(exercises.all().associate { it.id to it.name }) }
+    private val nextUp = combine(users.settings, names) { s, n ->
+        val st = s.program ?: return@combine null
+        val p = Programs.byId(st.programId) ?: return@combine null
+        val d = p.days[st.nextDay % p.days.size]
+        NextUp(p.name, d.name, d.exerciseIds.map { n[it] ?: it })
+    }
+
     private val weekStart = time.today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay(time.zone()).toInstant().toEpochMilli()
 
-    val state: StateFlow<TrainUiState> = combine(workouts.active, workouts.history, workouts.records) { a, h, r ->
+    val state: StateFlow<TrainUiState> = combine(workouts.active, workouts.history, workouts.records, nextUp) { a, h, r, n ->
         val week = h.filter { it.startedAtMs >= weekStart }
-        TrainUiState(a, h.take(5), week.size, week.sumOf { it.volumeKg ?: 0.0 }, week.sumOf { it.kcal ?: 0 }, r.count { it.type == PrType.WEIGHT })
+        TrainUiState(n, a, h.take(5), week.size, week.sumOf { it.volumeKg ?: 0.0 }, week.sumOf { it.kcal ?: 0 }, r.count { it.type == PrType.WEIGHT })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainUiState())
 
     fun start(then: () -> Unit) = viewModelScope.launch { manager.start(); then() }
+    fun startProgramDay(then: () -> Unit) = viewModelScope.launch { if (manager.startProgramDay()) then() }
+
+    fun logCardio(type: CardioType, minutes: Int, distanceKm: Double?) = viewModelScope.launch {
+        val kg = users.profile.first()?.weightKg ?: 70.0
+        workouts.logCardio(type, minutes, distanceKm, CardioCalories.estimate(type, minutes, kg), time.nowMs())
+    }
 }
 
 @HiltViewModel
-class HistoryViewModel @Inject constructor(workouts: WorkoutRepository) : ViewModel() {
+class HistoryViewModel @Inject constructor(private val workouts: WorkoutRepository) : ViewModel() {
     val sessions: StateFlow<List<WorkoutSession>> = workouts.history.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    fun delete(id: Long) = viewModelScope.launch { workouts.deleteSession(id) }
 }
 
 /** PR wall: best weight / e1RM per exercise plus a timeline of every record. */

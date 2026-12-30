@@ -22,3 +22,13 @@ data object HistoryRoute
 
 @Serializable
 data object PrWallRoute
+
+@Serializable
+data object ProgramsRoute
+
+/** Plate + warm-up calculator; [weightKg] pre-fills the target (from a logger set). */
+@Serializable
+data class PlatesRoute(val weightKg: Double = 60.0)
+
+@Serializable
+data object HiitRoute

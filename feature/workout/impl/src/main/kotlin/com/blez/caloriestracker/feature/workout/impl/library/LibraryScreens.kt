@@ -42,6 +42,7 @@ import com.blez.caloriestracker.core.designsystem.Gb
 import com.blez.caloriestracker.core.designsystem.GbIcons
 import com.blez.caloriestracker.core.model.Exercise
 import com.blez.caloriestracker.core.model.ExerciseSource
+import com.blez.caloriestracker.core.model.EquipmentProfile
 import com.blez.caloriestracker.core.model.PrType
 import com.blez.caloriestracker.core.ui.ChoiceChip
 import com.blez.caloriestracker.core.ui.GbCard
@@ -81,6 +82,9 @@ internal fun LibraryScreen(vm: LibraryViewModel, onBack: () -> Unit, onOpen: (Ex
             items(BodyFilter.entries) { f -> ChoiceChip(f.label, s.filter == f, { vm.onFilter(f) }) }
         }
         LazyRow(contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (s.profile != EquipmentProfile.COMMERCIAL_GYM) {
+                item { ChoiceChip("My equipment", s.myEquipmentOnly, vm::toggleMine) }
+            }
             items(equipmentChips) { e -> ChoiceChip(titleCase(e), s.equipmentOnly == e, { vm.onEquipment(e) }) }
         }
         LazyColumn(

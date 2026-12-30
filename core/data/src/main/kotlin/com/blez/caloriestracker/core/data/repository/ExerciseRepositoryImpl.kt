@@ -23,6 +23,19 @@ internal class ExerciseRepositoryImpl @Inject constructor(private val assets: Ex
 
     override suspend fun byId(id: String): Exercise? = all().firstOrNull { it.id == id }
 
+    /**
+     * The sync script guesses categories from muscle counts, which calls a barbell bench press "isolation".
+     * Loaded multi-joint lifts are compound (bigger weight jumps, lower rep range).
+     */
+    private fun correctCategory(name: String, equipment: List<String>, guessed: ExerciseCategory): ExerciseCategory {
+        if (guessed != ExerciseCategory.ISOLATION) return guessed
+        val n = name.lowercase()
+        val loaded = equipment.any { it != "BODY WEIGHT" }
+        val multiJoint = listOf("bench press", "incline", "shoulder press", "overhead press", "squat", "deadlift", "row", "lunge", "clean", "hip thrust")
+            .any { it in n } && listOf("calf", "neck", "wrist").none { it in n }
+        return if (loaded && multiJoint) ExerciseCategory.COMPOUND else guessed
+    }
+
     private fun ExerciseJson.toModel(source: ExerciseSource) = Exercise(
         id = id,
         name = name.replaceFirstChar { it.uppercase() },
@@ -38,7 +51,7 @@ internal class ExerciseRepositoryImpl @Inject constructor(private val assets: Ex
         instructions = instructions,
         tips = tips,
         related = related,
-        category = runCatching { ExerciseCategory.valueOf(category.uppercase()) }.getOrDefault(ExerciseCategory.ISOLATION),
+        category = correctCategory(name, equipments, runCatching { ExerciseCategory.valueOf(category.uppercase()) }.getOrDefault(ExerciseCategory.ISOLATION)),
         source = source,
     )
 }

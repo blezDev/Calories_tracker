@@ -24,7 +24,16 @@ data class AppSettings(
     /** Minutes after midnight. */
     val wakeMinute: Int = 6 * 60 + 30,
     val sleepMinute: Int = 22 * 60 + 30,
+    /** Where the user trains; filters the library and picks programs. */
+    val equipmentProfile: EquipmentProfile = EquipmentProfile.COMMERCIAL_GYM,
+    /** Followed program and which of its days comes next. */
+    val program: ProgramState? = null,
+    /** Default rest between sets, seconds. */
+    val restSeconds: Int = 90,
 )
+
+@Serializable
+data class ProgramState(val programId: String, val nextDay: Int = 0)
 
 data class ReleaseInfo(
     val tag: String,

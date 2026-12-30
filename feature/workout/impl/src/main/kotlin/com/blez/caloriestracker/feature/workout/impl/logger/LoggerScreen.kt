@@ -77,6 +77,7 @@ internal fun LoggerScreen(
     onAddExercise: () -> Unit,
     onOpenExercise: (String) -> Unit,
     onFinished: () -> Unit,
+    onPlates: (Double) -> Unit,
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     var summary by remember { mutableStateOf<FinishSummary?>(null) }
@@ -121,7 +122,7 @@ internal fun LoggerScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(s.blocks, key = { it.order }) { b ->
-                    ExerciseCard(b, s.lastCompletedSetId, vm, onOpenExercise)
+                    ExerciseCard(b, s.lastCompletedSetId, vm, onOpenExercise, onPlates)
                 }
                 item { SecondaryButton("Add exercise", onAddExercise, Modifier.fillMaxWidth()) }
                 item {
@@ -179,7 +180,7 @@ private fun Stat(label: String, value: String) {
 }
 
 @Composable
-private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewModel, onOpen: (String) -> Unit) {
+private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewModel, onOpen: (String) -> Unit, onPlates: (Double) -> Unit) {
     val timed = b.exercise?.isTimed == true
     val weighted = b.exercise?.isWeighted != false
     GbCard(padding = PaddingValues(12.dp)) {
@@ -189,7 +190,8 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
                 Text(b.name, style = Gb.type.bodyStrong, color = Gb.spec.text, maxLines = 2)
                 b.target?.let { t ->
                     Text(
-                        "Today: " + (t.weightKg?.let { "${kg(it)} kg × " } ?: "") + "${t.reps.first}–${t.reps.last}",
+                        if (timed) "Today: hold ${b.sets.firstOrNull()?.durationSec ?: 60} s × ${b.sets.size}"
+                        else "Today: " + (t.weightKg?.let { "${kg(it)} kg × " } ?: "") + "${t.reps.first}–${t.reps.last}",
                         style = Gb.type.label, color = Gb.spec.accent,
                     )
                 }
@@ -209,10 +211,19 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
             SetRow(i, set, b.previous.getOrNull(i), timed, weighted, vm)
             if (set.id == lastCompleted && set.completed && !timed) RirPicker { vm.setRir(set, it) }
         }
-        Text(
-            "+ Add set", style = Gb.type.bodyStrong, color = Gb.spec.accent,
-            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { vm.addSet(b.order) }.padding(8.dp),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "+ Add set", style = Gb.type.bodyStrong, color = Gb.spec.accent,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { vm.addSet(b.order) }.padding(8.dp),
+            )
+            if (b.exercise?.equipment?.any { it == "BARBELL" || it == "SMITH MACHINE" } == true) {
+                val w = b.sets.firstOrNull { !it.completed }?.weightKg ?: b.sets.lastOrNull()?.weightKg ?: 60.0
+                Text(
+                    "Plates for ${kg(w)} kg", style = Gb.type.bodyStrong, color = Gb.spec.textMuted,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onPlates(w) }.padding(8.dp),
+                )
+            }
+        }
     }
 }
 

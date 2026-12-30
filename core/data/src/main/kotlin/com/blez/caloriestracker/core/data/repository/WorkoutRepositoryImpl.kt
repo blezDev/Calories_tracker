@@ -92,6 +92,19 @@ internal class WorkoutRepositoryImpl @Inject constructor(
         dao.deleteSession(sessionId)
     }
 
+    override suspend fun logCardio(type: com.blez.caloriestracker.core.model.CardioType, minutes: Int, distanceKm: Double?, kcal: Int, endedAtMs: Long) {
+        val start = endedAtMs - minutes * 60_000L
+        val id = dao.insertSession(
+            WorkoutSessionEntity(0, type.label, start, endedAtMs, distanceKm?.let { "%.2f km".format(it) }, kcal, 0.0, 0, null),
+        )
+        dao.insertSet(WorkoutSetEntity(0, id, "cardio_${type.name.lowercase()}", type.label, 0, 0, null, null, minutes * 60, null, null, false, true, endedAtMs))
+    }
+
+    override suspend fun deleteSession(sessionId: Long) {
+        recordDao.deleteForSession(sessionId)
+        dao.deleteSession(sessionId)
+    }
+
     private fun WorkoutSessionEntity.toModel() = WorkoutSession(id, name, startedAtMs, endedAtMs, notes, kcal, volumeKg, restSeconds, restEndsAtMs)
     private fun WorkoutSetEntity.toModel() = LoggedSet(id, sessionId, exerciseId, exerciseName, exerciseOrder, setIndex, reps, weightKg, durationSec, rpe, rir, isWarmup, completed, completedAtMs)
     private fun LoggedSet.toEntity() = WorkoutSetEntity(id, sessionId, exerciseId, exerciseName, exerciseOrder, setIndex, reps, weightKg, durationSec, rpe, rir, isWarmup, completed, completedAtMs)

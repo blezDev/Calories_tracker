@@ -3,6 +3,7 @@ package com.blez.caloriestracker.feature.workout.impl
 import com.blez.caloriestracker.core.common.TimeProvider
 import com.blez.caloriestracker.core.domain.calc.OverloadCoach
 import com.blez.caloriestracker.core.domain.calc.PrDetector
+import com.blez.caloriestracker.core.domain.calc.Programs
 import com.blez.caloriestracker.core.domain.calc.Volume
 import com.blez.caloriestracker.core.domain.calc.WorkoutCalories
 import com.blez.caloriestracker.core.domain.repository.ExerciseRepository
@@ -37,9 +38,23 @@ class WorkoutSessionManager @Inject constructor(
     val prs: SharedFlow<List<PersonalRecord>> = _prs
 
     suspend fun start(name: String = defaultName()): Long {
+        val existing = workouts.activeNow()?.session?.id
         val id = workouts.start(name, time.nowMs())
+        if (existing == null) workouts.setRest(id, null, users.settings.first().restSeconds)
         haptics.play(HapticEvent.SELECT)
         return id
+    }
+
+    /** Starts the program's next day with all its exercises. The pointer moves on only when it's finished. */
+    suspend fun startProgramDay(): Boolean {
+        val state = users.settings.first().program ?: return false
+        val program = Programs.byId(state.programId) ?: return false
+        if (workouts.activeNow() != null) return true
+        val day = program.days[state.nextDay % program.days.size]
+        start(day.name)
+        val catalog = exercises.all().associateBy { it.id }
+        day.exerciseIds.mapNotNull { catalog[it] }.forEach { addExercise(it) }
+        return true
     }
 
     suspend fun target(exercise: Exercise): OverloadTarget = OverloadCoach.next(exercise, workouts.recentSetsFor(exercise.id, 3))
@@ -110,8 +125,17 @@ class WorkoutSessionManager @Inject constructor(
         val (kcal, range) = WorkoutCalories.estimate(w.sets, all, bodyKg, seconds)
         val volume = Volume.of(w.sets)
         workouts.finish(w.session.id, time.nowMs(), kcal, volume)
+        advanceProgramIfDay(w.session.name)
         haptics.play(HapticEvent.GOAL_HIT)
         return Triple(kcal, range, volume)
+    }
+
+    /** Finishing the program's current day (matched by name) moves to the next day. */
+    private suspend fun advanceProgramIfDay(sessionName: String) {
+        val state = users.settings.first().program ?: return
+        val program = Programs.byId(state.programId) ?: return
+        if (program.days[state.nextDay % program.days.size].name != sessionName) return
+        users.updateSettings { it.copy(program = state.copy(nextDay = (state.nextDay + 1) % program.days.size)) }
     }
 
     suspend fun discard() {

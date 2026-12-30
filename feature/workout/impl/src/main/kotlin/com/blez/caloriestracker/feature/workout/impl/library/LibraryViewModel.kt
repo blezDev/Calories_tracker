@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.blez.caloriestracker.core.domain.repository.ExerciseRepository
 import com.blez.caloriestracker.core.domain.repository.WorkoutRepository
+import com.blez.caloriestracker.core.domain.repository.UserRepository
+import com.blez.caloriestracker.core.model.EquipmentProfile
 import com.blez.caloriestracker.core.model.Exercise
 import com.blez.caloriestracker.core.model.OverloadTarget
 import com.blez.caloriestracker.core.model.PersonalRecord
@@ -35,6 +37,8 @@ enum class BodyFilter(val label: String, val parts: Set<String>) {
 }
 
 data class LibraryUiState(
+    val profile: EquipmentProfile = EquipmentProfile.COMMERCIAL_GYM,
+    val myEquipmentOnly: Boolean = false,
     val query: String = "",
     val filter: BodyFilter = BodyFilter.ALL,
     val equipmentOnly: String? = null,
@@ -47,18 +51,24 @@ class LibraryViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: ExerciseRepository,
     private val manager: WorkoutSessionManager,
+    users: UserRepository,
 ) : ViewModel() {
     val pickForWorkout = savedState.toRoute<ExerciseLibraryRoute>().pickForWorkout
+    /** null = follow the profile (on unless it's a full gym). */
+    private val myOnly = MutableStateFlow<Boolean?>(null)
+    private val profileFilter = combine(users.settings, myOnly) { s, o -> s.equipmentProfile to (o ?: (s.equipmentProfile != EquipmentProfile.COMMERCIAL_GYM)) }
     private val query = MutableStateFlow("")
     private val filter = MutableStateFlow(BodyFilter.ALL)
     private val equipment = MutableStateFlow<String?>(null)
     private val all = flow { emit(repo.all()) }
 
-    val state: StateFlow<LibraryUiState> = combine(all, query, filter, equipment) { list, q, f, eq ->
+    val state: StateFlow<LibraryUiState> = combine(all, query, filter, equipment, profileFilter) { list, q, f, eq, (profile, mine) ->
         val needle = q.trim().lowercase()
         LibraryUiState(
+            profile = profile, myEquipmentOnly = mine,
             query = q, filter = f, equipmentOnly = eq, loading = false,
             results = list.filter { e ->
+                (!mine || profile.allows(e)) &&
                 (f == BodyFilter.ALL || e.bodyParts.any { it in f.parts } || (f == BodyFilter.CARDIO && e.category.name == "CARDIO")) &&
                     (eq == null || eq in e.equipment) &&
                     (needle.isEmpty() || e.name.lowercase().contains(needle) || e.targetMuscles.any { it.lowercase().contains(needle) })
@@ -67,6 +77,7 @@ class LibraryViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
     fun onQuery(q: String) { query.value = q }
+    fun toggleMine() { myOnly.value = !state.value.myEquipmentOnly }
     fun onFilter(f: BodyFilter) { filter.value = f }
     fun onEquipment(e: String?) { equipment.value = if (equipment.value == e) null else e }
 
