@@ -77,6 +77,7 @@ class ObserveGame @Inject constructor(
                 questPicks = s.questPicks.mapNotNull { (k, v) -> runCatching { LocalDate.parse(k) to v }.getOrNull() }.toMap(),
                 festivalDays = s.festivals.map { LocalDate.ofEpochDay(it.epochDay) }.toSet(),
                 habitStack = s.habitStack,
+                restMissions = s.restMissions.mapNotNull { (k, v) -> runCatching { LocalDate.parse(k) to v.toSet() }.getOrNull() }.toMap(),
             )
         }.distinctUntilChanged()
         return combine(logs, extras, targets()) { i, e, t ->

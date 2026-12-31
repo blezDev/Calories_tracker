@@ -177,14 +177,36 @@ class HomeViewModel @Inject constructor(
         val sleepBy: String = "",
         val wake: String = "",
         val hasActiveWorkout: Boolean = false,
+        /** Today isn't a training day and nothing's been done: rest without having to say so. */
+        val scheduledRest: Boolean = false,
+        val missions: Set<String> = emptySet(),
+        val waterHit: Boolean = false,
+        val steps: Long? = null,
     )
 
     private val catalog = kotlinx.coroutines.flow.flow { emit(exercises.all()) }
 
+    private val restExtras = combine(users.profile, observeDay(time.today()), health.snapshot) { p, d, hs -> Triple(p, d, hs) }
+
     val restDay: StateFlow<RestDay> = combine(users.settings, workouts.history, muscleLoad(), catalog, workouts.active) { st, h, load, all, active ->
+        listOf(st, h, load, all, active)
+    }.combine(restExtras) { l, (profile, day, hs) ->
+        @Suppress("UNCHECKED_CAST") val st = l[0] as com.blez.caloriestracker.core.model.AppSettings
+        @Suppress("UNCHECKED_CAST") val h = l[1] as List<com.blez.caloriestracker.core.model.WorkoutSession>
+        val load = l[2] as com.blez.caloriestracker.core.domain.calc.MuscleLoad
+        @Suppress("UNCHECKED_CAST") val all = l[3] as List<com.blez.caloriestracker.core.model.Exercise>
+        val active = l[4]
         val today = time.today().toEpochDay()
+        val trainedToday = h.any { it.endedAtMs != null && java.time.Instant.ofEpochMilli(it.startedAtMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate() == time.today() }
+        val scheduled = profile != null && active == null && !trainedToday &&
+            time.today().dayOfWeek.value !in com.blez.caloriestracker.core.domain.calc.DayPlanAdjust.weekdays(st, profile.trainingDaysPerWeek)
         RestDay(
-            isRestDay = st.restDayEpochDay == today,
+            isRestDay = st.restDayEpochDay == today || scheduled,
+            scheduledRest = scheduled && st.restDayEpochDay != today,
+            missions = st.restMissions[time.today().toString()].orEmpty().toSet() +
+                (if ((hs.steps ?: 0L) >= 5000L) setOf("walk") else emptySet()),
+            waterHit = day.waterMl >= day.targets.waterMl * 0.95,
+            steps = hs.steps,
             daysSinceWorkout = com.blez.caloriestracker.core.domain.calc.RestDayPlan.daysSince(h.firstOrNull()?.startedAtMs, time.nowMs()),
             recovering = load.recovering.map { it.label },
             mobility = com.blez.caloriestracker.core.domain.calc.RestDayPlan.mobility(all, load.recovering),
@@ -193,6 +215,17 @@ class HomeViewModel @Inject constructor(
             hasActiveWorkout = active != null,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RestDay())
+
+    fun toggleMission(id: String) = viewModelScope.launch {
+        val key = time.today().toString()
+        usersRepo.updateSettings { s ->
+            val cur = s.restMissions[key].orEmpty()
+            val next = if (id in cur) cur - id else cur + id
+            // Keep ~60 days.
+            s.copy(restMissions = (s.restMissions + (key to next)).filterKeys { k -> runCatching { java.time.LocalDate.parse(k).isAfter(time.today().minusDays(60)) }.getOrDefault(false) })
+        }
+        haptics.play(com.blez.caloriestracker.core.haptics.HapticEvent.SUCCESS)
+    }
 
     fun setRestDay(on: Boolean) = viewModelScope.launch {
         usersRepo.updateSettings { it.copy(restDayEpochDay = if (on) time.today().toEpochDay() else null) }

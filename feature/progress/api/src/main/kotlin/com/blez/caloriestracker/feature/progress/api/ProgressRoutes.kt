@@ -8,3 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class WeeklyReportRoute(val weekStartEpochDay: Long = -1)
 /** Weigh-ins, the smoothed trend, measured maintenance kcal and the goal forecast. */
 @Serializable data object WeightRoute
+/** Swipeable month recap; month "2026-12", blank = the default month. */
+@Serializable data class MonthlyRecapRoute(val month: String = "")
+/** Every personal record on a timeline. */
+@Serializable data object PrWallRoute

@@ -159,17 +159,3 @@ class HistoryViewModel @Inject constructor(private val workouts: WorkoutReposito
 }
 
 /** PR wall: best weight / e1RM per exercise plus a timeline of every record. */
-data class PrWallState(val best: List<Pair<String, List<PersonalRecord>>> = emptyList(), val timeline: List<PersonalRecord> = emptyList())
-
-@HiltViewModel
-class PrWallViewModel @Inject constructor(workouts: WorkoutRepository) : ViewModel() {
-    val state: StateFlow<PrWallState> = workouts.records.map { all ->
-        val shown = all.filter { it.type == PrType.WEIGHT || it.type == PrType.E1RM }
-        PrWallState(
-            best = shown.groupBy { it.exerciseName }.map { (name, l) ->
-                name to listOfNotNull(l.filter { it.type == PrType.WEIGHT }.maxByOrNull { it.value }, l.filter { it.type == PrType.E1RM }.maxByOrNull { it.value })
-            }.sortedBy { it.first },
-            timeline = all.filter { it.type == PrType.WEIGHT }.sortedByDescending { it.achievedAtMs },
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PrWallState())
-}

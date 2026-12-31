@@ -107,7 +107,7 @@ class ScanViewModel @Inject constructor(
         val adjust: String? = when {
             f.widthFrac < (if (side) 0.24f else 0.32f) -> "Move closer"
             f.widthFrac > 0.62f -> "Move back a little"
-            abs(f.cx - 0.5f) > 0.13f -> "Centre your face in the outline"
+            abs(f.cx - 0.5f) > (if (side) 0.18f else 0.13f) -> "Centre your face in the outline"
             f.cy < 0.32f -> "Lower the phone a little"
             f.cy > 0.58f -> "Raise the phone a little"
             abs(f.roll) > (if (side) 8f else 5f) -> "Keep your head level"
@@ -115,7 +115,7 @@ class ScanViewModel @Inject constructor(
             !side && f.pitch > 10f -> "Chin down a little"
             !side && f.pitch < -10f -> "Chin up a little"
             step == ScanStep.SIDE_B && abs(f.yaw) > 12f && sign(f.yaw) == firstSideSign -> "Other side this time"
-            side && abs(f.yaw) < 25f -> "Turn your head further"
+            side && abs(f.yaw) < 22f -> "Turn your head further"
             side && abs(f.yaw) > 60f -> "Turn back a little"
             else -> null
         }
@@ -137,6 +137,9 @@ class ScanViewModel @Inject constructor(
     /** Upright + mirrored like the preview, quality-checked, measured (front), saved privately. */
     fun onPhoto(raw: Bitmap, rotation: Int, mirror: Boolean) {
         val step = state.value.step
+        // Which way the first profile faced, in the live preview's frame of reference. The saved photo
+        // is mirrored for the front lens, so its yaw has the opposite sign and would block the other side.
+        val liveYaw = last?.yaw
         viewModelScope.launch {
             val problem = withContext(Dispatchers.Default) {
                 val m = Matrix().apply { postRotate(rotation.toFloat()); if (mirror) postScale(-1f, 1f) }
@@ -149,7 +152,10 @@ class ScanViewModel @Inject constructor(
                     val pts = face.getContour(FaceContour.FACE)?.points.orEmpty().map { it.x to it.y }
                     frontFace = FaceShapeClassifier.classify(pts) ?: return@withContext "I couldn't trace your face outline · keep hair off your forehead"
                 }
-                if (step == ScanStep.SIDE_A) firstSideSign = sign(face.headEulerAngleY).let { if (it == 0f) 1f else it }
+                if (step == ScanStep.SIDE_A) {
+                    val y = liveYaw ?: (if (mirror) -face.headEulerAngleY else face.headEulerAngleY)
+                    firstSideSign = sign(y).let { if (it == 0f) 1f else it }
+                }
                 folder.mkdirs()
                 val out = File(folder, step.name.lowercase() + ".jpg")
                 out.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }

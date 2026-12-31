@@ -35,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -251,6 +252,7 @@ private fun Stat(label: String, value: String) {
 private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewModel, onOpen: (String) -> Unit, onPlates: (Double) -> Unit) {
     val timed = b.exercise?.isTimed == true
     val weighted = b.exercise?.isWeighted != false
+    var showForm by remember(b.order) { mutableStateOf(false) }
     GbCard(padding = PaddingValues(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (b.exercise != null) ExerciseImage(b.exercise, Modifier.size(48.dp).clickable { onOpen(b.exercise.id) }, showGoogleLink = false)
@@ -270,6 +272,14 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
                     )
                 }
             }
+            if (b.exercise?.videoUrl != null || b.exercise?.imageUrl != null) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(if (showForm) Gb.spec.accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
+                        .clickable(role = Role.Button) { showForm = !showForm }
+                        .semantics { contentDescription = if (showForm) "Hide form clip for ${b.name}" else "Show form clip for ${b.name}" },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(GbIcons.Play, null, tint = if (showForm) Gb.spec.accent else Gb.spec.textMuted, modifier = Modifier.size(20.dp)) }
+            }
             if (b.exercise != null && !timed && b.sets.any { !it.completed }) {
                 Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { vm.openSwap(b) }
@@ -282,6 +292,13 @@ private fun ExerciseCard(b: ExerciseBlock, lastCompleted: Long?, vm: LoggerViewM
                     .semantics { contentDescription = "Remove ${b.name}" },
                 contentAlignment = Alignment.Center,
             ) { Icon(GbIcons.Close, null, tint = Gb.spec.textMuted, modifier = Modifier.size(18.dp)) }
+        }
+        if (showForm && b.exercise != null) {
+            // Looping, muted form clip; first cue under it.
+            com.blez.caloriestracker.feature.workout.impl.ExerciseVideo(b.exercise, Modifier.fillMaxWidth().then(Modifier.aspectRatio(16 / 10f)))
+            (b.exercise.tips.firstOrNull() ?: b.exercise.instructions.firstOrNull())?.let { cue ->
+                Text(cue, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 3)
+            }
         }
         b.injury?.let { area ->
             Row(
@@ -349,10 +366,10 @@ private fun SetRow(i: Int, set: LoggedSet, prev: LoggedSet?, timed: Boolean, wei
             style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
         )
         if (timed) {
-            NumberCell(set.durationSec?.toString() ?: "", 64, "Seconds") { v -> vm.update(set.copy(durationSec = v.toIntOrNull()?.coerceAtMost(7200))) }
+            NumberCell(set.durationSec?.toString() ?: "", 64, "Seconds") { v -> vm.patch(set) { it.copy(durationSec = v.toIntOrNull()?.coerceAtMost(7200)) } }
         } else {
-            if (weighted) NumberCell(set.weightKg?.let(::kg) ?: "", 64, "Weight in kilograms", decimal = true) { v -> vm.update(set.copy(weightKg = v.replace(',', '.').toDoubleOrNull()?.coerceAtMost(500.0))) }
-            NumberCell(set.reps?.toString() ?: "", 56, "Reps") { v -> vm.update(set.copy(reps = v.toIntOrNull()?.coerceAtMost(200))) }
+            if (weighted) NumberCell(set.weightKg?.let(::kg) ?: "", 64, "Weight in kilograms", decimal = true) { v -> vm.patch(set) { it.copy(weightKg = v.replace(',', '.').toDoubleOrNull()?.coerceAtMost(500.0)) } }
+            NumberCell(set.reps?.toString() ?: "", 56, "Reps") { v -> vm.patch(set) { it.copy(reps = v.toIntOrNull()?.coerceAtMost(200)) } }
         }
         Box(
             Modifier.padding(start = 6.dp).size(42.dp).clip(RoundedCornerShape(10.dp))

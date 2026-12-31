@@ -21,8 +21,14 @@ import javax.inject.Inject
 internal class ProgressEntry @Inject constructor() : FeatureEntry {
     override fun register(builder: NavGraphBuilder, navController: NavHostController) {
         builder.composable<ProgressRoute> {
-            ProgressScreen(hiltViewModel(), onBack = { navController.popBackStack() }, onReport = { navController.navigate(WeeklyReportRoute()) }, onWeight = { navController.navigate(WeightRoute) })
+            ProgressScreen(
+                hiltViewModel(), onBack = { navController.popBackStack() }, onReport = { navController.navigate(WeeklyReportRoute()) }, onWeight = { navController.navigate(WeightRoute) },
+                onRecap = { navController.navigate(com.blez.caloriestracker.feature.progress.api.MonthlyRecapRoute()) },
+                onPrWall = { navController.navigate(com.blez.caloriestracker.feature.progress.api.PrWallRoute) },
+            )
         }
+        builder.composable<com.blez.caloriestracker.feature.progress.api.MonthlyRecapRoute> { MonthlyRecapScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
+        builder.composable<com.blez.caloriestracker.feature.progress.api.PrWallRoute> { PrWallScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
         builder.composable<WeightRoute> { WeightScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
         builder.composable<WeeklyReportRoute>(deepLinks = listOf(navDeepLink { uriPattern = REPORT_LINK })) {
             ReportScreen(

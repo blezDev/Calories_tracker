@@ -443,39 +443,6 @@ internal fun HistoryScreen(vm: HistoryViewModel, onBack: () -> Unit) {
     }
 }
 
-@Composable
-internal fun PrWallScreen(vm: PrWallViewModel, onBack: () -> Unit) {
-    val s by vm.state.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize().background(Gb.spec.background).statusBarsPadding()) {
-        TopBar("PR wall", onBack)
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (s.best.isEmpty()) item { Text("Lift something heavy and your records will land here.", style = Gb.type.body, color = Gb.spec.textMuted) }
-            items(s.best, key = { it.first }) { (name, recs) ->
-                GbCard(padding = PaddingValues(14.dp)) {
-                    Text(name, style = Gb.type.bodyStrong, color = Gb.spec.text)
-                    recs.forEach { r ->
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(r.type.label, style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f))
-                            Text(
-                                if (r.type == PrType.E1RM) "${r.value.roundToInt()} kg" else "${kg(r.value)} kg × ${r.reps}",
-                                style = Gb.type.bodyStrong, color = Gb.spec.accent,
-                            )
-                        }
-                    }
-                }
-            }
-            if (s.timeline.isNotEmpty()) {
-                item { Overline("Timeline") }
-                items(s.timeline, key = { it.id }) { r ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text(fmtDate(r.achievedAtMs), style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.weight(1f))
-                        Text("${r.exerciseName}: ${kg(r.value)} kg × ${r.reps}", style = Gb.type.label, color = Gb.spec.text)
-                    }
-                }
-            }
-        }
-    }
-}
 
 
 private fun levelColor(l: com.blez.caloriestracker.core.model.ReadinessLevel) = when (l) {

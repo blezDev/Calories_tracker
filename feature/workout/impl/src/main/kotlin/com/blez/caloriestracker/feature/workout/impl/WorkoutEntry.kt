@@ -17,10 +17,8 @@ import com.blez.caloriestracker.feature.workout.impl.tools.HiitScreen
 import com.blez.caloriestracker.feature.workout.impl.tools.PlatesScreen
 import com.blez.caloriestracker.feature.workout.impl.tools.ProgramsScreen
 import com.blez.caloriestracker.feature.workout.api.LoggerRoute
-import com.blez.caloriestracker.feature.workout.api.PrWallRoute
 import com.blez.caloriestracker.feature.workout.api.TrainRoute
 import com.blez.caloriestracker.feature.workout.impl.history.HistoryScreen
-import com.blez.caloriestracker.feature.workout.impl.history.PrWallScreen
 import com.blez.caloriestracker.feature.workout.impl.history.TrainScreen
 import com.blez.caloriestracker.feature.workout.impl.library.ExerciseDetailScreen
 import com.blez.caloriestracker.feature.workout.impl.library.LibraryScreen
@@ -42,7 +40,7 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
                 onResume = { navController.navigate(LoggerRoute) { launchSingleTop = true } },
                 onLibrary = { navController.navigate(ExerciseLibraryRoute()) },
                 onHistory = { navController.navigate(HistoryRoute) },
-                onPrs = { navController.navigate(PrWallRoute) },
+                onPrs = { navController.navigate(com.blez.caloriestracker.feature.progress.api.PrWallRoute) },
                 onPrograms = { navController.navigate(ProgramsRoute) },
                 onPlates = { navController.navigate(PlatesRoute()) },
                 onHiit = { navController.navigate(HiitRoute) },
@@ -88,7 +86,6 @@ internal class WorkoutEntry @Inject constructor() : FeatureEntry {
             )
         }
         builder.composable<HistoryRoute> { HistoryScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
-        builder.composable<PrWallRoute> { PrWallScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
         builder.composable<ProgramsRoute> { ProgramsScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
         builder.composable<PlatesRoute> { PlatesScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }
         builder.composable<HiitRoute> { HiitScreen(hiltViewModel(), onBack = { navController.popBackStack() }) }

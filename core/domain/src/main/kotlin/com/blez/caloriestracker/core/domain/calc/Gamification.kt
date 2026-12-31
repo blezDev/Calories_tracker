@@ -28,11 +28,13 @@ data class DayFacts(
     val fasted: Boolean = false,
     /** A fast was running at some point this day. */
     val fasting: Boolean = false,
+    /** Rest-day missions done (mobility, walk, stretch, water). */
+    val missions: Int = 0,
 ) {
     fun kcalHit(t: DailyTargets) = meals >= 2 && kcal in t.kcal * 0.85..t.kcal * 1.05
     fun proteinHit(t: DailyTargets) = proteinG >= t.proteinG * 0.9
     fun waterHit(t: DailyTargets) = waterMl >= t.waterMl * 0.95
-    fun active(t: DailyTargets) = meals > 0 || workouts > 0 || waterMl >= t.waterMl / 2
+    fun active(t: DailyTargets) = meals > 0 || workouts > 0 || waterMl >= t.waterMl / 2 || missions >= 2
 }
 
 /** Today's odds for a habit, from its on-phone model; [weekdayRate] explains it. */
@@ -114,7 +116,24 @@ data class GameExtras(
     val festivalDays: Set<LocalDate> = emptySet(),
     /** Your own habit stack (quest ids); null uses the stack of the day. */
     val habitStack: List<String>? = null,
+    /** Rest-day missions ticked per day. */
+    val restMissions: Map<LocalDate, Set<String>> = emptyMap(),
 )
+
+/** Rest-day missions: light work that still counts. Two of them keep the streak; each is worth XP. */
+object RestMissions {
+    data class Mission(val id: String, val title: String, val detail: String, val auto: Boolean = false)
+    const val XP = 10
+    val all = listOf(
+        Mission("mobility", "Mobility session", "10 minutes of easy holds for what's recovering"),
+        Mission("walk", "Easy walk", "About 5,000 steps, no pace goal"),
+        Mission("stretch", "Stretch before bed", "5 minutes: hips, hamstrings, chest"),
+        Mission("water", "Hit your water", "Done automatically when you reach your target", auto = true),
+    )
+    /** Done count for a day: ticked ones plus water when the target is hit. */
+    fun count(ticked: Set<String>, f: DayFacts?, t: DailyTargets): Int =
+        ticked.count { id -> all.any { it.id == id && !it.auto } } + if (f?.waterHit(t) == true && ticked.isNotEmpty()) 1 else 0
+}
 
 /**
  * XP, levels, streaks, quests, badges and cards, all derived from what you logged, so editing or
@@ -263,6 +282,7 @@ object Gamification {
             if (f.waterHit(t)) d += 5
             if (f.kcalHit(t)) d += 5
             if (f.meals > 0) d += 3
+            d += f.missions * 4
             if (d > 0) { dmg += d; hits += "$day −$d" }
         }
         return WeeklyBoss(name, 200, dmg, hits)
@@ -297,6 +317,7 @@ object Gamification {
         val q = questsFor(f.date, f, t).count { it.done }
         xp += q * QUEST_XP + if (q == 3) 25 else 0
         if (f.fasted) xp += QUEST_XP
+        xp += f.missions * RestMissions.XP
         if (stackFor(f.date, f, t, stack).done) xp += STACK_XP
         return xp
     }
@@ -304,9 +325,16 @@ object Gamification {
     /** Custom stack (set by [compute]), read by [dayXp]. */
     @Volatile private var stack: List<String>? = null
 
-    fun compute(days: Map<LocalDate, DayFacts>, sets: List<LoggedSet>, records: List<PersonalRecord>, sessions: List<WorkoutSession>, t: DailyTargets, extras: GameExtras, today: LocalDate): GameState {
+    fun compute(rawDays: Map<LocalDate, DayFacts>, sets: List<LoggedSet>, records: List<PersonalRecord>, sessions: List<WorkoutSession>, t: DailyTargets, extras: GameExtras, today: LocalDate): GameState {
         picks = extras.questPicks
         stack = extras.habitStack
+        // Rest-day missions join the day's facts (a ticked-only day still exists).
+        val days = HashMap(rawDays).apply {
+            extras.restMissions.forEach { (d, ids) ->
+                val f = this[d] ?: DayFacts(d)
+                this[d] = f.copy(missions = RestMissions.count(ids, f, t))
+            }
+        }
         val first = days.keys.minOrNull() ?: today
         // Streak walk with freeze tokens: one earned per 7 active days (max 2), spent to cover a missed day.
         // Without a token, a streak of 3+ can be repaired once a month: all 3 quests on one of the next 2 days.

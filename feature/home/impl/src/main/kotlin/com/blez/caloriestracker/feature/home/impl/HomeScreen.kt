@@ -75,7 +75,7 @@ internal fun HomeRoute(
     HomeScreen(
         state, onAddFood, onOpenWater, onOpenSettings, viewModel::addGlass, viewModel::removeGlass, checkIns, viewModel::checkIn, onOpenInjuries,
         restCard = {
-            RestDayCard(rest, onToggle = viewModel::setRestDay, onStart = { viewModel.startMobility(onOpenLogger) }, onTrain = onOpenTrain)
+            RestDayCard(rest, onToggle = viewModel::setRestDay, onStart = { viewModel.startMobility(onOpenLogger) }, onTrain = onOpenTrain, onMission = viewModel::toggleMission)
         },
         kitchenCard = { KitchenCard(kitchen, onOpenRecipe, onOpenRecipes, onOpenPantry) },
         morningCard = { MorningCard(morning.first, morning.second, onAlarms) },
@@ -330,7 +330,7 @@ private fun InjuryCheckInCard(i: com.blez.caloriestracker.core.model.Injury, onC
 
 
 @Composable
-private fun RestDayCard(r: HomeViewModel.RestDay, onToggle: (Boolean) -> Unit, onStart: () -> Unit, onTrain: () -> Unit) {
+private fun RestDayCard(r: HomeViewModel.RestDay, onToggle: (Boolean) -> Unit, onStart: () -> Unit, onTrain: () -> Unit, onMission: (String) -> Unit = {}) {
     if (!r.isRestDay) {
         val days = r.daysSinceWorkout
         if (days != null && days >= 3 && !r.hasActiveWorkout) {
@@ -358,10 +358,11 @@ private fun RestDayCard(r: HomeViewModel.RestDay, onToggle: (Boolean) -> Unit, o
     GbCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Overline("Rest day", color = restHue)
+                Overline(if (r.scheduledRest) "Rest day · not a training day" else "Rest day", color = restHue)
                 Text("Recover and come back stronger", style = Gb.type.title, color = Gb.spec.text)
             }
-            Text("End", style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onToggle(false) }.padding(8.dp))
+            if (r.scheduledRest) Text("Train", style = Gb.type.label, color = Gb.spec.accent, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onTrain).padding(8.dp))
+            else Text("End", style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onToggle(false) }.padding(8.dp))
         }
         if (r.recovering.isNotEmpty()) {
             Text("Still recovering: ${r.recovering.joinToString().lowercase()}", style = Gb.type.label, color = Gb.spec.textMuted)
@@ -372,9 +373,36 @@ private fun RestDayCard(r: HomeViewModel.RestDay, onToggle: (Boolean) -> Unit, o
             Text(r.mobility.joinToString(" · ") { it.name }, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 3)
             PrimaryButton(if (r.hasActiveWorkout) "Open current session" else "Start mobility session", onStart)
         }
-        RecoveryLine("Easy walk", "Light movement helps: aim for about 5,000 steps, no pace goal.")
+        // Rest-day missions: two keep your streak, each is +10 XP and hits the weekly boss.
+        val done = com.blez.caloriestracker.core.domain.calc.RestMissions.all.count { m -> if (m.auto) r.waterHit && r.missions.isNotEmpty() else m.id in r.missions }
+        Overline("Rest-day missions · $done/4", color = restHue)
+        com.blez.caloriestracker.core.domain.calc.RestMissions.all.forEach { m ->
+            val on = if (m.auto) r.waterHit else m.id in r.missions
+            val detail = when {
+                m.id == "walk" && r.steps != null -> "${m.detail} · ${"%,d".format(r.steps)} steps today"
+                m.auto && r.waterHit && r.missions.isEmpty() -> "Water's done: tick one more to count it"
+                else -> m.detail
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = !m.auto, role = Role.Checkbox) { onMission(m.id) }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).background(if (on) restHue else Gb.spec.surfaceHigh),
+                    contentAlignment = Alignment.Center,
+                ) { if (on) Icon(GbIcons.Check, null, tint = Gb.spec.background, modifier = Modifier.size(16.dp)) }
+                Column(Modifier.weight(1f)) {
+                    Text(m.title, style = Gb.type.bodyStrong, color = if (on) Gb.spec.textMuted else Gb.spec.text)
+                    Text(detail, style = Gb.type.label, color = Gb.spec.textMuted)
+                }
+                Text("+${com.blez.caloriestracker.core.domain.calc.RestMissions.XP}", style = Gb.type.label, color = restHue)
+            }
+        }
+        Text(
+            if (done >= 2) "Streak safe for today. Nice recovery." else "Do 2 to keep your streak going on a rest day.",
+            style = Gb.type.label, color = if (done >= 2) restHue else Gb.spec.textMuted,
+        )
         RecoveryLine("Sleep", "Bed by ${r.sleepBy} for a ${r.wake} wake-up. Most muscle repair happens asleep.")
-        RecoveryLine("Water", "Hit your water target today; recovery runs on it.")
     }
 }
 

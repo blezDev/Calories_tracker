@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 data class ExerciseBlock(
@@ -163,7 +164,19 @@ class LoggerViewModel @Inject constructor(
         }
     }
 
-    fun update(set: LoggedSet) = viewModelScope.launch { workouts.updateSet(set) }
+    fun update(set: LoggedSet) = patch(set) { set }
+
+    /**
+     * Edits apply in order, each to the set as it is in the database now. The row on screen can be a
+     * frame behind (fast typing, then a quick tick), and saving that stale copy used to undo the last
+     * keystroke, e.g. 40 kg saved as 4.
+     */
+    private val edits = kotlinx.coroutines.sync.Mutex()
+    private suspend fun fresh(set: LoggedSet): LoggedSet = workouts.activeNow()?.sets?.firstOrNull { it.id == set.id } ?: set
+
+    fun patch(set: LoggedSet, change: (LoggedSet) -> LoggedSet) = viewModelScope.launch {
+        edits.withLock { workouts.updateSet(change(fresh(set))) }
+    }
 
     /** "bench 60 kg 8 reps", "done", "skip rest", "add 30 seconds", "add 5 kilos". */
     fun voice(text: String) = viewModelScope.launch {
@@ -235,7 +248,8 @@ class LoggerViewModel @Inject constructor(
 
     private fun fmtKg(kg: Double) = if (kg % 1.0 == 0.0) "${kg.toInt()}" else "%.1f".format(kg)
 
-    fun toggle(set: LoggedSet) = viewModelScope.launch {
+    fun toggle(stale: LoggedSet) = viewModelScope.launch {
+        val set = edits.withLock { fresh(stale) }
         if (set.completed) {
             manager.uncomplete(set)
         } else {
@@ -251,7 +265,7 @@ class LoggerViewModel @Inject constructor(
     }
 
     fun setRir(set: LoggedSet, rir: Int) = viewModelScope.launch {
-        workouts.updateSet(set.copy(rir = rir))
+        edits.withLock { workouts.updateSet(fresh(set).copy(rir = rir)) }
         lastCompleted.value = null
     }
 

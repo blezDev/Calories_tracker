@@ -81,7 +81,7 @@ private sealed interface ShareKind { data object Level : ShareKind; data object 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ProgressScreen(vm: ProgressViewModel, onBack: () -> Unit, onReport: () -> Unit, onWeight: () -> Unit = {}) {
+internal fun ProgressScreen(vm: ProgressViewModel, onBack: () -> Unit, onReport: () -> Unit, onWeight: () -> Unit = {}, onRecap: () -> Unit = {}, onPrWall: () -> Unit = {}) {
     val state by vm.state.collectAsStateWithLifecycle()
     var day by remember { mutableStateOf<DayFacts?>(null) }
     var badge by remember { mutableStateOf<Badge?>(null) }
@@ -122,6 +122,13 @@ internal fun ProgressScreen(vm: ProgressViewModel, onBack: () -> Unit, onReport:
                     risks.forEach { r -> Text(r.message(), style = Gb.type.body, color = Gb.spec.text) }
                     Text("Predicted on your phone from your own history.", style = Gb.type.label, color = Gb.spec.textMuted)
                 }
+            }
+        }
+        item {
+            val month = java.time.LocalDate.now().let { if (it.dayOfMonth <= 3) it.minusMonths(1) else it }.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NavTile(GbIcons.Calendar, "$month recap", "Swipe through your month", Modifier.weight(1f), onRecap)
+                NavTile(GbIcons.Trophy, "PR wall", "Every record, with dates", Modifier.weight(1f), onPrWall)
             }
         }
         item {
@@ -269,6 +276,15 @@ private fun LevelHero(s: GameState, onPrestige: () -> Unit) {
             }
         }
         if (s.canPrestige) TextButton(onPrestige) { Text("Prestige for a star ★") }
+    }
+}
+
+@Composable
+private fun NavTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, modifier: Modifier, onClick: () -> Unit) {
+    GbCard(modifier.clickable(role = Role.Button, onClick = onClick)) {
+        Icon(icon, null, tint = Gb.spec.accent, modifier = Modifier.size(22.dp))
+        Text(title, style = Gb.type.bodyStrong, color = Gb.spec.text, maxLines = 1)
+        Text(subtitle, style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 2)
     }
 }
 

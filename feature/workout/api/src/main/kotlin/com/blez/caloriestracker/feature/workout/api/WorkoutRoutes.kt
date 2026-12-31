@@ -20,8 +20,6 @@ data class ExerciseDetailRoute(val exerciseId: String)
 @Serializable
 data object HistoryRoute
 
-@Serializable
-data object PrWallRoute
 
 @Serializable
 data object ProgramsRoute

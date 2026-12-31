@@ -86,6 +86,8 @@ data class AppSettings(
     val fastWindowAlerts: Boolean = true,
     /** Your own habit stack (3 quest ids); null uses the template of the day. */
     val habitStack: List<String>? = null,
+    /** Rest-day missions ticked, by date ("2026-12-31" → ids). */
+    val restMissions: Map<String, List<String>> = emptyMap(),
     /** Quest ids chosen for a day (adaptive quests), by ISO date; kept ~2 weeks. */
     val questPicks: Map<String, List<String>> = emptyMap(),
     /** More carbs on training days, fewer on rest days; the weekly average stays the same. */
