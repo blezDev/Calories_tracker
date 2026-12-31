@@ -94,6 +94,7 @@ internal fun ThemesScreen(vm: ThemesViewModel, onBack: () -> Unit, onStudio: (St
                 onEdit = { onStudio(item.id) },
                 onExport = { exporting = item; exportLauncher.launch("${item.spec.name.replace(' ', '-')}.gbtheme") },
                 onDelete = { vm.delete(item) },
+                onLocked = { vm.message.value = item.unlock?.let { u -> "${item.spec.name} unlocks at level ${u.level}. You're level ${s.level}: ${(u.level - s.level).coerceAtLeast(0)} to go." } ?: "Locked" },
             )
         }
         item(span = { GridItemSpan(2) }) {
@@ -145,13 +146,13 @@ private fun ActionPill(icon: androidx.compose.ui.graphics.vector.ImageVector, la
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun ThemeCard(item: ThemeItem, active: Boolean, onApply: () -> Unit, onEdit: () -> Unit, onExport: () -> Unit, onDelete: () -> Unit) {
+private fun ThemeCard(item: ThemeItem, active: Boolean, onApply: () -> Unit, onEdit: () -> Unit, onExport: () -> Unit, onDelete: () -> Unit, onLocked: () -> Unit = {}) {
     var menu by remember { mutableStateOf(false) }
     Box {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                 .border(if (active) 3.dp else 1.dp, if (active) Gb.spec.accent else Gb.spec.outline.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
-                .combinedClickable(onClick = { if (item.open) onApply() }, onLongClick = { menu = true }),
+                .combinedClickable(onClick = { if (item.open) onApply() else onLocked() }, onLongClick = { menu = true }),
         ) {
             // Each card renders in its own theme: a true preview, not a swatch.
             GymBuddyTheme(item.spec) { MiniPreview(item.spec) }

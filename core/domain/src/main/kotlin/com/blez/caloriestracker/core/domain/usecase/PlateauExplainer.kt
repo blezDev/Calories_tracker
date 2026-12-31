@@ -46,6 +46,27 @@ class PlateauExplainer @Inject constructor(
         return PlateauCard(result, worded ?: result.template(), worded != null)
     }
 
+    /**
+     * Debug preview: runs the real check on made-up history (flat weight for 3 weeks, big weekends,
+     * patchy logging). Nothing is saved.
+     */
+    fun sample(today: LocalDate = LocalDate.now()): PlateauCard? {
+        val weighIns = (0..20 step 3).map { com.blez.caloriestracker.core.model.WeighIn(today.minusDays(20L - it), 80.0 + (it % 2) * 0.1) }
+        val days = (0..27).map { i ->
+            val d = today.minusDays(27L - i)
+            val weekend = d.dayOfWeek.value >= 6
+            com.blez.caloriestracker.core.model.DayLog(d, if (i % 4 == 0) 1 else 3, if (weekend) 2900.0 else 1750.0, 95.0, null)
+        }
+        val r = PlateauCheck.check(
+            PlateauCheck.Input(
+                goal = GoalType.LOSE, weighIns = weighIns, days = days, targetKcal = 1800, proteinTargetG = 140,
+                measuredTdee = 2050, workoutDates = (0..5).map { today.minusDays(it * 6L) }, sets = emptyList(),
+                deloadUntilEpochDay = null, readiness = emptyList(), today = today,
+            ),
+        ) ?: return null
+        return PlateauCard(r, r.template(), false)
+    }
+
     suspend fun check(today: LocalDate = LocalDate.now()): PlateauCheck.Result? {
         val s = users.settings.first()
         val goal = users.goal.first()?.type ?: GoalType.MAINTAIN

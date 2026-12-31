@@ -90,6 +90,21 @@ object GroceryList {
     fun aisleFor(key: String): String = aisles.entries.firstOrNull { (_, keys) -> key in keys }?.key
         ?: aisles.entries.firstOrNull { (_, keys) -> keys.any { key.contains(it) } }?.key ?: "Other"
 
+    /** Store walk order: fresh first, then dairy, meat, dry goods, spices, nuts, the rest. */
+    fun aisleRank(aisle: String): Int = aisles.keys.indexOf(aisle).let { if (it < 0) aisles.size else it }
+
+    /** WhatsApp-friendly text: *bold* aisle headers, one item per line, ticked and pantry items left out. */
+    fun shareText(title: String, items: List<GroceryItem>, checked: Set<String>): String = buildString {
+        append("🛒 *").append(title).append("*\n")
+        items.filter { !it.inPantry && it.key !in checked }
+            .groupBy { it.aisle }.entries.sortedBy { aisleRank(it.key) }
+            .forEach { (aisle, list) ->
+                append("\n*").append(aisle).append("*\n")
+                list.sortedBy { it.name.lowercase() }.forEach { append("• ").append(it.name.replaceFirstChar { c -> c.uppercase() }).append("\n") }
+            }
+        append("\n_Made with Gym Buddy_")
+    }
+
     fun build(slots: List<MealPlanSlot>, recipes: Map<String, Recipe>, pantry: List<PantryItem>): List<GroceryItem> {
         val pantryKeys = pantry.map { it.key }.toSet()
         val byKey = LinkedHashMap<String, Pair<String, MutableSet<String>>>()

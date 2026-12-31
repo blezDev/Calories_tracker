@@ -110,6 +110,9 @@ internal fun LoggerScreen(
     var now by remember { mutableLongStateOf(vm.time.nowMs()) }
 
     LaunchedEffect(Unit) { while (true) { now = vm.time.nowMs(); delay(1000) } }
+    // Screen stays on while logging, so it doesn't lock between sets.
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(view) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
     LaunchedEffect(Unit) { vm.finished.collect { r -> if (r == null) onFinished() else summary = r } }
     LaunchedEffect(Unit) { vm.prs.collect { prStamp = it; delay(2600); prStamp = emptyList() } }
     var passedGhost by remember { mutableStateOf(false) }

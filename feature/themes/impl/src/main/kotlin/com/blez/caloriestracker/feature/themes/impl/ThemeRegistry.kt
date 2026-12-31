@@ -113,9 +113,12 @@ data class Unlock(val level: Int = 1, val prestige: Int = 0) {
     val label get() = if (prestige > 0) "Prestige ${prestige} exclusive" else "Unlocks at level $level"
 }
 
+/** The original 8 themes are free; these unlock as you level up. */
 internal val unlocks = mapOf(
-    "arcade" to Unlock(level = 5), "demon" to Unlock(level = 10), "neon" to Unlock(level = 15),
-    "rpg" to Unlock(level = 20), "buddy_gold" to Unlock(prestige = 1),
+    "ocean" to Unlock(level = 3), "sakura" to Unlock(level = 5), "forest" to Unlock(level = 8),
+    "sunset" to Unlock(level = 12), "arctic" to Unlock(level = 15), "volcano" to Unlock(level = 20),
+    "royal" to Unlock(level = 25), "desert" to Unlock(level = 30), "aurora" to Unlock(level = 40),
+    "titan" to Unlock(level = 50),
 )
 
 /** Built-in themes, plus user-made/imported ones in filesDir/themes. A broken theme falls back to Buddy. */

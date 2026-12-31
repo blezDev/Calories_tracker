@@ -45,6 +45,8 @@ data class DebriefFacts(
     val name: String,
     val prs: List<String>,
     val volumeKg: Int,
+    /** Working sets done. */
+    val sets: Int = 0,
     /** Change against the last session with the same name, in percent; null when there's none. */
     val volumeChangePct: Int?,
     val improved: List<String>,
@@ -58,6 +60,7 @@ data class DebriefFacts(
     fun asText(): String = buildList {
         add("Workout: $name.")
         if (prs.isNotEmpty()) add("New records: ${prs.joinToString("; ")}.")
+        add("Working sets: $sets.")
         add("Total volume: $volumeKg kg" + (volumeChangePct?.let { ", ${if (it >= 0) "up" else "down"} ${abs(it)}% on last time" } ?: "") + ".")
         if (improved.isNotEmpty()) add("Went up: ${improved.joinToString(", ")}.")
         if (stalled.isNotEmpty()) add("Same as last time: ${stalled.joinToString(", ")}.")
@@ -73,7 +76,7 @@ data class DebriefFacts(
             prs.isNotEmpty() -> add("New record${if (prs.size > 1) "s" else ""}: ${prs.take(2).joinToString("; ")}.")
             volumeChangePct != null && volumeChangePct > 0 -> add("Volume up $volumeChangePct% on your last $name.")
             improved.isNotEmpty() -> add("Moved up on ${improved.take(3).joinToString(", ")}.")
-            else -> add("Workout logged: $volumeKg kg total volume.")
+            else -> add("$sets working set${if (sets == 1) "" else "s"} done.")
         }
         when {
             stalled.isNotEmpty() -> add("Same as last time on ${stalled.take(3).joinToString(", ")}.")
@@ -136,7 +139,7 @@ class WorkoutDebrief @Inject constructor(
             prs.isNotEmpty() -> "repeat this session and aim to match today's numbers."
             else -> "beat one number from today, even by a single rep."
         }
-        return DebriefFacts(w.session.name, prs, volume.roundToInt(), change, improved, stalled, skipped, rpe, lastRpe, low, cue)
+        return DebriefFacts(w.session.name, prs, volume.roundToInt(), done.size, change, improved, stalled, skipped, rpe, lastRpe, low, cue)
     }
 
     /** Builds, saves and returns the debrief. [templateFirst] is called with the plain lines before the model answers. */

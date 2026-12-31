@@ -27,6 +27,7 @@ class ObserveGame @Inject constructor(
     private val water: WaterRepository,
     private val workouts: WorkoutRepository,
     private val targets: ObserveDailyTargets,
+    private val fasting: com.blez.caloriestracker.core.domain.repository.FastingRepository,
 ) {
     private data class Inputs(
         val days: Map<LocalDate, DayFacts>,
@@ -52,9 +53,21 @@ class ObserveGame @Inject constructor(
             workouts.history,
             workouts.completedSetsBetween(0, Long.MAX_VALUE),
             workouts.records,
-        ) { m, w, sessions, sets, records ->
-            Inputs(Gamification.buildDays(from, today, m, w, sessions, sets, records), sets, records, sessions)
-        }
+        ) { m, w, sessions, sets, records -> listOf(m, w, sessions, sets, records) }
+            .combine(fasting.sessions) { l, fasts ->
+                @Suppress("UNCHECKED_CAST")
+                val sessions = l[2] as List<com.blez.caloriestracker.core.model.WorkoutSession>
+                @Suppress("UNCHECKED_CAST")
+                val sets = l[3] as List<com.blez.caloriestracker.core.model.LoggedSet>
+                @Suppress("UNCHECKED_CAST")
+                val records = l[4] as List<com.blez.caloriestracker.core.model.PersonalRecord>
+                @Suppress("UNCHECKED_CAST")
+                val days = Gamification.buildDays(
+                    from, today, l[0] as List<com.blez.caloriestracker.core.model.DayLog>, l[1] as Map<LocalDate, Int>,
+                    sessions, sets, records, fasts = fasts,
+                )
+                Inputs(days, sets, records, sessions)
+            }
         val extras = users.settings.map { s ->
             GameExtras(
                 // Keys are "2026-12-31" or "2026-12-31:share"; several bonuses on one day add up.
@@ -63,6 +76,7 @@ class ObserveGame @Inject constructor(
                 prestigeOffsets = s.prestigeOffsets,
                 questPicks = s.questPicks.mapNotNull { (k, v) -> runCatching { LocalDate.parse(k) to v }.getOrNull() }.toMap(),
                 festivalDays = s.festivals.map { LocalDate.ofEpochDay(it.epochDay) }.toSet(),
+                habitStack = s.habitStack,
             )
         }.distinctUntilChanged()
         return combine(logs, extras, targets()) { i, e, t ->

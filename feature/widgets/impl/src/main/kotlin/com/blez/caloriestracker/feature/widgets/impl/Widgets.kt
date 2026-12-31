@@ -80,6 +80,9 @@ internal interface WidgetDeps {
     fun water(): WaterRepository
     fun users(): UserRepository
     fun theme(): ThemeSource
+    fun meals(): com.blez.caloriestracker.core.domain.repository.MealRepository
+    fun workouts(): com.blez.caloriestracker.core.domain.repository.WorkoutRepository
+    fun nextSession(): com.blez.caloriestracker.core.domain.usecase.NextSessionPreview
 }
 
 internal fun deps(context: Context) = EntryPointAccessors.fromApplication(context.applicationContext, WidgetDeps::class.java)
@@ -261,6 +264,111 @@ class StreakWidget : GlanceAppWidget() {
     }
 }
 
+/** Next workout: the day, the session name and the top targets ("Bench Press: 62.5 kg × 8 (up 2.5 kg)"). */
+class NextWorkoutWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, WIDE_SHORT, WIDE_TALL))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { NextContent() }
+
+    @Composable
+    private fun NextContent() {
+        val p = Palette(liveTheme())
+        val c = LocalContext.current
+        val next: Pair<LocalDate, com.blez.caloriestracker.core.domain.usecase.NextSessionPreview.Preview>? = live({
+            kotlinx.coroutines.flow.flow<Pair<LocalDate, com.blez.caloriestracker.core.domain.usecase.NextSessionPreview.Preview>?> { emit(runCatching { deps(c).nextSession().upcoming(LocalDate.now()) }.getOrNull()) }
+        }, null)
+        val size = androidx.glance.LocalSize.current
+        Frame(p) {
+            Column(GlanceModifier.fillMaxSize()) {
+                Text("NEXT WORKOUT", style = TextStyle(color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                if (next == null) {
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text("Rest up. Open the app for a suggestion.", style = small(p.muted))
+                    return@Column
+                }
+                val (date, preview) = next
+                val today = LocalDate.now()
+                val whenText = when (date) {
+                    today -> "Today"
+                    today.plusDays(1) -> "Tomorrow"
+                    else -> date.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+                }
+                Text("$whenText · ${preview.title}", style = strong(p.text), maxLines = 1)
+                Spacer(GlanceModifier.height(4.dp))
+                val rows = if (size.height < 150.dp) 2 else 4
+                preview.lines.take(rows).forEach { l ->
+                    Text(l.text, style = small(if (l.up) p.accent else p.muted), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** Quick actions: +1 glass, re-log your last meal, start a 90 s rest (during a workout). */
+class QuickActionsWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(WIDE_SHORT))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { QuickContent() }
+
+    @Composable
+    private fun QuickContent() {
+        val p = Palette(liveTheme())
+        val c = LocalContext.current
+        val last: String? = live({ deps(c).meals().entriesFor(LocalDate.now()).combine(deps(c).meals().entriesFor(LocalDate.now().minusDays(1))) { a, b -> lastMeal(a + b)?.firstOrNull()?.foodName } }, null)
+        val training = live({ deps(c).workouts().active.map { it != null } }, false)
+        Frame(p) {
+            Column(GlanceModifier.fillMaxSize()) {
+                Text("QUICK ACTIONS", style = TextStyle(color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                Spacer(GlanceModifier.defaultWeight())
+                Row(GlanceModifier.fillMaxWidth()) {
+                    QuickButton("+1 glass", p.water, p.onWater, actionRunCallback<AddGlassAction>(), GlanceModifier.defaultWeight())
+                    Spacer(GlanceModifier.width(6.dp))
+                    QuickButton(last?.let { "Re-log ${it.take(10)}" } ?: "No meal yet", p.accent, p.onAccent, actionRunCallback<RelogMealAction>(), GlanceModifier.defaultWeight())
+                    Spacer(GlanceModifier.width(6.dp))
+                    QuickButton(if (training) "Rest 90s" else "No workout", if (training) p.warning else p.track, if (training) p.onAccent else p.muted, actionRunCallback<RestAction>(), GlanceModifier.defaultWeight())
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun QuickButton(label: String, bg: ColorProvider, fg: ColorProvider, action: androidx.glance.action.Action, modifier: GlanceModifier) {
+        Box(
+            modifier.height(44.dp).background(bg).cornerRadius(14.dp).clickable(action).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) { Text(label, style = TextStyle(color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center), maxLines = 2) }
+    }
+}
+
+/** The most recent meal: entries sharing the latest log time (one "add" of several foods). */
+internal fun lastMeal(entries: List<com.blez.caloriestracker.core.model.MealEntry>): List<com.blez.caloriestracker.core.model.MealEntry>? {
+    val latest = entries.maxByOrNull { it.loggedAtEpochMs } ?: return null
+    return entries.filter { it.loggedAtEpochMs == latest.loggedAtEpochMs && it.mealType == latest.mealType }
+}
+
+class RelogMealAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val d = deps(context)
+        val today = LocalDate.now()
+        val all = d.meals().entriesFor(today).first() + d.meals().entriesFor(today.minusDays(1)).first()
+        val meal = lastMeal(all) ?: return
+        val now = System.currentTimeMillis()
+        d.meals().add(meal.map { it.copy(id = 0, date = today, loggedAtEpochMs = now) })
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(context, "Logged ${meal.first().foodName}${if (meal.size > 1) " + ${meal.size - 1} more" else ""}", android.widget.Toast.LENGTH_SHORT).show()
+        }
+        refreshWidgets(context)
+    }
+}
+
+class RestAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val w = deps(context).workouts()
+        val s = w.activeNow()?.session ?: return
+        w.setRest(s.id, System.currentTimeMillis() + 90_000L)
+    }
+}
+
 class AddGlassAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         addGlass(context)
@@ -280,11 +388,15 @@ internal suspend fun refreshWidgets(context: Context) {
     runCatching { TodayWidget().updateAll(context) }
     runCatching { WaterWidget().updateAll(context) }
     runCatching { StreakWidget().updateAll(context) }
+    runCatching { NextWorkoutWidget().updateAll(context) }
+    runCatching { QuickActionsWidget().updateAll(context) }
 }
 
 class TodayWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = TodayWidget() }
 class WaterWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = WaterWidget() }
 class StreakWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = StreakWidget() }
+class NextWorkoutWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = NextWorkoutWidget() }
+class QuickActionsWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = QuickActionsWidget() }
 
 /** While the app runs, nudges widgets after data changes (sessions time out, so live flows alone aren't enough). */
 internal class WidgetsInitializer @Inject constructor(
@@ -297,7 +409,7 @@ internal class WidgetsInitializer @Inject constructor(
     override fun onAppStart() {
         scope.launch {
             val mgr = android.appwidget.AppWidgetManager.getInstance(context)
-            val placed = listOf(TodayWidgetReceiver::class.java, WaterWidgetReceiver::class.java, StreakWidgetReceiver::class.java)
+            val placed = listOf(TodayWidgetReceiver::class.java, WaterWidgetReceiver::class.java, StreakWidgetReceiver::class.java, NextWorkoutWidgetReceiver::class.java, QuickActionsWidgetReceiver::class.java)
                 .any { mgr.getAppWidgetIds(android.content.ComponentName(context, it)).isNotEmpty() }
             if (!placed) return@launch
             combine(summary(LocalDate.now()), theme.current) { a, b -> a to b }

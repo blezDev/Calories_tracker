@@ -150,7 +150,8 @@ object MealPlanFill {
         }
         guard = 0
         while (total() < target * 0.90 && guard++ < 20) {
-            val grow = l.filter { it.servings < 2.0 && total() + it.recipe.kcal * 0.5 <= target * 1.10 }.maxByOrNull { it.recipe.proteinG.toDouble() / it.recipe.kcal } ?: break
+            // Up to 3 servings when a day is still short (small recipes); never past +10%.
+            val grow = l.filter { it.servings < 3.0 && total() + it.recipe.kcal * 0.5 <= target * 1.10 }.maxByOrNull { it.recipe.proteinG.toDouble() / it.recipe.kcal } ?: break
             l[l.indexOf(grow)] = grow.copy(servings = grow.servings + 0.5)
         }
         return l

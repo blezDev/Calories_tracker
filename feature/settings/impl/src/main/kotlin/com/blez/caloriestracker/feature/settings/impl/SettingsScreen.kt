@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
@@ -61,6 +64,51 @@ internal fun SettingsRoute(
     var logoutOpen by remember { mutableStateOf(false) }
     val backupMsg by vm.backupMessage.collectAsStateWithLifecycle()
     val restoreReady by vm.restoreReady.collectAsStateWithLifecycle()
+    val csvLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")) { uri -> uri?.let(vm::exportCsv) }
+    val pdfLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/pdf")) { uri -> uri?.let(vm::exportPdf) }
+    var undoAsk by remember { mutableStateOf<String?>(null) }
+    var clearAsk by remember { mutableStateOf(false) }
+    var plateauPreview by remember { mutableStateOf<com.blez.caloriestracker.core.domain.usecase.PlateauCard?>(null) }
+    var plateauNone by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    undoAsk?.let { what ->
+        AlertDialog(
+            onDismissRequest = { undoAsk = null },
+            title = { Text("Undo last log?") },
+            text = { Text(if (what.isEmpty()) "Nothing logged today." else "Removes $what.") },
+            confirmButton = { if (what.isNotEmpty()) TextButton({ vm.undoLast(); undoAsk = null }) { Text("Undo") } else TextButton({ undoAsk = null }) { Text("OK") } },
+            dismissButton = { if (what.isNotEmpty()) TextButton({ undoAsk = null }) { Text("Cancel") } },
+        )
+    }
+    if (clearAsk) {
+        AlertDialog(
+            onDismissRequest = { clearAsk = false },
+            title = { Text("Delete today's entries?") },
+            text = { Text("Removes every meal and glass of water logged today. Workouts stay (delete them in History). This can't be undone.") },
+            confirmButton = { TextButton({ vm.clearToday(); clearAsk = false }) { Text("Delete", color = Gb.spec.danger) } },
+            dismissButton = { TextButton({ clearAsk = false }) { Text("Cancel") } },
+        )
+    }
+    plateauPreview?.let { c ->
+        AlertDialog(
+            onDismissRequest = { plateauPreview = null },
+            title = { Text("Plateau card preview") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Made-up history: flat weight for 3 weeks, big weekends, patchy logging. Nothing is saved.", style = Gb.type.label, color = Gb.spec.textMuted)
+                    com.blez.caloriestracker.core.ui.InsightCard(
+                        overline = "Plateau check", headline = c.result.headline, body = c.explanation, byBuddy = c.smart,
+                        actionLabel = c.result.action?.label, onAction = {}, onDismiss = { plateauPreview = null },
+                    )
+                    c.result.causes.forEach { Text("• ${it.text}", style = Gb.type.label, color = Gb.spec.text) }
+                }
+            },
+            confirmButton = { TextButton({ plateauPreview = null }) { Text("Close") } },
+        )
+    }
+    if (plateauNone) {
+        AlertDialog(onDismissRequest = { plateauNone = false }, title = { Text("No plateau found") }, text = { Text("The sample history didn't trigger the check.") }, confirmButton = { TextButton({ plateauNone = false }) { Text("OK") } })
+    }
     val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")) { uri -> uri?.let(vm::exportBackup) }
     val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importBackup) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -192,6 +240,48 @@ internal fun SettingsRoute(
                 Text("Saves logs, workouts, photos, face scans, settings and themes to one file. AI models aren't included (re-download them).", style = Gb.type.label, color = Gb.spec.textMuted)
                 NavRow(GbIcons.Upload, "Export backup", "Save a .gbbackup file", { exportLauncher.launch("gymbuddy-" + java.time.LocalDate.now() + ".gbbackup") })
                 NavRow(GbIcons.Download, "Import backup", "Replaces what's on this phone", { importLauncher.launch(arrayOf("*/*")) })
+            }
+        }
+        item {
+            GbCard {
+                Overline("Export")
+                NavRow(GbIcons.Upload, "Export CSV", "Meals, workouts, weight and water for a spreadsheet", { csvLauncher.launch("gymbuddy-" + java.time.LocalDate.now() + "-csv.zip") })
+                NavRow(GbIcons.Calendar, "Trainer summary (PDF)", "Last 30 days on one page", { pdfLauncher.launch("gymbuddy-summary-" + java.time.LocalDate.now() + ".pdf") })
+            }
+        }
+        item {
+            GbCard {
+                Overline("Smart reminders")
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val notifOn = remember(s.settings) { androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled() }
+                if (!notifOn) {
+                    Text(
+                        "Notifications are off for Gym Buddy, so reminders can't show. Tap to turn them on.",
+                        style = Gb.type.label, color = Gb.spec.warning,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
+                            ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+                        }.padding(vertical = 6.dp),
+                    )
+                }
+                ToggleRow("Tomorrow's workout", "At ${s.settings.overloadReminderHour}:00 the evening before a training day: your targets, like \"Bench 62.5 kg × 8 (up 2.5 kg)\".", s.settings.overloadReminder) { on -> vm.update { it.copy(overloadReminder = on) } }
+                if (s.settings.overloadReminder) {
+                    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(18, 19, 20, 21, 22).forEach { h ->
+                            com.blez.caloriestracker.core.ui.ChoiceChip("$h:00", s.settings.overloadReminderHour == h, { vm.update { it.copy(overloadReminderHour = h) } })
+                        }
+                    }
+                }
+                ToggleRow("Fasting window", "Tells you when a fast reaches its target. Meal reminders stay quiet while you fast.", s.settings.fastWindowAlerts) { on -> vm.update { it.copy(fastWindowAlerts = on) } }
+            }
+        }
+        item {
+            GbCard {
+                Overline("Fix mistakes")
+                NavRow(GbIcons.Undo, "Undo last log", "Removes today's most recent meal or glass", { scope.launch { undoAsk = vm.lastLog() ?: "" }; Unit })
+                NavRow(GbIcons.Trash, "Delete today's entries", "Meals and water logged today", { clearAsk = true })
+                if (vm.appInfo.isDebug) {
+                    NavRow(GbIcons.Sparkle, "Preview plateau card", "Debug: runs the check on made-up history", { val c = vm.plateauSample(); if (c == null) plateauNone = true else plateauPreview = c })
+                }
             }
         }
         item {

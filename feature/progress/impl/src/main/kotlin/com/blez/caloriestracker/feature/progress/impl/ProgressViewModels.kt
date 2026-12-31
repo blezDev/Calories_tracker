@@ -42,6 +42,8 @@ internal class ProgressViewModel @Inject constructor(
     val name: StateFlow<String?> = users.profile.map { p -> p?.name?.trim()?.split(" ")?.firstOrNull { it.length > 1 } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    fun setStack(ids: List<String>?) = viewModelScope.launch { users.updateSettings { it.copy(habitStack = ids?.takeIf { l -> l.size >= 2 }) } }
+
     /** Back to level 1 for a Prestige star; lifetime XP, badges and cards stay. */
     fun prestige() = viewModelScope.launch {
         val s = state.value ?: return@launch

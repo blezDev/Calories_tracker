@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:padding="12dp" android:gravity="center_vertical" android:background="@drawable/widget_preview_bg">
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:gravity="center" android:text="+1 glass" android:textSize="12sp" android:textStyle="bold" android:textColor="#FF0B1A26" android:background="@drawable/widget_preview_pill" android:backgroundTint="#FF5EC8FF" />
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:layout_marginStart="6dp" android:gravity="center" android:text="Re-log meal" android:textSize="12sp" android:textStyle="bold" android:textColor="#FF0B0D0B" android:background="@drawable/widget_preview_pill" android:backgroundTint="#FFC6F432" />
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:layout_marginStart="6dp" android:gravity="center" android:text="Rest 90s" android:textSize="12sp" android:textStyle="bold" android:textColor="#FF0B0D0B" android:background="@drawable/widget_preview_pill" android:backgroundTint="#FFFF8A3D" />
+</LinearLayout>

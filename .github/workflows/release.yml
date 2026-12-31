@@ -33,7 +33,10 @@ jobs:
           GB_SECRETS_DIR: gymbuddy-secrets
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          ./gradlew assembleRelease -Pgb.versionName="$VERSION" -Pgb.versionCode="${{ github.run_number }}" --stacktrace
+          # versionCode from the tag (1.2.0 -> 120) so it always grows past earlier local builds.
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          CODE=$(( ${MA:-0} * 100 + ${MI:-0} * 10 + ${PA:-0} ))
+          ./gradlew assembleRelease -Pgb.versionName="$VERSION" -Pgb.versionCode="$CODE" --stacktrace
 
       - name: Checksum
         run: |

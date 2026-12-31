@@ -124,6 +124,13 @@ class MealPlanViewModel @Inject constructor(
         haptics.play(HapticEvent.SUCCESS)
     }
 
+    fun cycleServings(slot: MealPlanSlot) = viewModelScope.launch {
+        val steps = listOf(0.5, 1.0, 1.5, 2.0, 3.0)
+        val next = steps.firstOrNull { it > slot.servings + 0.01 } ?: steps.first()
+        plan.remove(slot.id)
+        plan.add(LocalDate.ofEpochDay(slot.epochDay), slot.mealType, slot.recipeId, next)
+    }
+
     /** Next shortlisted recipe for that slot; servings keep the slot near the same kcal, then the day is refitted. */
     fun swap(day: Int, pick: Int) {
         val f = fill.value ?: return
@@ -238,7 +245,7 @@ internal fun MealPlannerScreen(vm: MealPlanViewModel, onBack: () -> Unit, onReci
                             FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 here.forEach { s ->
                                     val r = u.recipes[s.recipeId]
-                                    SlotChip(r?.name ?: "Recipe", onOpen = { onRecipe(s.recipeId) }, onRemove = { vm.remove(s.id) },
+                                    SlotChip(r?.name ?: "Recipe", s.servings, onServings = { vm.cycleServings(s) }, onOpen = { onRecipe(s.recipeId) }, onRemove = { vm.remove(s.id) },
                                         onLog = if (date == u.today) ({ vm.logNow(s); logged = s.id }) else null, logged = logged == s.id)
                                 }
                                 Box(
@@ -277,10 +284,14 @@ private fun ArrowButton(left: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SlotChip(name: String, onOpen: () -> Unit, onRemove: () -> Unit, onLog: (() -> Unit)?, logged: Boolean) {
+private fun SlotChip(name: String, servings: Double, onServings: () -> Unit, onOpen: () -> Unit, onRemove: () -> Unit, onLog: (() -> Unit)?, logged: Boolean) {
     Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Gb.spec.surfaceHigh).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(name, style = Gb.type.label, color = Gb.spec.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clickable(role = Role.Button, onClick = onOpen).padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp))
+        // Servings: tap to cycle ½ → 1 → 1½ → 2 → 3.
+        Text("×" + fmtServ(servings), style = Gb.type.label, color = if (servings != 1.0) Gb.spec.accent else Gb.spec.textMuted,
+            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button, onClick = onServings).padding(horizontal = 6.dp, vertical = 6.dp)
+                .semantics { contentDescription = "$name servings ${fmtServ(servings)}, tap to change" })
         if (onLog != null) Icon(GbIcons.Check, null, tint = if (logged) Gb.spec.accent else Gb.spec.textMuted,
             modifier = Modifier.size(28.dp).clickable(enabled = !logged, role = Role.Button, onClick = onLog).padding(6.dp).semantics { contentDescription = "Log $name now" })
         Icon(GbIcons.Close, null, tint = Gb.spec.textMuted,
@@ -324,10 +335,26 @@ private fun RecipePicker(recipes: List<Recipe>, type: MealType, onPick: (Recipe)
 @Composable
 internal fun GroceryScreen(vm: MealPlanViewModel, onBack: () -> Unit) {
     val u by vm.ui.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
     ExtrasScreen("Grocery list", onBack) {
         item { Text(weekLabel(u.weekStart) + " · ${u.slots.size} planned meals", style = Gb.type.body, color = Gb.spec.textMuted) }
+        if (u.groceries.any { !it.inPantry }) item {
+            val text = GroceryList.shareText("Groceries · " + weekLabel(u.weekStart), u.groceries, u.checked)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PrimaryButton("WhatsApp", {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    val wa = android.content.Intent(send).setPackage("com.whatsapp")
+                    runCatching { context.startActivity(wa) }.onFailure { context.startActivity(android.content.Intent.createChooser(send, "Share grocery list")) }
+                }, Modifier.weight(1f))
+                SecondaryButton("Share…", {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    context.startActivity(android.content.Intent.createChooser(send, "Share grocery list"))
+                }, Modifier.weight(1f))
+            }
+        }
+        if (u.groceries.any { !it.inPantry }) item { Text("Sorted in store order. Ticked items are left out of the message.", style = Gb.type.label, color = Gb.spec.textMuted) }
         if (u.groceries.isEmpty()) item { GbCard { Text("Plan some meals first and their ingredients show up here.", style = Gb.type.body, color = Gb.spec.textMuted) } }
-        u.groceries.filter { !it.inPantry }.groupBy { it.aisle }.forEach { (aisle, list) ->
+        u.groceries.filter { !it.inPantry }.groupBy { it.aisle }.entries.sortedBy { GroceryList.aisleRank(it.key) }.forEach { (aisle, list) ->
             item(key = "aisle-$aisle") {
                 GbCard {
                     Overline(aisle)

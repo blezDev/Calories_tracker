@@ -42,6 +42,17 @@
         </activity-alias>
 
         <receiver
+            android:name=".reminders.SmartReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".reminders.SmartReminderBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
             android:name=".supplements.SupplementReminderReceiver"
             android:exported="false" />
         <receiver

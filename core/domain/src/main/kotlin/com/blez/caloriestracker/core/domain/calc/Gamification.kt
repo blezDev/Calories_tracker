@@ -24,6 +24,10 @@ data class DayFacts(
     val volumeKg: Double = 0.0,
     val prs: Int = 0,
     val earliestWorkoutHour: Int? = null,
+    /** A fast that reached its target ended (or reached it) on this day. */
+    val fasted: Boolean = false,
+    /** A fast was running at some point this day. */
+    val fasting: Boolean = false,
 ) {
     fun kcalHit(t: DailyTargets) = meals >= 2 && kcal in t.kcal * 0.85..t.kcal * 1.05
     fun proteinHit(t: DailyTargets) = proteinG >= t.proteinG * 0.9
@@ -37,6 +41,22 @@ data class HabitRisk(val habit: String, val probability: Double, val weekdayRate
 }
 
 data class Quest(val id: String, val title: String, val done: Boolean, val xp: Int = Gamification.QUEST_XP)
+/** A chain of quests done in order for bonus XP. */
+data class HabitStack(val title: String, val steps: List<Quest>, val bonusXp: Int = Gamification.STACK_XP) {
+    val done get() = steps.all { it.done }
+    /** Index of the next step to do (steps after it are locked). */
+    val next get() = steps.indexOfFirst { !it.done }.let { if (it < 0) steps.size else it }
+}
+
+/** This week's boss: workouts and good days deal damage; beat it by Sunday for bonus XP. */
+data class WeeklyBoss(val name: String, val maxHp: Int, val damage: Int, val hits: List<String>) {
+    val hp get() = (maxHp - damage).coerceAtLeast(0)
+    val defeated get() = damage >= maxHp
+}
+
+/** A broken streak that can still be saved: finish all 3 quests on [deadline] or the day before. */
+data class StreakRepair(val missedDay: LocalDate, val deadline: LocalDate, val streakBefore: Int)
+
 data class WeeklyChallenge(val title: String, val progress: Int, val goal: Int) { val done get() = progress >= goal }
 data class Badge(val id: String, val title: String, val description: String, val earnedOn: LocalDate?)
 
@@ -74,6 +94,14 @@ data class GameState(
     val heat: Map<LocalDate, Int> = emptyMap(),
     val days: Map<LocalDate, DayFacts> = emptyMap(),
     val risks: List<HabitRisk> = emptyList(),
+    /** Shown while fasting or after a fast today. */
+    val fastQuest: Quest? = null,
+    val stack: HabitStack? = null,
+    val boss: WeeklyBoss? = null,
+    /** Pending streak repair, if one can still be done. */
+    val repair: StreakRepair? = null,
+    /** Days saved by a streak repair. */
+    val repairedDays: Set<LocalDate> = emptySet(),
 )
 
 /** Stored extras that can't be derived from logs. */
@@ -84,6 +112,8 @@ data class GameExtras(
     val questPicks: Map<LocalDate, List<String>> = emptyMap(),
     /** Planned festival days: they keep the streak whatever you log. */
     val festivalDays: Set<LocalDate> = emptySet(),
+    /** Your own habit stack (quest ids); null uses the stack of the day. */
+    val habitStack: List<String>? = null,
 )
 
 /**
@@ -92,6 +122,9 @@ data class GameExtras(
  */
 object Gamification {
     const val QUEST_XP = 15
+    const val STACK_XP = 30
+    const val BOSS_XP = 150
+    const val REPAIR_GAP_DAYS = 30
     const val MAX_LEVEL = 50
     const val MAX_PRESTIGE = 10
 
@@ -108,6 +141,8 @@ object Gamification {
         sets: List<LoggedSet>,
         records: List<PersonalRecord>,
         zone: ZoneId = ZoneId.systemDefault(),
+        fasts: List<com.blez.caloriestracker.core.model.FastSession> = emptyList(),
+        nowMs: Long = System.currentTimeMillis(),
     ): Map<LocalDate, DayFacts> {
         fun day(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
         val done = sessions.filter { it.endedAtMs != null }
@@ -131,6 +166,14 @@ object Gamification {
             val d = sessionDay[r.sessionId] ?: return@forEach
             val f = get(d)
             byDay[d] = f.copy(prs = f.prs + 1)
+        }
+        fasts.forEach { fs ->
+            val goal = fs.startMs + fs.targetHours * 3_600_000L
+            val end = fs.endMs ?: nowMs
+            var d = day(fs.startMs)
+            val last = day(end)
+            while (!d.isAfter(last)) { byDay[d] = get(d).copy(fasting = true); d = d.plusDays(1) }
+            if (end >= goal) { val gd = day(goal); byDay[gd] = get(gd).copy(fasted = true) }
         }
         return byDay.filterKeys { !it.isBefore(from) && !it.isAfter(to) }
     }
@@ -177,6 +220,56 @@ object Gamification {
         return odds.sortedBy { (_, p) -> kotlin.math.abs(p - 0.67) + seed.nextDouble() * 0.05 }.take(3).map { it.first }
     }
 
+    private val quickTitle = mapOf(
+        "breakfast" to "Breakfast before 10 AM", "water" to "Hit your water", "protein" to "Hit protein",
+        "meals3" to "Log 3 meals", "workout" to "Train", "calories" to "Stay in calories", "sets15" to "15 working sets",
+    )
+    private val stackTemplates = listOf(
+        "Morning starter" to listOf("breakfast", "water", "meals3"),
+        "Gym day chain" to listOf("workout", "protein", "water"),
+        "Clean eating" to listOf("meals3", "protein", "calories"),
+        "Volume builder" to listOf("workout", "sets15", "protein"),
+    )
+    /** Selectable stack steps. */
+    val stackOptions: Map<String, String> get() = quickTitle
+
+    /** The day's habit stack: yours, or a template rotated by date. Steps only count in order. */
+    fun stackFor(date: LocalDate, f: DayFacts, t: DailyTargets, custom: List<String>?): HabitStack {
+        val (title, ids) = custom?.filter { it in quickTitle }?.distinct()?.takeIf { it.size >= 2 }?.let { "Your stack" to it }
+            ?: stackTemplates[date.toEpochDay().mod(stackTemplates.size)]
+        var chain = true
+        val steps = ids.map { id ->
+            val ok = chain && questDone(id, f, t)
+            if (!ok) chain = false
+            Quest(id, quickTitle[id] ?: id, ok, 0)
+        }
+        return HabitStack(title, steps)
+    }
+
+    private val bosses = listOf("The Couch Golem", "Sugar Serpent", "Sir Skips-a-Lot", "The Snooze Dragon", "Lord Lethargy", "Midnight Muncher")
+
+    /** Damage: workout 30, each PR 10, protein hit 8, water hit 5, calories hit 5, meals logged 3. */
+    fun bossFor(weekStart: LocalDate, days: Map<LocalDate, DayFacts>, t: DailyTargets): WeeklyBoss {
+        val name = bosses[(weekStart.toEpochDay() / 7).mod(bosses.size)]
+        val hits = ArrayList<String>()
+        var dmg = 0
+        for (i in 0..6) {
+            val f = days[weekStart.plusDays(i.toLong())] ?: continue
+            val day = f.date.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+            var d = 0
+            if (f.workouts > 0) d += 30
+            d += f.prs * 10
+            if (f.proteinHit(t)) d += 8
+            if (f.waterHit(t)) d += 5
+            if (f.kcalHit(t)) d += 5
+            if (f.meals > 0) d += 3
+            if (d > 0) { dmg += d; hits += "$day −$d" }
+        }
+        return WeeklyBoss(name, 200, dmg, hits)
+    }
+
+    private fun allQuests(f: DayFacts?, t: DailyTargets, d: LocalDate) = f != null && questsFor(d, f, t).all { it.done }
+
     private data class ChallengeDef(val title: String, val goal: Int, val count: (List<DayFacts>, DailyTargets) -> Int)
 
     private val challenges = listOf(
@@ -203,15 +296,25 @@ object Gamification {
         xp += f.prs * 30
         val q = questsFor(f.date, f, t).count { it.done }
         xp += q * QUEST_XP + if (q == 3) 25 else 0
+        if (f.fasted) xp += QUEST_XP
+        if (stackFor(f.date, f, t, stack).done) xp += STACK_XP
         return xp
     }
 
+    /** Custom stack (set by [compute]), read by [dayXp]. */
+    @Volatile private var stack: List<String>? = null
+
     fun compute(days: Map<LocalDate, DayFacts>, sets: List<LoggedSet>, records: List<PersonalRecord>, sessions: List<WorkoutSession>, t: DailyTargets, extras: GameExtras, today: LocalDate): GameState {
         picks = extras.questPicks
+        stack = extras.habitStack
         val first = days.keys.minOrNull() ?: today
         // Streak walk with freeze tokens: one earned per 7 active days (max 2), spent to cover a missed day.
+        // Without a token, a streak of 3+ can be repaired once a month: all 3 quests on one of the next 2 days.
         var streak = 0; var best = 0; var tokens = 0
         val frozen = HashSet<LocalDate>()
+        val repaired = HashSet<LocalDate>()
+        var lastRepair: LocalDate? = null
+        var repair: StreakRepair? = null
         var d = first
         while (!d.isAfter(today)) {
             val f = days[d]
@@ -219,14 +322,25 @@ object Gamification {
                 streak++; best = maxOf(best, streak)
                 if (streak % 7 == 0) tokens = minOf(2, tokens + 1)
             } else if (d != today) {
-                if (tokens > 0 && streak > 0) { tokens--; frozen += d } else streak = 0
+                val canRepair = streak >= 3 && (lastRepair == null || java.time.temporal.ChronoUnit.DAYS.between(lastRepair, d) >= REPAIR_GAP_DAYS)
+                val d1 = d.plusDays(1); val d2 = d.plusDays(2)
+                when {
+                    tokens > 0 && streak > 0 -> { tokens--; frozen += d }
+                    canRepair && (allQuests(days[d1], t, d1) || (!d2.isAfter(today) && allQuests(days[d2], t, d2))) -> { repaired += d; lastRepair = d }
+                    canRepair && !d2.isBefore(today) -> repair = StreakRepair(d, d2, streak) // still open: keep the streak for now
+                    else -> streak = 0
+                }
             }
             d = d.plusDays(1)
         }
 
         var xp = days.values.sumOf { dayXp(it, t) } + extras.bonusXp.values.sum()
         var wk = weekStart(first)
-        while (!wk.isAfter(today)) { if (challengeFor(wk, days, t).done) xp += 100; wk = wk.plusDays(7) }
+        while (!wk.isAfter(today)) {
+            if (challengeFor(wk, days, t).done) xp += 100
+            if (bossFor(wk, days, t).defeated) xp += BOSS_XP
+            wk = wk.plusDays(7)
+        }
 
         val offset = extras.prestigeOffsets.sum()
         val levelXp = (xp - offset).coerceAtLeast(0)
@@ -250,6 +364,11 @@ object Gamification {
             heat = days.mapValues { (_, f) -> heat(f, t) },
             days = days,
             risks = risks(days, t, today),
+            fastQuest = if (todayFacts.fasting || todayFacts.fasted) Quest("fast", "Finish your fast", todayFacts.fasted) else null,
+            stack = stackFor(today, todayFacts, t, extras.habitStack),
+            boss = bossFor(weekStart(today), days, t),
+            repair = repair,
+            repairedDays = repaired,
         )
     }
 

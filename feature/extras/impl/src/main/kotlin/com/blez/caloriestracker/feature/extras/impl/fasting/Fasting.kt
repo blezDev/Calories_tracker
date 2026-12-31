@@ -69,6 +69,7 @@ class FastingViewModel @Inject constructor(
     private val users: UserRepository,
     private val time: TimeProvider,
     private val haptics: HapticEngine,
+    private val reminders: com.blez.caloriestracker.feature.extras.impl.reminders.SmartReminderScheduler,
 ) : ViewModel() {
     private val tick = MutableStateFlow(time.nowMs())
 
@@ -86,11 +87,13 @@ class FastingViewModel @Inject constructor(
     fun start(hoursAgo: Int) = viewModelScope.launch {
         val u = ui.value
         repo.start(u.targetHours, if (u.plan == FastPlan.CUSTOM) "${u.customHours}h" else u.plan.label, time.nowMs() - hoursAgo * 3_600_000L)
+        runCatching { reminders.rescheduleFast() }
         haptics.play(HapticEvent.SUCCESS); tick()
     }
 
     fun end() = viewModelScope.launch {
         ui.value.active?.let { repo.end(it.id, time.nowMs()); haptics.play(HapticEvent.SUCCESS) }
+        runCatching { reminders.rescheduleFast() }
     }
 
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }

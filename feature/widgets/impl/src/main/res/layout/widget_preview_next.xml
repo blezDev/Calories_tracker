@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_preview_bg">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="NEXT WORKOUT" android:textSize="11sp" android:textStyle="bold" android:textColor="#FFC6F432" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tomorrow · Push day" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFEDEFEA" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Bench Press: 62.5 kg × 8 (up 2.5 kg)" android:textSize="12sp" android:textColor="#FFC6F432" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Overhead Press: 40 kg × 10" android:textSize="12sp" android:textColor="#FF9AA396" />
+</LinearLayout>

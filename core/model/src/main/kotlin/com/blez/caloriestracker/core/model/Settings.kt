@@ -79,6 +79,13 @@ data class AppSettings(
     val tdeeDismissedEpochDay: Long? = null,
     /** Plateau explainer card dismissed on this day (shown again a week later at most once a week). */
     val plateauDismissedEpochDay: Long? = null,
+    /** Evening-before reminder with tomorrow's overload targets. */
+    val overloadReminder: Boolean = true,
+    val overloadReminderHour: Int = 20,
+    /** Notify when the fast's eating window opens; meal reminders stay quiet during a fast. */
+    val fastWindowAlerts: Boolean = true,
+    /** Your own habit stack (3 quest ids); null uses the template of the day. */
+    val habitStack: List<String>? = null,
     /** Quest ids chosen for a day (adaptive quests), by ISO date; kept ~2 weeks. */
     val questPicks: Map<String, List<String>> = emptyMap(),
     /** More carbs on training days, fewer on rest days; the weekly average stays the same. */

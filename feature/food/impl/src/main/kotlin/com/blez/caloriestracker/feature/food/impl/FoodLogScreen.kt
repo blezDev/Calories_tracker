@@ -44,6 +44,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Unit, onRecipes: () -> Unit = {}, onCook: () -> Unit = {}, onVoice: () -> Unit = {}, onOpen: (Any) -> Unit = {}) {
     val day by viewModel.day.collectAsStateWithLifecycle()
+    val yesterday by viewModel.yesterday.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize().background(Gb.spec.background)) {
@@ -77,13 +78,15 @@ internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Uni
                         MacroRow("Fat", "${d.eaten.fatG.roundToInt()} / ${t.fatG} g", (d.eaten.fatG / t.fatG).toFloat(), Gb.spec.water)
                     }
                 }
+                val nowType = when (java.time.LocalTime.now().hour) { in 4..10 -> MealType.BREAKFAST; in 11..15 -> MealType.LUNCH; in 16..18 -> MealType.SNACK; else -> MealType.DINNER }
                 MealType.entries.forEach { type ->
                     val entries = d.meals.filter { it.mealType == type }
+                    val prev = yesterday[type].orEmpty()
                     item(key = type.name) {
                         GbCard {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Overline(type.label)
+                                    Overline(if (type == nowType) "${type.label} · now" else type.label, color = if (type == nowType) Gb.spec.accent else Gb.spec.textMuted)
                                     Text("${entries.sumOf { it.kcal }.roundToInt()} kcal", style = Gb.type.number, color = Gb.spec.text)
                                 }
                                 Box(
@@ -92,6 +95,19 @@ internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Uni
                                         .semantics { contentDescription = "Add to ${type.label}" },
                                     contentAlignment = Alignment.Center,
                                 ) { Icon(GbIcons.Plus, null, tint = Gb.spec.accent) }
+                            }
+                            if (entries.isEmpty() && prev.isNotEmpty()) {
+                                Text(
+                                    "↻ Same as yesterday: " + prev.joinToString(", ") { it.foodName }.let { if (it.length > 40) it.take(40) + "…" else it } + " · ${prev.sumOf { it.kcal }.roundToInt()} kcal",
+                                    style = Gb.type.label, color = Gb.spec.accent, maxLines = 2,
+                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) {
+                                        viewModel.copyYesterday(type)
+                                        scope.launch {
+                                            val r = snackbar.showSnackbar("Logged yesterday's ${type.label.lowercase()}", actionLabel = "Undo", withDismissAction = true)
+                                            if (r == SnackbarResult.ActionPerformed) viewModel.undoCopy()
+                                        }
+                                    }.padding(vertical = 8.dp),
+                                )
                             }
                             entries.forEach { e ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

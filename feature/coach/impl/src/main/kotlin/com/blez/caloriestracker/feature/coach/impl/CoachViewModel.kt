@@ -108,6 +108,8 @@ class CoachViewModel @Inject constructor(
         if (l.isEmpty() || l.last().fromUser) l + ChatTurn(false, text, System.currentTimeMillis()) else l.dropLast(1) + l.last().copy(text = text)
     }
 
+    fun isDataQuestion(q: String) = com.blez.caloriestracker.core.domain.usecase.DataQueryParser.looksLikeData(q)
+
     fun stop() = assistant.stopChat()
 
     fun newChat() { if (!_replying.value) session.clear() }

@@ -20,6 +20,8 @@ class ReminderNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val store: AlarmStore,
     private val summary: ObserveDaySummary,
+    private val fasting: com.blez.caloriestracker.core.domain.repository.FastingRepository,
+    private val users: com.blez.caloriestracker.core.domain.repository.UserRepository,
 ) {
     private val nm = context.getSystemService(NotificationManager::class.java)
 
@@ -32,6 +34,11 @@ class ReminderNotifier @Inject constructor(
     }
 
     suspend fun show(a: Alarm) {
+        // During a fast, meal reminders stay quiet until the eating window opens (fasting sends its own alert then).
+        if (a.type == AlarmType.MEAL && users.settings.first().fastWindowAlerts) {
+            val f = runCatching { fasting.active() }.getOrNull()
+            if (f != null && System.currentTimeMillis() < f.startMs + f.targetHours * 3_600_000L) return
+        }
         channel()
         val (title, text) = when (a.type) {
             AlarmType.WORKOUT -> {

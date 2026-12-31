@@ -24,6 +24,7 @@ import com.blez.caloriestracker.core.navigation.FeatureEntry
 import com.blez.caloriestracker.feature.home.api.HomeRoute
 import com.blez.caloriestracker.feature.onboarding.api.OnboardingRoute
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -34,6 +35,46 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var users: UserRepository
     @Inject lateinit var haptics: HapticEngine
     @Inject lateinit var themes: com.blez.caloriestracker.core.designsystem.ThemeSource
+    @Inject lateinit var water: com.blez.caloriestracker.core.domain.repository.WaterRepository
+
+    /** Tab asked for by a launcher shortcut ("food", "train", "water"). */
+    private val openTab = androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    private fun handleShortcut(intent: android.content.Intent?) {
+        when (val a = intent?.getStringExtra(EXTRA_SHORTCUT)) {
+            null -> Unit
+            "glass" -> lifecycleScope.launch {
+                val ml = users.settings.first().waterReminder.glassMl
+                water.add(ml, java.time.LocalDateTime.now())
+                haptics.play(com.blez.caloriestracker.core.haptics.HapticEvent.WATER)
+                android.widget.Toast.makeText(this@MainActivity, "+1 glass ($ml ml)", android.widget.Toast.LENGTH_SHORT).show()
+                openTab.value = "water"
+            }
+            else -> openTab.value = a
+        }
+        intent?.removeExtra(EXTRA_SHORTCUT)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handleShortcut(intent)
+    }
+
+    /** Long-press the app icon: Log food, Start workout, +1 glass. */
+    private fun publishShortcuts() {
+        fun shortcut(id: String, label: String, icon: Int) = androidx.core.content.pm.ShortcutInfoCompat.Builder(this, id)
+            .setShortLabel(label)
+            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, icon))
+            .setIntent(android.content.Intent(this, MainActivity::class.java).setAction(android.content.Intent.ACTION_VIEW).putExtra(EXTRA_SHORTCUT, id))
+            .build()
+        runCatching {
+            androidx.core.content.pm.ShortcutManagerCompat.setDynamicShortcuts(this, listOf(
+                shortcut("food", "Log food", R.drawable.ic_shortcut_food),
+                shortcut("train", "Start workout", R.drawable.ic_shortcut_train),
+                shortcut("glass", "+1 glass", R.drawable.ic_shortcut_water),
+            ))
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Dark UI everywhere, so always light system-bar icons.
@@ -42,6 +83,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        publishShortcuts()
+        if (savedInstanceState == null) handleShortcut(intent)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 users.settings.collect { haptics.intensity = it.hapticIntensity }
@@ -60,6 +103,8 @@ class MainActivity : ComponentActivity() {
                             startDestination = if (done) HomeRoute else OnboardingRoute,
                             entries = entries,
                             showBottomBar = done,
+                            openTab = if (done) openTab.value else null,
+                            onTabOpened = { openTab.value = null },
                         )
                     }
                     if (done) overlays.forEach { it.Content() }
@@ -67,4 +112,6 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    companion object { const val EXTRA_SHORTCUT = "gb_shortcut" }
 }

@@ -13,6 +13,14 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_streak" />
         </receiver>
+        <receiver android:name=".NextWorkoutWidgetReceiver" android:exported="true" android:label="Gym Buddy · Next workout">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next" />
+        </receiver>
+        <receiver android:name=".QuickActionsWidgetReceiver" android:exported="true" android:label="Gym Buddy · Quick actions">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick" />
+        </receiver>
         <service
             android:name=".WaterTileService"
             android:exported="true"

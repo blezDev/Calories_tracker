@@ -28,9 +28,23 @@ import com.blez.caloriestracker.core.designsystem.Gb
 import com.blez.caloriestracker.core.navigation.FeatureEntry
 
 @Composable
-fun GymBuddyNavHost(startDestination: Any, entries: Set<FeatureEntry>, showBottomBar: Boolean) {
+fun GymBuddyNavHost(startDestination: Any, entries: Set<FeatureEntry>, showBottomBar: Boolean, openTab: String? = null, onTabOpened: () -> Unit = {}) {
     val navController = rememberNavController()
     val tabs = remember(entries) { entries.mapNotNull { it.tab }.sortedBy { it.order } }
+    // Launcher shortcuts: jump to a tab by its label.
+    androidx.compose.runtime.LaunchedEffect(openTab) {
+        val want = openTab ?: return@LaunchedEffect
+        tabs.firstOrNull { it.label.equals(want, ignoreCase = true) }?.let { tab ->
+            runCatching {
+                navController.navigate(tab.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+        }
+        onTabOpened()
+    }
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
     val onTab = tabs.any { t -> destination?.hierarchy?.any { it.hasRoute(t.route::class) } == true }

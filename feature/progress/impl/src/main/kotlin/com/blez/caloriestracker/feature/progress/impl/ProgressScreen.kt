@@ -88,6 +88,10 @@ internal fun ProgressScreen(vm: ProgressViewModel, onBack: () -> Unit, onReport:
     var card by remember { mutableStateOf<ExerciseCard?>(null) }
     var share by remember { mutableStateOf<ShareKind?>(null) }
     var prestigeAsk by remember { mutableStateOf(false) }
+    var stackEdit by remember { mutableStateOf(false) }
+    if (stackEdit) {
+        StackDialog(current = state?.stack?.steps?.map { it.id }.orEmpty(), onSave = { vm.setStack(it); stackEdit = false }, onReset = { vm.setStack(null); stackEdit = false }, onDismiss = { stackEdit = false })
+    }
 
     LazyColumn(
         Modifier.fillMaxSize().background(Gb.spec.background).statusBarsPadding(),
@@ -109,6 +113,8 @@ internal fun ProgressScreen(vm: ProgressViewModel, onBack: () -> Unit, onReport:
         item { LevelHero(s, onPrestige = { prestigeAsk = true }) }
         item { StreakCard(s) }
         item { QuestsCard(s) }
+        s.stack?.let { st -> item { StackCard(st, onEdit = { stackEdit = true }) } }
+        s.boss?.let { b -> item { BossCard(b) } }
         s.risks.filter { it.atRisk }.takeIf { it.isNotEmpty() }?.let { risks ->
             item {
                 GbCard {
@@ -278,11 +284,97 @@ private fun StreakCard(s: GameState) {
                 Text("Best ${s.bestStreak} · ${s.freezeTokens} freeze${if (s.freezeTokens == 1) "" else "s"} saved", style = Gb.type.label, color = Gb.spec.textMuted)
             }
         }
+        s.repair?.let { r ->
+            val f = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")
+            Text("Streak repair open", style = Gb.type.bodyStrong, color = Gb.spec.warning)
+            Text(
+                "You missed ${r.missedDay.format(f)}. Finish all 3 of a day's quests by ${r.deadline.format(f)} to save your ${r.streakBefore}-day streak (once a month).",
+                style = Gb.type.label, color = Gb.spec.text,
+            )
+        }
+        if (s.repairedDays.isNotEmpty()) Text("Repaired ${s.repairedDays.size} day${if (s.repairedDays.size == 1) "" else "s"}", style = Gb.type.label, color = Gb.spec.textMuted)
         Text(
-            "Log a meal, train or drink half your water to keep it. Every 7 days earns a freeze (max 2) that covers a missed day.",
+            "Log a meal, train or drink half your water to keep it. Every 7 days earns a freeze (max 2) that covers a missed day. No freeze? A streak of 3+ can be repaired once a month.",
             style = Gb.type.label, color = Gb.spec.textMuted,
         )
     }
+}
+
+@Composable
+private fun QuestDot(done: Boolean, locked: Boolean = false) {
+    Box(
+        Modifier.size(22.dp).clip(CircleShape)
+            .background(if (done) Gb.spec.accent else Color.Transparent)
+            .border(2.dp, if (done) Gb.spec.accent else if (locked) Gb.spec.outline.copy(alpha = 0.4f) else Gb.spec.outline, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { if (done) Icon(GbIcons.Check, null, tint = Gb.spec.onAccent, modifier = Modifier.size(14.dp)) }
+}
+
+@Composable
+private fun StackCard(st: com.blez.caloriestracker.core.domain.calc.HabitStack, onEdit: () -> Unit) {
+    GbCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Overline("Habit stack · ${st.title}", color = Gb.spec.water) }
+            Text("Edit", style = Gb.type.label, color = Gb.spec.accent, modifier = Modifier.clickable(role = Role.Button, onClick = onEdit).padding(4.dp))
+        }
+        st.steps.forEachIndexed { i, q ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuestDot(q.done, locked = i > st.next)
+                Text("${i + 1}. ${q.title}", style = Gb.type.body, color = if (q.done || i > st.next) Gb.spec.textMuted else Gb.spec.text, modifier = Modifier.weight(1f))
+                if (i < st.steps.lastIndex) Text("then", style = Gb.type.label, color = Gb.spec.textMuted)
+            }
+        }
+        Text(if (st.done) "Chain complete: +${st.bonusXp} XP" else "Do them in order: +${st.bonusXp} XP for the full chain", style = Gb.type.label, color = if (st.done) Gb.spec.accent else Gb.spec.textMuted)
+    }
+}
+
+@Composable
+private fun BossCard(b: com.blez.caloriestracker.core.domain.calc.WeeklyBoss) {
+    GbCard {
+        Overline("Weekly boss", color = Gb.spec.danger)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (b.defeated) "${b.name} defeated!" else b.name, style = Gb.type.title, color = Gb.spec.text, modifier = Modifier.weight(1f))
+            Text("${b.hp}/${b.maxHp} HP", style = Gb.type.bodyStrong, color = if (b.defeated) Gb.spec.accent else Gb.spec.danger)
+        }
+        ProgressBar(b.hp / b.maxHp.toFloat(), Gb.spec.danger)
+        if (b.hits.isNotEmpty()) Text(b.hits.joinToString(" · "), style = Gb.type.label, color = Gb.spec.textMuted)
+        Text(
+            if (b.defeated) "+${com.blez.caloriestracker.core.domain.calc.Gamification.BOSS_XP} XP earned" else "Workouts hit for 30, PRs 10, protein 8, water and calories 5, logging 3. Beat it by Sunday: +${com.blez.caloriestracker.core.domain.calc.Gamification.BOSS_XP} XP",
+            style = Gb.type.label, color = Gb.spec.textMuted,
+        )
+    }
+}
+
+@Composable
+private fun StackDialog(current: List<String>, onSave: (List<String>) -> Unit, onReset: () -> Unit, onDismiss: () -> Unit) {
+    val options = com.blez.caloriestracker.core.domain.calc.Gamification.stackOptions
+    var picked by remember { mutableStateOf(current) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Gb.spec.surface,
+        title = { Text("Your habit stack", color = Gb.spec.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Tap in the order you'll do them (2 to 4 steps).", style = Gb.type.label, color = Gb.spec.textMuted)
+                options.forEach { (id, title) ->
+                    val idx = picked.indexOf(id)
+                    Row(
+                        Modifier.fillMaxWidth().clickable(role = Role.Checkbox) {
+                            picked = if (idx >= 0) picked - id else if (picked.size < 4) picked + id else picked
+                        }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.size(24.dp).clip(CircleShape).background(if (idx >= 0) Gb.spec.accent else Gb.spec.surfaceHigh), contentAlignment = Alignment.Center) {
+                            if (idx >= 0) Text("${idx + 1}", style = Gb.type.label, color = Gb.spec.onAccent)
+                        }
+                        Text(title, style = Gb.type.body, color = Gb.spec.text)
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton({ onSave(picked) }, enabled = picked.size >= 2) { Text("Save", color = Gb.spec.accent) } },
+        dismissButton = { androidx.compose.material3.TextButton(onReset) { Text("Use daily stack", color = Gb.spec.textMuted) } },
+    )
 }
 
 @Composable
@@ -302,6 +394,13 @@ private fun QuestsCard(s: GameState) {
             }
         }
         if (s.quests.all { it.done }) Text("All three done: +25 bonus XP", style = Gb.type.label, color = Gb.spec.accent)
+        s.fastQuest?.let { q ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuestDot(q.done)
+                Text("Bonus: ${q.title}", style = Gb.type.body, color = if (q.done) Gb.spec.textMuted else Gb.spec.text, modifier = Modifier.weight(1f))
+                Text("+${q.xp}", style = Gb.type.label, color = Gb.spec.accent)
+            }
+        }
         s.challenge?.let { c ->
             Spacer(Modifier.height(4.dp))
             Overline("Weekly challenge", color = Gb.spec.water)

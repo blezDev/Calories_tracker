@@ -151,11 +151,12 @@ internal fun CoachScreen(vm: CoachViewModel, onBack: () -> Unit, onSetup: () -> 
                 }
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        vm.starters.forEach { q ->
+                        // With the AI off, only questions about your logs work (they're answered by rules).
+                        vm.starters.filter { !unavailable || vm.isDataQuestion(it) }.forEach { q ->
                             Text(
                                 q, style = Gb.type.label, color = Gb.spec.text,
                                 modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Gb.spec.surface)
-                                    .clickable(enabled = !unavailable) { vm.send(q) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                                    .clickable { vm.send(q) }.padding(horizontal = 14.dp, vertical = 10.dp),
                             )
                         }
                     }
@@ -174,7 +175,8 @@ internal fun CoachScreen(vm: CoachViewModel, onBack: () -> Unit, onSetup: () -> 
             listening = speech.listening,
             level = speech.level,
             replying = replying,
-            enabled = !unavailable,
+            enabled = true,
+            aiOff = unavailable,
             canListen = speech.canListen,
             onText = { vm.draft.value = it },
             onSend = { vm.send() },
@@ -229,7 +231,7 @@ private fun Bubble(t: ChatTurn, writing: Boolean, ready: Boolean) {
 
 @Composable
 private fun InputBar(
-    text: String, listening: Boolean, level: Float, replying: Boolean, enabled: Boolean, canListen: Boolean,
+    text: String, listening: Boolean, level: Float, replying: Boolean, enabled: Boolean, canListen: Boolean, aiOff: Boolean = false,
     onText: (String) -> Unit, onSend: () -> Unit, onStop: () -> Unit, onMic: () -> Unit,
 ) {
     Row(
@@ -242,7 +244,7 @@ private fun InputBar(
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (text.isEmpty() && !listening) Text(if (enabled) "Ask your coach…" else "Set up the AI to chat", style = Gb.type.body, color = Gb.spec.textMuted)
+            if (text.isEmpty() && !listening) Text(if (aiOff) "Ask about your logs…" else if (enabled) "Ask your coach…" else "Set up the AI to chat", style = Gb.type.body, color = Gb.spec.textMuted)
             BasicTextField(
                 value = text, onValueChange = onText, enabled = enabled && !listening,
                 textStyle = Gb.type.body.copy(color = if (listening) Gb.spec.textMuted else Gb.spec.text),
