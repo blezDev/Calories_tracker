@@ -42,6 +42,7 @@ import com.blez.caloriestracker.core.designsystem.Gb
 import com.blez.caloriestracker.core.designsystem.GbIcons
 import com.blez.caloriestracker.core.domain.calc.DayPlanAdjust
 import com.blez.caloriestracker.core.domain.calc.GroceryList
+import com.blez.caloriestracker.core.domain.calc.MealPlanFill
 import com.blez.caloriestracker.core.domain.repository.MealPlanRepository
 import com.blez.caloriestracker.core.domain.repository.MealRepository
 import com.blez.caloriestracker.core.domain.repository.PantryRepository
@@ -78,6 +79,14 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
+data class FillUi(
+    val options: MealPlanFill.Options = MealPlanFill.Options(),
+    val working: Boolean = false,
+    val days: List<MealPlanFill.DayPlan>? = null,
+    val smart: Boolean = false,
+    val failed: Boolean = false,
+)
+
 data class MealPlanUi(
     val weekStart: LocalDate = DayPlanAdjust.weekStart(LocalDate.now()),
     val slots: List<MealPlanSlot> = emptyList(),
@@ -98,7 +107,55 @@ class MealPlanViewModel @Inject constructor(
     private val users: UserRepository,
     private val time: TimeProvider,
     private val haptics: HapticEngine,
+    private val autoFill: com.blez.caloriestracker.core.domain.usecase.AutoFillWeek,
 ) : ViewModel() {
+    /** "Plan my week": options → working → preview. Null when closed. */
+    val fill = MutableStateFlow<FillUi?>(null)
+
+    fun openFill() { fill.value = FillUi() }
+    fun closeFill() { fill.value = null }
+    fun setFillOptions(o: MealPlanFill.Options) = fill.value?.let { fill.value = it.copy(options = o) }
+
+    fun planWeek() = viewModelScope.launch {
+        val f = fill.value ?: return@launch
+        fill.value = f.copy(working = true)
+        val p = runCatching { autoFill(week.value, f.options, time.today()) }.getOrNull()
+        fill.value = fill.value?.copy(working = false, days = p?.days, smart = p?.smart == true, failed = p == null)
+        haptics.play(HapticEvent.SUCCESS)
+    }
+
+    /** Next shortlisted recipe for that slot; servings keep the slot near the same kcal, then the day is refitted. */
+    fun swap(day: Int, pick: Int) {
+        val f = fill.value ?: return
+        val days = f.days?.toMutableList() ?: return
+        val d = days[day]
+        val p = d.picks[pick]
+        val alts = p.alternatives
+        if (alts.size < 2) return
+        val next = alts[(alts.indexOfFirst { it.id == p.recipe.id } + 1) % alts.size]
+        val swapped = d.picks.toMutableList().also { it[pick] = p.copy(recipe = next, servings = MealPlanFill.servingsFor(next, p.kcal.coerceAtLeast(150.0))) }
+        days[day] = d.copy(picks = MealPlanFill.fitDay(swapped, d.targetKcal, d.existingKcal))
+        fill.value = f.copy(days = days)
+        haptics.play(HapticEvent.TICK)
+    }
+
+    fun dropPick(day: Int, pick: Int) {
+        val f = fill.value ?: return
+        val days = f.days?.toMutableList() ?: return
+        days[day] = days[day].copy(picks = days[day].picks.filterIndexed { i, _ -> i != pick })
+        fill.value = f.copy(days = days)
+    }
+
+    /** Saves the preview into empty slots only (slots you planned yourself are never touched). */
+    fun applyFill() = viewModelScope.launch {
+        val days = fill.value?.days ?: return@launch
+        val taken = plan.week(week.value).first().map { it.epochDay to it.mealType }.toSet()
+        days.flatMap { it.picks }.filter { (it.date.toEpochDay() to it.mealType) !in taken }
+            .forEach { plan.add(it.date, it.mealType, it.recipe.id, it.servings) }
+        fill.value = null
+        haptics.play(HapticEvent.SUCCESS)
+    }
+
     private val week = MutableStateFlow(handle.get<Long>("weekStart")?.let { LocalDate.ofEpochDay(it) } ?: DayPlanAdjust.weekStart(time.today()))
     private val checked = MutableStateFlow(emptySet<String>())
     private val all = flow { emit(recipeRepo.all()) }
@@ -158,6 +215,7 @@ internal fun MealPlannerScreen(vm: MealPlanViewModel, onBack: () -> Unit, onReci
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton("Plan my week", vm::openFill, Modifier.weight(1f))
                 PrimaryButton("Grocery list (${u.groceries.count { !it.inPantry }})", { onGrocery(u.weekStart.toEpochDay()) }, Modifier.weight(1f), enabled = u.slots.isNotEmpty())
             }
         }
@@ -202,6 +260,8 @@ internal fun MealPlannerScreen(vm: MealPlanViewModel, onBack: () -> Unit, onReci
             }
         }
     }
+    val f by vm.fill.collectAsStateWithLifecycle()
+    f?.let { PlanWeekDialog(it, vm) }
     picking?.let { (date, type) ->
         RecipePicker(choices, type, onPick = { vm.add(date, type, it.id); picking = null }, onDismiss = { picking = null })
     }
@@ -301,3 +361,91 @@ private fun weekLabel(start: LocalDate): String {
     val m = { d: LocalDate -> d.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) }
     return if (start.month == end.month) "${start.dayOfMonth}–${end.dayOfMonth} ${m(end)}" else "${start.dayOfMonth} ${m(start)} – ${end.dayOfMonth} ${m(end)}"
 }
+
+@Composable
+private fun PlanWeekDialog(f: FillUi, vm: MealPlanViewModel) {
+    val days = f.days
+    AlertDialog(
+        onDismissRequest = vm::closeFill,
+        containerColor = Gb.spec.surface,
+        title = { Text(if (days == null) "Plan my week" else "Your week" + if (f.smart) " · picked by Buddy" else "", color = Gb.spec.text) },
+        text = {
+            if (days == null) FillOptions(f, vm)
+            else LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (days.all { it.picks.isEmpty() }) item {
+                    Text("No recipes fit these options. Try allowing more time or more meals.", style = Gb.type.body, color = Gb.spec.textMuted)
+                }
+                items(days.size) { di ->
+                    val d = days[di]
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val off = d.totalKcal - d.targetKcal
+                        Text(
+                            d.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " · ${d.totalKcal} / ${d.targetKcal} kcal" + if (d.training) " · training" else "",
+                            style = Gb.type.label, color = if (kotlin.math.abs(off) <= d.targetKcal * 0.1) Gb.spec.accent else Gb.spec.textMuted,
+                        )
+                        d.picks.forEachIndexed { pi, p ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(p.recipe.name + if (p.servings != 1.0) " × ${fmtServ(p.servings)}" else "", style = Gb.type.body, color = Gb.spec.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("${p.mealType.label} · ${p.kcal.roundToInt()} kcal · ${p.proteinG.roundToInt()} g protein", style = Gb.type.label, color = Gb.spec.textMuted)
+                                }
+                                if (p.alternatives.size > 1) TextButton({ vm.swap(di, pi) }) { Text("Swap", color = Gb.spec.accent) }
+                                Icon(GbIcons.Close, null, tint = Gb.spec.textMuted,
+                                    modifier = Modifier.size(32.dp).clickable(role = Role.Button) { vm.dropPick(di, pi) }.padding(8.dp).semantics { contentDescription = "Remove ${p.recipe.name}" })
+                            }
+                        }
+                        if (d.picks.isEmpty()) Text("Nothing fits; left empty.", style = Gb.type.label, color = Gb.spec.textMuted)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                days != null -> TextButton(vm::applyFill, enabled = days.any { it.picks.isNotEmpty() }) { Text("Fill", color = Gb.spec.accent) }
+                f.working -> Text("Buddy is planning…", style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.padding(12.dp))
+                else -> TextButton(vm::planWeek, enabled = f.options.days.isNotEmpty() && f.options.meals.isNotEmpty()) { Text("Plan", color = Gb.spec.accent) }
+            }
+        },
+        dismissButton = { TextButton(vm::closeFill) { Text("Cancel", color = Gb.spec.textMuted) } },
+    )
+}
+
+@Composable
+private fun FillOptions(f: FillUi, vm: MealPlanViewModel) {
+    val o = f.options
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Fills only the empty slots. You see the week before anything is saved.", style = Gb.type.label, color = Gb.spec.textMuted)
+        Overline("Days")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { i, l ->
+                ChoiceChip(l, i in o.days, { vm.setFillOptions(o.copy(days = if (i in o.days) o.days - i else o.days + i)) })
+            }
+        }
+        Overline("Meals")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            MealType.entries.forEach { m ->
+                ChoiceChip(m.label, m in o.meals, { vm.setFillOptions(o.copy(meals = if (m in o.meals) o.meals - m else o.meals + m)) })
+            }
+        }
+        Overline("Cooking time")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf<Int?>(null, 20, 30, 45).forEach { t ->
+                ChoiceChip(t?.let { "≤ $it min" } ?: "Any", o.maxMinutes == t, { vm.setFillOptions(o.copy(maxMinutes = t)) })
+            }
+        }
+        Overline("Diet")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChoiceChip("My diet", o.diet == null, { vm.setFillOptions(o.copy(diet = null)) })
+            listOf(com.blez.caloriestracker.core.model.DietPreference.VEG, com.blez.caloriestracker.core.model.DietPreference.EGGETARIAN, com.blez.caloriestracker.core.model.DietPreference.NON_VEG).forEach { d ->
+                ChoiceChip(d.label, o.diet == d, { vm.setFillOptions(o.copy(diet = d)) })
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChoiceChip("Use up my pantry", o.usePantry, { vm.setFillOptions(o.copy(usePantry = !o.usePantry)) })
+            ChoiceChip("High protein", o.highProtein, { vm.setFillOptions(o.copy(highProtein = !o.highProtein)) })
+        }
+        if (f.failed) Text("Couldn't plan the week. Try again.", style = Gb.type.label, color = Gb.spec.danger)
+    }
+}
+
+private fun fmtServ(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()

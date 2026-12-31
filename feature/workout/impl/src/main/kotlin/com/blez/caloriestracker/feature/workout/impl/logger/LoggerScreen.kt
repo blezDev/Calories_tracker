@@ -216,11 +216,22 @@ internal fun LoggerScreen(
         )
     }
     summary?.let { r ->
+        val lines by vm.debrief.collectAsStateWithLifecycle()
+        val smart by vm.debriefSmart.collectAsStateWithLifecycle()
         AlertDialog(
             onDismissRequest = { summary = null; onFinished() },
             title = { Text("Workout saved 💪") },
-            text = { Text("About ${r.kcal} kcal (± ${r.range}) burned\n${kg(r.volumeKg)} kg total volume") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("About ${r.kcal} kcal (± ${r.range}) burned\n${kg(r.volumeKg)} kg total volume")
+                    if (lines.isNotEmpty()) {
+                        Text(if (smart) "DEBRIEF · BUDDY" else "DEBRIEF", style = Gb.type.label, color = Gb.spec.accent)
+                        lines.forEach { Text(it, style = Gb.type.body) }
+                    }
+                }
+            },
             confirmButton = { TextButton(onClick = { summary = null; onFinished() }) { Text("Done") } },
+            dismissButton = { if (lines.isNotEmpty()) TextButton(onClick = vm::readDebrief) { Text("Read aloud") } },
         )
     }
 }

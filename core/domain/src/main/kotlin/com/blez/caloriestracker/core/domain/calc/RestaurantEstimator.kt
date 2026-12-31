@@ -17,6 +17,10 @@ object RestaurantEstimator {
         val carbsG: Int,
         val fatG: Int,
         val swap: String? = null,
+        /** Estimated by the on-device model and saved after you logged it. */
+        val learned: Boolean = false,
+        /** Estimated by the on-device model just now (not saved yet). */
+        val ai: Boolean = false,
     ) {
         val kcalMid get() = (kcalLow + kcalHigh) / 2
     }
@@ -175,10 +179,11 @@ object RestaurantEstimator {
     }
 
     /** The same dish typed or tapped twice becomes one line with the counts added. */
-    fun estimate(text: String): Estimate {
+    fun estimate(text: String, learned: List<Dish> = emptyList()): Estimate {
         val merged = LinkedHashMap<String, Item>()
         for ((q, n) in parse(text)) {
-            val dish = matchFuzzy(q)
+            val norm = q.lowercase().trim()
+            val dish = learned.firstOrNull { it.name.lowercase() == norm || norm in it.aliases } ?: matchFuzzy(q)
             val key = dish?.name ?: q
             merged[key] = merged[key]?.let { it.copy(count = it.count + n) } ?: Item(dish, q, n)
         }
@@ -190,7 +195,13 @@ object RestaurantEstimator {
         val nums = Regex("""\d+(?:\.\d+)?""").findAll(line).map { it.value.toDouble() }.toList()
         if (nums.size < 4) return null
         val (k, p, c, f) = nums
-        if (k !in 20.0..2000.0 || p > 150 || c > 300 || f > 150) return null
-        return Dish(name.replaceFirstChar { it.uppercase() }, emptyList(), "1 portion (AI estimate)", (k * 0.85).roundToInt(), (k * 1.15).roundToInt(), p.roundToInt(), c.roundToInt(), f.roundToInt())
+        // Sane limits for one portion, and the macros must add up to the calories (within 15%).
+        if (k !in 50.0..1500.0 || p > 120 || c > 250 || f > 120) return null
+        val fromMacros = p * 4 + c * 4 + f * 9
+        if (kotlin.math.abs(fromMacros - k) / k > 0.15) return null
+        return Dish(
+            name.trim().replaceFirstChar { it.uppercase() }, emptyList(), "1 portion", (k * 0.85).roundToInt(), (k * 1.15).roundToInt(),
+            p.roundToInt(), c.roundToInt(), f.roundToInt(), ai = true,
+        )
     }
 }

@@ -79,7 +79,21 @@ internal class WeightViewModel @Inject constructor(
     private val users: UserRepository,
     adaptive: ObserveAdaptiveTdee,
     private val haptics: HapticEngine,
+    private val plateau: com.blez.caloriestracker.core.domain.usecase.PlateauExplainer,
 ) : ViewModel() {
+    /** The plateau explainer card, when your trend or lifts have stalled (at most once a week). */
+    val plateauCard = kotlinx.coroutines.flow.MutableStateFlow<com.blez.caloriestracker.core.domain.usecase.PlateauCard?>(null)
+
+    init { viewModelScope.launch { plateauCard.value = runCatching { plateau.card() }.getOrNull() } }
+
+    fun plateauAction() = viewModelScope.launch {
+        plateauCard.value?.result?.action?.let { plateau.apply(it) }
+        plateauCard.value = null
+        haptics.play(HapticEvent.SUCCESS)
+    }
+
+    fun plateauDismiss() = viewModelScope.launch { plateau.dismiss(); plateauCard.value = null }
+
     val state: StateFlow<WeightState> = combine(weights.weighIns, adaptive(), users.settings, users.goal) { w, e, s, g ->
         WeightState(
             AdaptiveTdee.trend(w), e, s.tdeeOverride,
@@ -144,6 +158,15 @@ internal fun WeightScreen(vm: WeightViewModel, onBack: () -> Unit) {
                 val pts = s.trend.filter { !it.date.isBefore(LocalDate.now().minusDays(range.toLong())) }
                 if (pts.size < 2) Text("Log a few weigh-ins to see your trend.", style = Gb.type.body, color = Gb.spec.textMuted)
                 else TrendChart(pts, s.goalKg)
+            }
+        }
+        item(key = "plateau") {
+            val card by vm.plateauCard.collectAsStateWithLifecycle()
+            card?.let { c ->
+                com.blez.caloriestracker.core.ui.InsightCard(
+                    overline = "Plateau check", headline = c.result.headline, body = c.explanation, byBuddy = c.smart,
+                    actionLabel = c.result.action?.label, onAction = vm::plateauAction, onDismiss = vm::plateauDismiss,
+                )
             }
         }
         item { s.estimate?.let { TdeeCard(it, s.override, s.dismissedToday, vm) } }

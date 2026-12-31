@@ -77,6 +77,8 @@ data class AppSettings(
     val tdeeOverride: Int? = null,
     /** Adaptive TDEE suggestion dismissed on this day. */
     val tdeeDismissedEpochDay: Long? = null,
+    /** Plateau explainer card dismissed on this day (shown again a week later at most once a week). */
+    val plateauDismissedEpochDay: Long? = null,
     /** Quest ids chosen for a day (adaptive quests), by ISO date; kept ~2 weeks. */
     val questPicks: Map<String, List<String>> = emptyMap(),
     /** More carbs on training days, fewer on rest days; the weekly average stays the same. */

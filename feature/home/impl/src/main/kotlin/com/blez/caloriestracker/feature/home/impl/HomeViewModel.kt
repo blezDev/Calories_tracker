@@ -51,6 +51,7 @@ class HomeViewModel @Inject constructor(
     private val supplementDoses: com.blez.caloriestracker.core.domain.repository.SupplementRepository,
     caffeine: com.blez.caloriestracker.core.domain.repository.CaffeineRepository,
     private val health: com.blez.caloriestracker.core.domain.repository.HealthSync,
+    private val plateau: com.blez.caloriestracker.core.domain.usecase.PlateauExplainer,
 ) : ViewModel() {
     /** Fasting, today's supplements and the caffeine bedtime check, for the Home "Today" card. */
     data class Extras(
@@ -80,6 +81,17 @@ class HomeViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Extras())
 
     fun tickExtras() { extrasTick.value = time.nowMs() }
+
+    /** Plateau explainer card (M8), checked once when Home opens. */
+    val plateauCard = kotlinx.coroutines.flow.MutableStateFlow<com.blez.caloriestracker.core.domain.usecase.PlateauCard?>(null)
+    init { viewModelScope.launch { plateauCard.value = runCatching { plateau.card() }.getOrNull() } }
+
+    fun plateauAction() = viewModelScope.launch {
+        plateauCard.value?.result?.action?.let { plateau.apply(it) }
+        plateauCard.value = null
+    }
+
+    fun plateauDismiss() = viewModelScope.launch { plateau.dismiss(); plateauCard.value = null }
 
     fun toggleSupplement(id: String) = viewModelScope.launch {
         supplementDoses.toggle(id, time.today()); haptics.play(HapticEvent.SUCCESS)

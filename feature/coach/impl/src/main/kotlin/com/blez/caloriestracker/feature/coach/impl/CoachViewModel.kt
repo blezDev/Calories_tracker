@@ -36,6 +36,7 @@ class CoachViewModel @Inject constructor(
     private val assistant: SmartAssistant,
     private val context: CoachContext,
     private val session: CoachSession,
+    private val askData: com.blez.caloriestracker.core.domain.usecase.AskData,
     val voice: com.blez.caloriestracker.core.voice.VoiceOutput,
     savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -57,6 +58,8 @@ class CoachViewModel @Inject constructor(
         "Am I getting enough protein?",
         "High-protein veg snack ideas",
         "How do I squat without knee pain?",
+        "What was my average protein last week?",
+        "When did I last train legs?",
     )
 
     init {
@@ -70,6 +73,14 @@ class CoachViewModel @Inject constructor(
         session.turns.update { it + ChatTurn(true, q, System.currentTimeMillis()) + ChatTurn(false, "", System.currentTimeMillis()) }
         _replying.value = true
         viewModelScope.launch {
+            // Questions about your own numbers are answered from the logs, never guessed by the model.
+            val data = runCatching { askData.answer(q) }.getOrNull()
+            if (data != null) {
+                setLast(data.asChat())
+                _finished.tryEmit(data.text)
+                _replying.value = false
+                return@launch
+            }
             val fresh = session.system == null
             val sys = session.system ?: runCatching { context() }.getOrDefault(FALLBACK_SYSTEM).also { session.system = it }
             var last = ""

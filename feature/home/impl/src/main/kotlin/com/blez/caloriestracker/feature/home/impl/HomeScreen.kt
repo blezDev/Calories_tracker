@@ -80,7 +80,19 @@ internal fun HomeRoute(
         kitchenCard = { KitchenCard(kitchen, onOpenRecipe, onOpenRecipes, onOpenPantry) },
         morningCard = { MorningCard(morning.first, morning.second, onAlarms) },
         gameCard = { game?.let { GameStrip(it, onProgress) } },
-        extrasCard = { TodayExtrasCard(extras, viewModel::toggleSupplement, viewModel::tickExtras, onOpen) },
+        extrasCard = {
+            val plateau by viewModel.plateauCard.collectAsStateWithLifecycle()
+            androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                plateau?.let { c ->
+                    com.blez.caloriestracker.core.ui.InsightCard(
+                        overline = "Plateau check", headline = c.result.headline, body = c.explanation, byBuddy = c.smart,
+                        actionLabel = c.result.action?.label, onAction = viewModel::plateauAction, onDismiss = viewModel::plateauDismiss,
+                        onOpen = if (c.result.kind == com.blez.caloriestracker.core.domain.calc.PlateauCheck.Kind.WEIGHT) ({ onOpen(com.blez.caloriestracker.feature.progress.api.WeightRoute) }) else null,
+                    )
+                }
+                TodayExtrasCard(extras, viewModel::toggleSupplement, viewModel::tickExtras, onOpen)
+            }
+        },
         onOpenCoach = onOpenCoach,
         onVoice = onVoice,
     )

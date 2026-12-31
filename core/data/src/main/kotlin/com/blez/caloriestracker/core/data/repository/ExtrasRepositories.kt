@@ -86,3 +86,24 @@ internal class MealPlanRepositoryImpl @Inject constructor(private val dao: Extra
     override suspend fun remove(id: Long) = dao.deletePlan(id)
     override suspend fun clearWeek(start: LocalDate) = dao.clearPlan(start.toEpochDay(), start.toEpochDay() + 6)
 }
+
+internal class DebriefRepositoryImpl @Inject constructor(private val dao: ExtrasDao, private val time: TimeProvider) :
+    com.blez.caloriestracker.core.domain.repository.DebriefRepository {
+    override val all: Flow<Map<Long, List<String>>> = dao.debriefs().map { l -> l.associate { it.sessionId to it.text.lines().filter(String::isNotBlank) } }
+    override suspend fun get(sessionId: Long): List<String>? = dao.debrief(sessionId)?.text?.lines()?.filter(String::isNotBlank)
+    override suspend fun save(sessionId: Long, lines: List<String>, smart: Boolean) =
+        dao.upsertDebrief(com.blez.caloriestracker.core.database.entity.WorkoutDebriefEntity(sessionId, lines.joinToString("\n"), smart, time.nowMs()))
+}
+
+internal class LearnedDishRepositoryImpl @Inject constructor(private val dao: ExtrasDao, private val time: TimeProvider) :
+    com.blez.caloriestracker.core.domain.repository.LearnedDishRepository {
+    override val dishes = dao.learnedDishes().map { l ->
+        l.map { com.blez.caloriestracker.core.domain.calc.RestaurantEstimator.Dish(it.name, listOf(it.key), it.portion, it.kcalLow, it.kcalHigh, it.proteinG, it.carbsG, it.fatG, learned = true) }
+    }
+    override suspend fun save(dish: com.blez.caloriestracker.core.domain.calc.RestaurantEstimator.Dish) = dao.upsertLearned(
+        com.blez.caloriestracker.core.database.entity.LearnedDishEntity(
+            dish.name.lowercase().trim(), dish.name, dish.portion, dish.kcalLow, dish.kcalHigh, dish.proteinG, dish.carbsG, dish.fatG, time.nowMs(),
+        ),
+    )
+    override suspend fun delete(name: String) = dao.deleteLearned(name.lowercase().trim())
+}

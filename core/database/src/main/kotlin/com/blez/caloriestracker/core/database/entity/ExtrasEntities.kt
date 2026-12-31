@@ -39,3 +39,29 @@ data class MealPlanEntity(
     val recipeId: String,
     val servings: Double,
 )
+
+/** The finished-workout debrief (M8), kept with the session for history. */
+@Entity(tableName = "workout_debrief")
+data class WorkoutDebriefEntity(
+    @PrimaryKey val sessionId: Long,
+    /** Lines separated by newlines. */
+    val text: String,
+    /** Worded by the on-device model (true) or the templates. */
+    val smart: Boolean,
+    val createdAtMs: Long,
+)
+
+/** A restaurant dish the on-device model estimated and you logged, reused offline (M8). */
+@Entity(tableName = "learned_dish")
+data class LearnedDishEntity(
+    /** Normalised name (lowercase, trimmed). */
+    @PrimaryKey val key: String,
+    val name: String,
+    val portion: String,
+    val kcalLow: Int,
+    val kcalHigh: Int,
+    val proteinG: Int,
+    val carbsG: Int,
+    val fatG: Int,
+    val createdAtMs: Long,
+)

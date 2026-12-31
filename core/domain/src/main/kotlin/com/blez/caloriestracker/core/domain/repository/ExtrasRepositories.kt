@@ -56,3 +56,18 @@ interface HealthSync {
     /** Reads today's data and writes the last week's meals, water and workouts. Returns an error message or null. */
     suspend fun sync(): String?
 }
+
+/** Saved post-workout debriefs (M8). */
+interface DebriefRepository {
+    /** Session id → debrief lines. */
+    val all: Flow<Map<Long, List<String>>>
+    suspend fun get(sessionId: Long): List<String>?
+    suspend fun save(sessionId: Long, lines: List<String>, smart: Boolean)
+}
+
+/** Restaurant dishes the on-device model estimated and you logged (M8). */
+interface LearnedDishRepository {
+    val dishes: Flow<List<com.blez.caloriestracker.core.domain.calc.RestaurantEstimator.Dish>>
+    suspend fun save(dish: com.blez.caloriestracker.core.domain.calc.RestaurantEstimator.Dish)
+    suspend fun delete(name: String)
+}

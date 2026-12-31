@@ -5,6 +5,8 @@ import androidx.room.Insert
 import androidx.room.Query
 import com.blez.caloriestracker.core.database.entity.CaffeineEntity
 import com.blez.caloriestracker.core.database.entity.FastSessionEntity
+import com.blez.caloriestracker.core.database.entity.LearnedDishEntity
+import com.blez.caloriestracker.core.database.entity.WorkoutDebriefEntity
 import com.blez.caloriestracker.core.database.entity.MealPlanEntity
 import com.blez.caloriestracker.core.database.entity.SupplementDoseEntity
 import kotlinx.coroutines.flow.Flow
@@ -58,4 +60,22 @@ interface ExtrasDao {
 
     @Query("DELETE FROM meal_plan WHERE epochDay BETWEEN :from AND :to")
     suspend fun clearPlan(from: Long, to: Long)
+
+    // Workout debrief
+    @Query("SELECT * FROM workout_debrief")
+    fun debriefs(): Flow<List<WorkoutDebriefEntity>>
+
+    @Query("SELECT * FROM workout_debrief WHERE sessionId = :id")
+    suspend fun debrief(id: Long): WorkoutDebriefEntity?
+
+    @androidx.room.Upsert suspend fun upsertDebrief(e: WorkoutDebriefEntity)
+
+    // Learned dishes
+    @Query("SELECT * FROM learned_dish ORDER BY name")
+    fun learnedDishes(): Flow<List<LearnedDishEntity>>
+
+    @androidx.room.Upsert suspend fun upsertLearned(e: LearnedDishEntity)
+
+    @Query("DELETE FROM learned_dish WHERE `key` = :key")
+    suspend fun deleteLearned(key: String)
 }

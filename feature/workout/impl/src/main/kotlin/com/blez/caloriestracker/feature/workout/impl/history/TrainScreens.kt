@@ -369,7 +369,7 @@ private fun ToolTile(icon: ImageVector, hue: Color, title: String, subtitle: Str
 }
 
 @Composable
-private fun SessionRow(s: WorkoutSession, onDelete: (() -> Unit)? = null) {
+private fun SessionRow(s: WorkoutSession, onDelete: (() -> Unit)? = null, debrief: List<String>? = null) {
     val minutes = ((s.endedAtMs ?: s.startedAtMs) - s.startedAtMs) / 60000
     GbCard(padding = PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -378,6 +378,9 @@ private fun SessionRow(s: WorkoutSession, onDelete: (() -> Unit)? = null) {
                 val volume = (s.volumeKg ?: 0.0).takeIf { it > 0 }?.let { " · ${kg(it)} kg" } ?: ""
                 val extra = s.notes?.let { " · $it" } ?: ""
                 Text("${fmtDate(s.startedAtMs)} · $minutes min$volume$extra · ~${s.kcal ?: 0} kcal", style = Gb.type.label, color = Gb.spec.textMuted)
+                debrief?.takeIf { it.isNotEmpty() }?.let { d ->
+                    Text(d.joinToString("\n"), style = Gb.type.label, color = Gb.spec.text, modifier = Modifier.padding(top = 6.dp))
+                }
             }
             if (onDelete != null) {
                 Icon(
@@ -419,6 +422,7 @@ private fun CardioDialog(onDismiss: () -> Unit, onSave: (CardioType, Int, Double
 @Composable
 internal fun HistoryScreen(vm: HistoryViewModel, onBack: () -> Unit) {
     val sessions by vm.sessions.collectAsStateWithLifecycle()
+    val debriefs by vm.debriefs.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<WorkoutSession?>(null) }
     confirm?.let { c ->
         AlertDialog(
@@ -434,7 +438,7 @@ internal fun HistoryScreen(vm: HistoryViewModel, onBack: () -> Unit) {
         TopBar("History", onBack)
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (sessions.isEmpty()) item { Text("Finished workouts appear here.", style = Gb.type.body, color = Gb.spec.textMuted) }
-            items(sessions, key = { it.id }) { SessionRow(it, onDelete = { confirm = it }) }
+            items(sessions, key = { it.id }) { SessionRow(it, onDelete = { confirm = it }, debrief = debriefs[it.id]) }
         }
     }
 }

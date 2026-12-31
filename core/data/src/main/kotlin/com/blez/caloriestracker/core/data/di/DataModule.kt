@@ -49,6 +49,8 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun fasting(impl: com.blez.caloriestracker.core.data.repository.FastingRepositoryImpl): com.blez.caloriestracker.core.domain.repository.FastingRepository
     @Binds @Singleton abstract fun supplements(impl: com.blez.caloriestracker.core.data.repository.SupplementRepositoryImpl): com.blez.caloriestracker.core.domain.repository.SupplementRepository
     @Binds @Singleton abstract fun caffeine(impl: com.blez.caloriestracker.core.data.repository.CaffeineRepositoryImpl): com.blez.caloriestracker.core.domain.repository.CaffeineRepository
+    @Binds @Singleton abstract fun debriefs(impl: com.blez.caloriestracker.core.data.repository.DebriefRepositoryImpl): com.blez.caloriestracker.core.domain.repository.DebriefRepository
+    @Binds @Singleton abstract fun learnedDishes(impl: com.blez.caloriestracker.core.data.repository.LearnedDishRepositoryImpl): com.blez.caloriestracker.core.domain.repository.LearnedDishRepository
     @Binds @Singleton abstract fun mealPlan(impl: com.blez.caloriestracker.core.data.repository.MealPlanRepositoryImpl): com.blez.caloriestracker.core.domain.repository.MealPlanRepository
     @Binds @Singleton abstract fun barcode(impl: com.blez.caloriestracker.core.data.remote.BarcodeLookupImpl): com.blez.caloriestracker.core.domain.repository.BarcodeLookup
 

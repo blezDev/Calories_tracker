@@ -151,7 +151,9 @@ class TrainViewModel @Inject constructor(
 }
 
 @HiltViewModel
-class HistoryViewModel @Inject constructor(private val workouts: WorkoutRepository) : ViewModel() {
+class HistoryViewModel @Inject constructor(private val workouts: WorkoutRepository, debriefRepo: com.blez.caloriestracker.core.domain.repository.DebriefRepository) : ViewModel() {
+    /** Saved workout debriefs by session id. */
+    val debriefs: StateFlow<Map<Long, List<String>>> = debriefRepo.all.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
     val sessions: StateFlow<List<WorkoutSession>> = workouts.history.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun delete(id: Long) = viewModelScope.launch { workouts.deleteSession(id) }
 }

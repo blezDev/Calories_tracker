@@ -58,7 +58,7 @@ data class LoggerUiState(
 /** "Machine busy" sheet: alternatives for the exercise at [order]. */
 data class SwapOptions(val order: Int, val from: String, val options: List<Exercise>, val injury: String? = null)
 
-data class FinishSummary(val kcal: Int, val range: Int, val volumeKg: Double)
+data class FinishSummary(val kcal: Int, val range: Int, val volumeKg: Double, val sessionId: Long)
 
 @HiltViewModel
 class LoggerViewModel @Inject constructor(
@@ -70,7 +70,13 @@ class LoggerViewModel @Inject constructor(
     private val haptics: com.blez.caloriestracker.core.haptics.HapticEngine,
     private val injuryRepo: com.blez.caloriestracker.core.domain.repository.InjuryRepository,
     private val voiceOut: com.blez.caloriestracker.core.voice.VoiceOutput,
+    private val debriefs: com.blez.caloriestracker.core.domain.usecase.WorkoutDebrief,
 ) : ViewModel() {
+    /** The finished workout's debrief lines (plain first, then the coach's wording); [debriefSmart] says which. */
+    val debrief = MutableStateFlow<List<String>>(emptyList())
+    val debriefSmart = MutableStateFlow(false)
+    fun readDebrief() { debrief.value.takeIf { it.isNotEmpty() }?.let { voiceOut.speak(it.joinToString(" ")) } }
+
     /** A spoken set waiting for "Save" (voice never logs blindly). */
     data class VoiceProposal(val heard: String, val title: String, val lines: List<String>, val sets: List<LoggedSet>)
     val voiceProposal = MutableStateFlow<VoiceProposal?>(null)
@@ -288,8 +294,15 @@ class LoggerViewModel @Inject constructor(
     }
 
     fun finish() = viewModelScope.launch {
+        val id = state.value.workout?.session?.id
         val r = manager.finish()
-        _finished.send(r?.let { FinishSummary(it.first, it.second, it.third) })
+        _finished.send(r?.let { FinishSummary(it.first, it.second, it.third, id ?: 0L) })
+        if (r != null && id != null) {
+            debrief.value = emptyList(); debriefSmart.value = false
+            runCatching {
+                debriefs(id) { plain -> debrief.value = plain }?.let { debrief.value = it.lines; debriefSmart.value = it.smart }
+            }
+        }
     }
 
     fun discard() = viewModelScope.launch {
