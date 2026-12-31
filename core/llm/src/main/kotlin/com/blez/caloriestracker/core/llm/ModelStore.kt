@@ -79,6 +79,6 @@ class ModelStore @Inject constructor(
 
     companion object {
         const val IMPORT = "import:"
-        const val CATALOG_URL = "https://raw.githubusercontent.com/blezDev/Calories_tracker/main/models.json"
+        const val CATALOG_URL = "https://raw.githubusercontent.com/blezDev/Calories_tracker/master/models.json"
     }
 }

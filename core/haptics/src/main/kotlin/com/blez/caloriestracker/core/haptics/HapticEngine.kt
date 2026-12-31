@@ -41,6 +41,7 @@ class HapticEngine @Inject constructor(@ApplicationContext context: Context) {
     }
 
     /** Rich primitives (Android 11+, supported well on OnePlus 13). Null when the device lacks them. */
+    @android.annotation.SuppressLint("WrongConstant") // primitives come from the Composition constants above
     private fun compose(event: HapticEvent): VibrationEffect? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val c = VibrationEffect.Composition.PRIMITIVE_CLICK

@@ -227,7 +227,7 @@ class ThemeRegistry @Inject constructor(
 
     private companion object {
         const val MAX_PACK = 10 * 1024 * 1024
-        const val PACKS = "https://raw.githubusercontent.com/blezDev/Calories_tracker/main/themes"
+        const val PACKS = "https://raw.githubusercontent.com/blezDev/Calories_tracker/master/themes"
     }
 }
 

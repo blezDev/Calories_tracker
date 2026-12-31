@@ -74,7 +74,7 @@ internal class WeeklyReportViewModel @Inject constructor(
 
     /** Recent weeks with any activity, newest first, for the history list. */
     val history: StateFlow<List<LocalDate>> = game().map { g ->
-        val starts = g.days.keys.map { Gamification.weekStart(it) }.toSortedSet().reversed()
+        val starts = g.days.keys.map { Gamification.weekStart(it) }.distinct().sortedDescending()
         starts.filter { it.isBefore(Gamification.weekStart(LocalDate.now())) || LocalDate.now().dayOfWeek.value == 7 }.take(12)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

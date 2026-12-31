@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp" android:background="@drawable/widget_preview_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="1,240" android:textSize="28sp" android:textStyle="bold" android:textColor="#FFEEF2EA" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12-day streak" android:textSize="12sp" android:textStyle="bold" android:textColor="#FFFF8A3D" />
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="kcal left" android:textSize="12sp" android:textColor="#FF9AA396" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:orientation="horizontal" android:background="#FF2A2E2A">
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" android:background="#FFC6F432" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="4" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:orientation="horizontal" android:background="#FF2A2E2A">
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="4" android:background="#FF7CC4FA" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:orientation="horizontal" android:background="#FF2A2E2A">
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="7" android:background="#FFFF8A3D" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" />
+        </LinearLayout>
+</LinearLayout>

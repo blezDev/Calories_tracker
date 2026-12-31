@@ -106,6 +106,7 @@ private fun ImageFallback(exercise: Exercise, showGoogleLink: Boolean) {
 }
 
 /** Muted, looping demo video (ExerciseDB). Falls back to the image if playback fails. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 fun ExerciseVideo(exercise: Exercise, modifier: Modifier = Modifier) {
     val url = exercise.videoUrl

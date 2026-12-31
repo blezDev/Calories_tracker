@@ -189,11 +189,20 @@ internal fun LoggerScreen(
 
     if (confirmFinish) {
         val open = w?.sets?.count { !it.completed } ?: 0
+        val none = w?.sets?.none { it.completed } ?: true
         AlertDialog(
             onDismissRequest = { confirmFinish = false },
-            title = { Text("Finish workout?") },
-            text = { Text(if (open > 0) "$open unticked set(s) will be removed." else "Nice work. Save it?") },
-            confirmButton = { TextButton(onClick = { confirmFinish = false; vm.finish() }) { Text("Finish") } },
+            title = { Text(if (none) "Nothing logged yet" else "Finish workout?") },
+            text = {
+                Text(when {
+                    none -> "Tick at least one set to save this workout. Ending now discards it."
+                    open > 0 -> "$open unticked set(s) will be removed."
+                    else -> "Nice work. Save it?"
+                })
+            },
+            confirmButton = {
+                TextButton(onClick = { confirmFinish = false; if (none) vm.discard() else vm.finish() }) { Text(if (none) "Discard" else "Finish") }
+            },
             dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text("Keep going") } },
         )
     }

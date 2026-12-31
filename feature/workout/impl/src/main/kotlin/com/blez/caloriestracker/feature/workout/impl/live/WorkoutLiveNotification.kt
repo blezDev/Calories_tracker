@@ -60,6 +60,7 @@ class WorkoutLiveNotification @Inject constructor(
         }
     }
 
+    @android.annotation.SuppressLint("MissingPermission") // canPost() is checked first
     private fun render(w: WorkoutWithSets?) {
         val nm = NotificationManagerCompat.from(context)
         if (w == null) { nm.cancel(ID_LIVE); return }
@@ -121,6 +122,7 @@ class WorkoutLiveNotification @Inject constructor(
         }
     }
 
+    @android.annotation.SuppressLint("MissingPermission") // canPost() is checked first
     internal fun showRestOver(w: WorkoutWithSets) {
         if (!canPost()) return
         ensureChannels()

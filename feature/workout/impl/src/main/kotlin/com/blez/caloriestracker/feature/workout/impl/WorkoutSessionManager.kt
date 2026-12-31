@@ -189,6 +189,8 @@ class WorkoutSessionManager @Inject constructor(
     /** Ends the workout; returns (kcal, ±range, volume). */
     suspend fun finish(): Triple<Int, Int, Double>? {
         val w = workouts.activeNow() ?: return null
+        // Nothing ticked: an empty session isn't a workout (no XP, badges or streak).
+        if (w.sets.none { it.completed }) { discard(); return null }
         val all = exercises.all().associateBy { it.id }
         val bodyKg = users.profile.first()?.weightKg ?: 70.0
         val seconds = (time.nowMs() - w.session.startedAtMs) / 1000
