@@ -30,4 +30,5 @@ object DatabaseModule {
     @Provides fun bodyPhotoDao(db: GymBuddyDatabase) = db.bodyPhotoDao()
     @Provides fun injuryDao(db: GymBuddyDatabase) = db.injuryDao()
     @Provides fun pantryDao(db: GymBuddyDatabase) = db.pantryDao()
+    @Provides fun extrasDao(db: GymBuddyDatabase) = db.extrasDao()
 }

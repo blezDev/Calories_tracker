@@ -63,8 +63,10 @@ internal fun HomeRoute(
     onVoice: () -> Unit = {},
     onAlarms: () -> Unit = {},
     onProgress: () -> Unit = {},
+    onOpen: (Any) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val extras by viewModel.extras.collectAsStateWithLifecycle()
     val game by viewModel.game.collectAsStateWithLifecycle()
     val morning by viewModel.morning.collectAsStateWithLifecycle()
     val kitchen by viewModel.kitchen.collectAsStateWithLifecycle()
@@ -78,6 +80,7 @@ internal fun HomeRoute(
         kitchenCard = { KitchenCard(kitchen, onOpenRecipe, onOpenRecipes, onOpenPantry) },
         morningCard = { MorningCard(morning.first, morning.second, onAlarms) },
         gameCard = { game?.let { GameStrip(it, onProgress) } },
+        extrasCard = { TodayExtrasCard(extras, viewModel::toggleSupplement, viewModel::tickExtras, onOpen) },
         onOpenCoach = onOpenCoach,
         onVoice = onVoice,
     )
@@ -98,6 +101,7 @@ internal fun HomeScreen(
     kitchenCard: @Composable () -> Unit = {},
     morningCard: @Composable () -> Unit = {},
     gameCard: @Composable () -> Unit = {},
+    extrasCard: @Composable () -> Unit = {},
     onOpenCoach: () -> Unit = {},
     onVoice: () -> Unit = {},
 ) {
@@ -110,6 +114,7 @@ internal fun HomeScreen(
         item { Header(state.name, summary, onOpenSettings, onOpenCoach, onVoice) }
         item(key = "game") { gameCard() }
         item(key = "morning") { morningCard() }
+        item(key = "extras") { extrasCard() }
         item(key = "rest-day") { restCard() }
         items(checkIns.size, key = { "injury-${checkIns[it].id}" }) { InjuryCheckInCard(checkIns[it], onCheckIn, onOpenInjuries) }
         if (summary != null) {
@@ -407,5 +412,55 @@ private fun GameStrip(g: com.blez.caloriestracker.core.domain.calc.GameState, on
         }
         Icon(GbIcons.Flame, null, tint = if (g.streak > 0) Gb.spec.warning else Gb.spec.textMuted, modifier = Modifier.size(20.dp))
         Text("${g.streak}", style = Gb.type.number, color = Gb.spec.text)
+    }
+}
+
+/** Fasting timer, today's supplements and a late-caffeine warning; hidden when there's nothing to show. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TodayExtrasCard(
+    e: HomeViewModel.Extras,
+    onToggle: (String) -> Unit,
+    onTick: () -> Unit,
+    onOpen: (Any) -> Unit,
+) {
+    androidx.compose.runtime.LaunchedEffect(e.fastStartMs) { while (e.fastStartMs != null) { onTick(); kotlinx.coroutines.delay(60_000) } }
+    if (e.isEmpty) return
+    com.blez.caloriestracker.core.ui.GbCard {
+        e.fastStartMs?.let { start ->
+            val min = ((e.nowMs - start) / 60_000).coerceAtLeast(0)
+            val target = e.fastTargetHours * 60L
+            Row(
+                Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button) { onOpen(com.blez.caloriestracker.feature.extras.api.FastingRoute) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                com.blez.caloriestracker.core.ui.BuddyMascot(com.blez.caloriestracker.core.ui.BuddyMood.SLEEPY, size = 40.dp)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    com.blez.caloriestracker.core.ui.Overline("Fasting · zen mode")
+                    Text("%d:%02d of %d h".format(min / 60, min % 60, e.fastTargetHours), style = Gb.type.number, color = Gb.spec.text)
+                }
+                Text(if (min >= target) "Done!" else "%d:%02d left".format((target - min) / 60, (target - min) % 60), style = Gb.type.label, color = Gb.spec.textMuted)
+            }
+            com.blez.caloriestracker.core.ui.ProgressBar((min.toFloat() / target.coerceAtLeast(1)).coerceIn(0f, 1f), Gb.spec.accent)
+        }
+        if (e.supplements.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.blez.caloriestracker.core.ui.Overline("Supplements · ${e.supplements.count { it.second }} of ${e.supplements.size}")
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                Text("Edit", style = Gb.type.label, color = Gb.spec.textMuted,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable { onOpen(com.blez.caloriestracker.feature.extras.api.SupplementsRoute) }.padding(6.dp))
+            }
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                e.supplements.forEach { (s, done) -> com.blez.caloriestracker.core.ui.ChoiceChip(if (done) "✓ ${s.name}" else s.name, done, { onToggle(s.id) }) }
+            }
+        }
+        if (e.bedtimeCaffeineMg > com.blez.caloriestracker.core.domain.calc.Caffeine.BEDTIME_LIMIT_MG) {
+            Text(
+                "About ${e.bedtimeCaffeineMg} mg of caffeine will still be in you at bedtime. Skip the next chai or coffee to sleep better.",
+                style = Gb.type.body, color = Gb.spec.warning,
+                modifier = Modifier.clickable { onOpen(com.blez.caloriestracker.feature.extras.api.CaffeineRoute) },
+            )
+        }
     }
 }

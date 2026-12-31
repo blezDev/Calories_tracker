@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
-internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Unit, onRecipes: () -> Unit = {}, onCook: () -> Unit = {}, onVoice: () -> Unit = {}) {
+internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Unit, onRecipes: () -> Unit = {}, onCook: () -> Unit = {}, onVoice: () -> Unit = {}, onOpen: (Any) -> Unit = {}) {
     val day by viewModel.day.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -65,6 +65,7 @@ internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Uni
                     com.blez.caloriestracker.core.ui.SecondaryButton("What can I cook?", onCook, Modifier.weight(1f))
                 }
             }
+            item { MoreTools(onOpen) }
             val d = day
             if (d != null) {
                 item {
@@ -118,5 +119,34 @@ internal fun FoodLogRoute(viewModel: FoodLogViewModel, onAdd: (MealType?) -> Uni
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+}
+
+/** Eating out, barcode-free extras and planning tools, two per row. */
+@Composable
+private fun MoreTools(onOpen: (Any) -> Unit) {
+    val tools = listOf(
+        Triple("Eating out", GbIcons.Food, com.blez.caloriestracker.feature.extras.api.RestaurantRoute()),
+        Triple("Meal planner", GbIcons.Calendar, com.blez.caloriestracker.feature.extras.api.MealPlannerRoute),
+        Triple("Fasting", GbIcons.Timer, com.blez.caloriestracker.feature.extras.api.FastingRoute),
+        Triple("Caffeine", GbIcons.Flame, com.blez.caloriestracker.feature.extras.api.CaffeineRoute),
+        Triple("Supplements", GbIcons.Check, com.blez.caloriestracker.feature.extras.api.SupplementsRoute),
+        Triple("Plan ahead", GbIcons.Star, com.blez.caloriestracker.feature.extras.api.PlanAheadRoute),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        tools.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, icon, route) ->
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Gb.spec.surface)
+                            .clickable(role = Role.Button) { onOpen(route) }.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(icon, null, tint = Gb.spec.accent, modifier = Modifier.size(20.dp))
+                        Text(label, style = Gb.type.bodyStrong, color = Gb.spec.text, modifier = Modifier.padding(start = 10.dp))
+                    }
+                }
+            }
+        }
     }
 }

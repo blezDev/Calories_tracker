@@ -99,6 +99,7 @@ dependencies {
     implementation(project(":feature:recipes:impl"))
     implementation(project(":feature:coach:impl"))
     implementation(project(":feature:voice:impl"))
+    implementation(project(":feature:extras:impl"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

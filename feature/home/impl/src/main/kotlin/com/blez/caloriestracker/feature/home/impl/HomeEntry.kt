@@ -38,6 +38,7 @@ internal class HomeEntry @Inject constructor() : FeatureEntry {
                 onVoice = { navController.navigate(com.blez.caloriestracker.feature.voice.api.VoiceRoute()) },
                 onProgress = { navController.navigate(com.blez.caloriestracker.feature.progress.api.ProgressRoute) },
                 onAlarms = { navController.navigate(com.blez.caloriestracker.feature.alarms.api.AlarmsRoute) },
+                onOpen = { navController.navigate(it) },
             )
         }
     }

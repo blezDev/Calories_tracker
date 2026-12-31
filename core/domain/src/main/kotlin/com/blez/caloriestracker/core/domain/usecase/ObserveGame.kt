@@ -62,6 +62,7 @@ class ObserveGame @Inject constructor(
                     .groupBy({ it.first }, { it.second }).mapValues { it.value.sum() },
                 prestigeOffsets = s.prestigeOffsets,
                 questPicks = s.questPicks.mapNotNull { (k, v) -> runCatching { LocalDate.parse(k) to v }.getOrNull() }.toMap(),
+                festivalDays = s.festivals.map { LocalDate.ofEpochDay(it.epochDay) }.toSet(),
             )
         }.distinctUntilChanged()
         return combine(logs, extras, targets()) { i, e, t ->

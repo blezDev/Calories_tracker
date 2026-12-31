@@ -50,8 +50,17 @@ class ThaliViewModel @Inject constructor(
     private val time: TimeProvider,
     private val haptics: HapticEngine,
     private val foodRepo: com.blez.caloriestracker.core.domain.repository.FoodRepository,
+    private val fasting: com.blez.caloriestracker.core.domain.repository.FastingRepository,
 ) : ViewModel() {
-    init {
+    private var attached: SavedStateHandle? = null
+
+    /**
+     * Results from the label/barcode scanner and meal photo arrive on the nav entry's own SavedStateHandle,
+     * which isn't the one this ViewModel was given, so the screen hands it over here.
+     */
+    fun attach(savedState: SavedStateHandle) {
+        if (attached === savedState) return
+        attached = savedState
         // A food saved by the label scanner comes back here and goes straight onto the plate.
         viewModelScope.launch {
             savedState.getStateFlow(SCANNED_FOOD_ID, 0L).collect { id ->
@@ -109,6 +118,27 @@ class ThaliViewModel @Inject constructor(
     }
 
     fun clear() { plate.value = emptyMap(); haptics.play(HapticEvent.TAP) }
+
+    /** Non-null ("12:30") while asking whether to end the running fast before logging. */
+    val fastingConfirm = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /** Logs, but asks first if a fast is running. */
+    fun requestLog() = viewModelScope.launch {
+        if (plate.value.isEmpty()) return@launch
+        val f = fasting.active()
+        if (f == null) { log(); return@launch }
+        val min = ((time.nowMs() - f.startMs) / 60_000).coerceAtLeast(0)
+        fastingConfirm.value = "%d:%02d h".format(min / 60, min % 60)
+        haptics.play(HapticEvent.WARNING)
+    }
+
+    fun cancelLog() { fastingConfirm.value = null }
+
+    fun endFastAndLog() = viewModelScope.launch {
+        fastingConfirm.value = null
+        fasting.active()?.let { fasting.end(it.id, time.nowMs()) }
+        log()
+    }
 
     fun log() = viewModelScope.launch {
         val p = plate.value

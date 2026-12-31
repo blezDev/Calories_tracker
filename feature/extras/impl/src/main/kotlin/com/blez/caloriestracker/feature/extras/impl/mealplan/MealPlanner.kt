@@ -1,0 +1,303 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+package com.blez.caloriestracker.feature.extras.impl.mealplan
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.blez.caloriestracker.core.common.TimeProvider
+import com.blez.caloriestracker.core.designsystem.Gb
+import com.blez.caloriestracker.core.designsystem.GbIcons
+import com.blez.caloriestracker.core.domain.calc.DayPlanAdjust
+import com.blez.caloriestracker.core.domain.calc.GroceryList
+import com.blez.caloriestracker.core.domain.repository.MealPlanRepository
+import com.blez.caloriestracker.core.domain.repository.MealRepository
+import com.blez.caloriestracker.core.domain.repository.PantryRepository
+import com.blez.caloriestracker.core.domain.repository.RecipeRepository
+import com.blez.caloriestracker.core.domain.repository.UserRepository
+import com.blez.caloriestracker.core.haptics.HapticEngine
+import com.blez.caloriestracker.core.haptics.HapticEvent
+import com.blez.caloriestracker.core.model.GroceryItem
+import com.blez.caloriestracker.core.model.MealEntry
+import com.blez.caloriestracker.core.model.MealPlanSlot
+import com.blez.caloriestracker.core.model.MealType
+import com.blez.caloriestracker.core.model.Recipe
+import com.blez.caloriestracker.core.ui.ChoiceChip
+import com.blez.caloriestracker.core.ui.GbCard
+import com.blez.caloriestracker.core.ui.Overline
+import com.blez.caloriestracker.core.ui.PrimaryButton
+import com.blez.caloriestracker.core.ui.SecondaryButton
+import com.blez.caloriestracker.feature.extras.impl.ExtrasScreen
+import com.blez.caloriestracker.feature.extras.impl.GbField
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.math.roundToInt
+
+data class MealPlanUi(
+    val weekStart: LocalDate = DayPlanAdjust.weekStart(LocalDate.now()),
+    val slots: List<MealPlanSlot> = emptyList(),
+    val recipes: Map<String, Recipe> = emptyMap(),
+    val today: LocalDate = LocalDate.now(),
+    val groceries: List<GroceryItem> = emptyList(),
+    val checked: Set<String> = emptySet(),
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class MealPlanViewModel @Inject constructor(
+    handle: androidx.lifecycle.SavedStateHandle,
+    private val plan: MealPlanRepository,
+    private val recipeRepo: RecipeRepository,
+    pantry: PantryRepository,
+    private val meals: MealRepository,
+    private val users: UserRepository,
+    private val time: TimeProvider,
+    private val haptics: HapticEngine,
+) : ViewModel() {
+    private val week = MutableStateFlow(handle.get<Long>("weekStart")?.let { LocalDate.ofEpochDay(it) } ?: DayPlanAdjust.weekStart(time.today()))
+    private val checked = MutableStateFlow(emptySet<String>())
+    private val all = flow { emit(recipeRepo.all()) }
+
+    val ui: StateFlow<MealPlanUi> = combine(week, week.flatMapLatest { plan.week(it) }, all, pantry.items, checked) { w, slots, recipes, items, c ->
+        val byId = recipes.associateBy { it.id }
+        MealPlanUi(w, slots, byId, time.today(), GroceryList.build(slots, byId, items), c)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MealPlanUi())
+
+    /** Recipes that fit your diet, for the picker. */
+    val choices: StateFlow<List<Recipe>> = combine(all, users.profile) { r, p ->
+        val diet = p?.diet
+        r.filter { diet == null || it.fits(diet) }.sortedBy { it.name }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun shiftWeek(by: Long) { week.value = week.value.plusWeeks(by); haptics.play(HapticEvent.TICK) }
+
+    fun add(date: LocalDate, type: MealType, recipeId: String) = viewModelScope.launch { plan.add(date, type, recipeId); haptics.play(HapticEvent.SUCCESS) }
+    fun remove(id: Long) = viewModelScope.launch { plan.remove(id); haptics.play(HapticEvent.TAP) }
+    fun clearWeek() = viewModelScope.launch { plan.clearWeek(week.value); haptics.play(HapticEvent.WARNING) }
+
+    /** Repeats this week's plan next week (meal prep friendly). */
+    fun copyToNextWeek() = viewModelScope.launch {
+        val w = week.value
+        plan.week(w).first().forEach { s -> plan.add(LocalDate.ofEpochDay(s.epochDay).plusWeeks(1), s.mealType, s.recipeId, s.servings) }
+        haptics.play(HapticEvent.SUCCESS)
+        shiftWeek(1)
+    }
+
+    /** Logs a planned meal as eaten today. */
+    fun logNow(slot: MealPlanSlot) = viewModelScope.launch {
+        val r = ui.value.recipes[slot.recipeId] ?: return@launch
+        meals.add(listOf(MealEntry(
+            date = time.today(), mealType = slot.mealType, foodId = r.logId, foodName = r.name, portions = slot.servings,
+            kcal = r.kcal * slot.servings, proteinG = r.proteinG * slot.servings, carbsG = r.carbsG * slot.servings, fatG = r.fatG * slot.servings,
+            loggedAtEpochMs = time.nowMs(),
+        )))
+        haptics.play(HapticEvent.SUCCESS)
+    }
+
+    fun toggleChecked(key: String) { checked.value = if (key in checked.value) checked.value - key else checked.value + key }
+}
+
+@Composable
+internal fun MealPlannerScreen(vm: MealPlanViewModel, onBack: () -> Unit, onRecipe: (String) -> Unit, onGrocery: (Long) -> Unit) {
+    val u by vm.ui.collectAsStateWithLifecycle()
+    val choices by vm.choices.collectAsStateWithLifecycle()
+    var picking by remember { mutableStateOf<Pair<LocalDate, MealType>?>(null) }
+    var logged by remember { mutableStateOf<Long?>(null) }
+    ExtrasScreen("Meal planner", onBack) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ArrowButton(left = true) { vm.shiftWeek(-1) }
+                Text(weekLabel(u.weekStart), style = Gb.type.title, color = Gb.spec.text, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+                ArrowButton(left = false) { vm.shiftWeek(1) }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PrimaryButton("Grocery list (${u.groceries.count { !it.inPantry }})", { onGrocery(u.weekStart.toEpochDay()) }, Modifier.weight(1f), enabled = u.slots.isNotEmpty())
+            }
+        }
+        (0..6L).forEach { i ->
+            val date = u.weekStart.plusDays(i)
+            val daySlots = u.slots.filter { it.epochDay == date.toEpochDay() }
+            item(key = "day-$date") {
+                GbCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Overline(date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH) + " · ${date.dayOfMonth}" + if (date == u.today) " · today" else "",
+                            color = if (date == u.today) Gb.spec.accent else Gb.spec.textMuted)
+                        Box(Modifier.weight(1f))
+                        val kcal = daySlots.sumOf { s -> (u.recipes[s.recipeId]?.kcal ?: 0) * s.servings }.roundToInt()
+                        if (kcal > 0) Text("$kcal kcal", style = Gb.type.label, color = Gb.spec.textMuted)
+                    }
+                    MealType.entries.forEach { type ->
+                        val here = daySlots.filter { it.mealType == type }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(type.label, style = Gb.type.label, color = Gb.spec.textMuted, modifier = Modifier.padding(end = 8.dp).size(width = 64.dp, height = 20.dp))
+                            FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                here.forEach { s ->
+                                    val r = u.recipes[s.recipeId]
+                                    SlotChip(r?.name ?: "Recipe", onOpen = { onRecipe(s.recipeId) }, onRemove = { vm.remove(s.id) },
+                                        onLog = if (date == u.today) ({ vm.logNow(s); logged = s.id }) else null, logged = logged == s.id)
+                                }
+                                Box(
+                                    Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(Gb.spec.surfaceHigh)
+                                        .clickable(role = Role.Button) { picking = date to type }
+                                        .semantics { contentDescription = "Add ${type.label} on ${date.dayOfWeek}" },
+                                    contentAlignment = Alignment.Center,
+                                ) { Icon(GbIcons.Plus, null, tint = Gb.spec.accent, modifier = Modifier.size(18.dp)) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (u.slots.isNotEmpty()) item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton("Repeat next week", vm::copyToNextWeek, Modifier.weight(1f))
+                SecondaryButton("Clear week", vm::clearWeek, Modifier.weight(1f))
+            }
+        }
+    }
+    picking?.let { (date, type) ->
+        RecipePicker(choices, type, onPick = { vm.add(date, type, it.id); picking = null }, onDismiss = { picking = null })
+    }
+}
+
+@Composable
+private fun ArrowButton(left: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Gb.spec.surface).clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = if (left) "Previous week" else "Next week" },
+        contentAlignment = Alignment.Center,
+    ) { Icon(GbIcons.Back, null, tint = Gb.spec.text, modifier = if (left) Modifier else Modifier.rotate(180f)) }
+}
+
+@Composable
+private fun SlotChip(name: String, onOpen: () -> Unit, onRemove: () -> Unit, onLog: (() -> Unit)?, logged: Boolean) {
+    Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Gb.spec.surfaceHigh).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(name, style = Gb.type.label, color = Gb.spec.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clickable(role = Role.Button, onClick = onOpen).padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp))
+        if (onLog != null) Icon(GbIcons.Check, null, tint = if (logged) Gb.spec.accent else Gb.spec.textMuted,
+            modifier = Modifier.size(28.dp).clickable(enabled = !logged, role = Role.Button, onClick = onLog).padding(6.dp).semantics { contentDescription = "Log $name now" })
+        Icon(GbIcons.Close, null, tint = Gb.spec.textMuted,
+            modifier = Modifier.size(28.dp).clickable(role = Role.Button, onClick = onRemove).padding(7.dp).semantics { contentDescription = "Remove $name" })
+    }
+}
+
+@Composable
+private fun RecipePicker(recipes: List<Recipe>, type: MealType, onPick: (Recipe) -> Unit, onDismiss: () -> Unit) {
+    var q by remember { mutableStateOf("") }
+    var fitsMeal by remember { mutableStateOf(true) }
+    val shown = recipes.filter { r ->
+        (q.isBlank() || r.name.contains(q, true) || r.ingredients.any { it.text.contains(q, true) }) &&
+            (!fitsMeal || r.mealTypes.isEmpty() || type in r.mealTypes)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Gb.spec.surface,
+        title = { Text("Add to ${type.label.lowercase()}", color = Gb.spec.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GbField(q, { q = it }, "Search recipes")
+                ChoiceChip("Suits ${type.label.lowercase()}", fitsMeal, { fitsMeal = !fitsMeal })
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(shown.size) { i ->
+                        val r = shown[i]
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(r) }.padding(vertical = 8.dp, horizontal = 4.dp)) {
+                            Text(r.name, style = Gb.type.body, color = Gb.spec.text)
+                            Text("${r.kcal} kcal · ${r.proteinG} g protein · ${r.totalMin} min", style = Gb.type.label, color = Gb.spec.textMuted)
+                        }
+                    }
+                    if (shown.isEmpty()) item { Text("No recipes match.", style = Gb.type.body, color = Gb.spec.textMuted) }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onDismiss) { Text("Close", color = Gb.spec.textMuted) } },
+    )
+}
+
+@Composable
+internal fun GroceryScreen(vm: MealPlanViewModel, onBack: () -> Unit) {
+    val u by vm.ui.collectAsStateWithLifecycle()
+    ExtrasScreen("Grocery list", onBack) {
+        item { Text(weekLabel(u.weekStart) + " · ${u.slots.size} planned meals", style = Gb.type.body, color = Gb.spec.textMuted) }
+        if (u.groceries.isEmpty()) item { GbCard { Text("Plan some meals first and their ingredients show up here.", style = Gb.type.body, color = Gb.spec.textMuted) } }
+        u.groceries.filter { !it.inPantry }.groupBy { it.aisle }.forEach { (aisle, list) ->
+            item(key = "aisle-$aisle") {
+                GbCard {
+                    Overline(aisle)
+                    list.forEach { g ->
+                        val done = g.key in u.checked
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Checkbox) { vm.toggleChecked(g.key) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).background(if (done) Gb.spec.accent else Gb.spec.surfaceHigh), contentAlignment = Alignment.Center) {
+                                if (done) Icon(GbIcons.Check, null, tint = Gb.spec.onAccent, modifier = Modifier.size(16.dp))
+                            }
+                            Column(Modifier.padding(start = 12.dp)) {
+                                Text(g.name, style = Gb.type.body, color = if (done) Gb.spec.textMuted else Gb.spec.text, textDecoration = if (done) TextDecoration.LineThrough else null)
+                                Text(g.recipes.joinToString(", "), style = Gb.type.label, color = Gb.spec.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val have = u.groceries.filter { it.inPantry }
+        if (have.isNotEmpty()) item {
+            GbCard {
+                Overline("Already in your pantry", color = Gb.spec.textMuted)
+                Text(have.joinToString(", ") { it.name }, style = Gb.type.body, color = Gb.spec.textMuted)
+            }
+        }
+    }
+}
+
+private fun weekLabel(start: LocalDate): String {
+    val end = start.plusDays(6)
+    val m = { d: LocalDate -> d.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) }
+    return if (start.month == end.month) "${start.dayOfMonth}–${end.dayOfMonth} ${m(end)}" else "${start.dayOfMonth} ${m(start)} – ${end.dayOfMonth} ${m(end)}"
+}

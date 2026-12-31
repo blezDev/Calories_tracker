@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":feature:themes:api"))
+    implementation(project(":feature:extras:api"))
     implementation(project(":feature:progress:api"))
     implementation(project(":feature:alarms:api"))
     api(project(":feature:settings:api"))

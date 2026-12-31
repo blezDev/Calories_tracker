@@ -44,6 +44,9 @@ interface MealDao {
     @Insert
     suspend fun insertAll(entries: List<MealEntryEntity>)
 
+    @Insert
+    suspend fun insertOne(entry: MealEntryEntity): Long
+
     @Query("DELETE FROM meal_entry WHERE id = :id")
     suspend fun delete(id: Long)
 

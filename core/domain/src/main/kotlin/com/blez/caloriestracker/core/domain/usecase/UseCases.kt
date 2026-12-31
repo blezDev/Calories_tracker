@@ -32,6 +32,16 @@ class ObserveDailyTargets @Inject constructor(private val users: UserRepository)
         TargetCalculator.targets(profile, goal ?: maintain(profile), settings.proteinFirst, tdeeOverride = settings.tdeeOverride)
     }
 
+    /** Targets for one day, with calorie cycling and festival days applied (the weekly total stays the same). */
+    fun forDate(date: LocalDate): Flow<DailyTargets> = combine(
+        users.profile.filterNotNull(),
+        users.goal,
+        users.settings,
+    ) { profile, goal, settings ->
+        val base = TargetCalculator.targets(profile, goal ?: maintain(profile), settings.proteinFirst, tdeeOverride = settings.tdeeOverride)
+        com.blez.caloriestracker.core.domain.calc.DayPlanAdjust.adjust(base, date, settings, profile.trainingDaysPerWeek, TargetCalculator.kcalFloor(profile.sex))
+    }
+
     private fun maintain(p: UserProfile) = Goal(GoalType.MAINTAIN, p.weightKg, 0.0)
 }
 
@@ -40,13 +50,21 @@ class ObserveDaySummary @Inject constructor(
     private val meals: MealRepository,
     private val water: WaterRepository,
     private val workouts: com.blez.caloriestracker.core.domain.repository.WorkoutRepository,
+    private val health: com.blez.caloriestracker.core.domain.repository.HealthSync,
+    private val users: UserRepository,
 ) {
+    /** Burned kcal: logged workouts, or Health Connect's active kcal for today when it's higher (no double counting). */
+    private fun burnedOn(date: LocalDate): Flow<Int> = combine(workouts.kcalBurnedOn(date), health.snapshot, users.settings) { w, hc, s ->
+        val active = if (s.healthConnect && date == LocalDate.now()) hc.activeKcal ?: 0 else 0
+        maxOf(w, active)
+    }
+
     operator fun invoke(date: LocalDate): Flow<DaySummary> = combine(
-        targets(),
+        targets.forDate(date),
         meals.entriesFor(date),
         water.totalMlFor(date),
         water.glassesFor(date),
-        workouts.kcalBurnedOn(date),
+        burnedOn(date),
     ) { t, entries, waterMl, glasses, burned ->
         val eaten = entries.fold(Macros()) { acc, e -> acc + Macros(e.kcal, e.proteinG, e.carbsG, e.fatG) }
         DaySummary(date, eaten, burnedKcal = burned, waterMl = waterMl, glassesLogged = glasses, targets = t, meals = entries)

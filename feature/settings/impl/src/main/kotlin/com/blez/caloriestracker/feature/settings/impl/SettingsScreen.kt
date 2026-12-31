@@ -55,6 +55,7 @@ internal fun SettingsRoute(
     onThemes: () -> Unit = {},
     onProgress: () -> Unit = {},
     onVoice: () -> Unit = {},
+    onOpen: (Any) -> Unit = {},
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     var logoutOpen by remember { mutableStateOf(false) }
@@ -139,6 +140,10 @@ internal fun SettingsRoute(
                     ChoiceChip("kg / cm", s.settings.unitSystem == UnitSystem.METRIC, { vm.update { it.copy(unitSystem = UnitSystem.METRIC) } })
                     ChoiceChip("lb / ft", s.settings.unitSystem == UnitSystem.IMPERIAL, { vm.update { it.copy(unitSystem = UnitSystem.IMPERIAL) } })
                 }
+                NavRow(GbIcons.Calendar, "Calorie cycling & festival days",
+                    (if (s.settings.calorieCycling) "Cycling on" else "Cycling off") + " · ${s.settings.festivals.size} planned day${if (s.settings.festivals.size == 1) "" else "s"}",
+                    { onOpen(com.blez.caloriestracker.feature.extras.api.PlanAheadRoute) })
+                NavRow(GbIcons.Check, "Supplements", s.settings.supplements?.let { "${it.size} set up" } ?: "Not set up", { onOpen(com.blez.caloriestracker.feature.extras.api.SupplementsRoute) })
             }
         }
         item {
@@ -194,6 +199,7 @@ internal fun SettingsRoute(
                 Overline("App")
                 NavRow(GbIcons.Bell, "Drink-water reminder", if (s.settings.waterReminder.enabled) "Every ${s.settings.waterReminder.intervalMinutes} min" else "Off", onWater)
                 NavRow(GbIcons.Clock, "Alarms & reminders", "Wake-up, workout, meals, sleep", onAlarms)
+                NavRow(GbIcons.Heart, "Health Connect", if (s.settings.healthConnect) "Sync on" else "Steps, sleep, weight and workouts · off", { onOpen(com.blez.caloriestracker.feature.extras.api.HealthConnectRoute) })
                 NavRow(GbIcons.Sparkle, "Smart suggestions", if (s.settings.smartEnabled) "On-device AI is on" else "On-device AI · off", onSmart)
                 NavRow(GbIcons.Update, "Check for updates", "v${vm.appInfo.versionName}", onUpdates)
                 ToggleRow("Check for updates on start", "At most once a day, from GitHub Releases.", s.settings.autoCheckUpdates) { on -> vm.update { it.copy(autoCheckUpdates = on) } }

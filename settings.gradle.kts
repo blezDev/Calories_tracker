@@ -45,7 +45,7 @@ include(":core:voice")
 include(":feature:widgets:impl")
 
 // Features (api + impl)
-listOf("onboarding", "home", "food", "hydration", "settings", "updates", "workout", "body", "recipes", "coach", "voice", "grooming", "alarms", "progress", "themes").forEach { feature ->
+listOf("onboarding", "home", "food", "hydration", "settings", "updates", "workout", "body", "recipes", "coach", "voice", "grooming", "alarms", "progress", "themes", "extras").forEach { feature ->
     include(":feature:$feature:api")
     include(":feature:$feature:impl")
 }

@@ -46,6 +46,12 @@ internal abstract class DataModule {
     @Binds @Singleton abstract fun injuries(impl: com.blez.caloriestracker.core.data.repository.InjuryRepositoryImpl): com.blez.caloriestracker.core.domain.repository.InjuryRepository
     @Binds @Singleton abstract fun bodyPhotos(impl: com.blez.caloriestracker.core.data.repository.BodyPhotoRepositoryImpl): com.blez.caloriestracker.core.domain.repository.BodyPhotoRepository
 
+    @Binds @Singleton abstract fun fasting(impl: com.blez.caloriestracker.core.data.repository.FastingRepositoryImpl): com.blez.caloriestracker.core.domain.repository.FastingRepository
+    @Binds @Singleton abstract fun supplements(impl: com.blez.caloriestracker.core.data.repository.SupplementRepositoryImpl): com.blez.caloriestracker.core.domain.repository.SupplementRepository
+    @Binds @Singleton abstract fun caffeine(impl: com.blez.caloriestracker.core.data.repository.CaffeineRepositoryImpl): com.blez.caloriestracker.core.domain.repository.CaffeineRepository
+    @Binds @Singleton abstract fun mealPlan(impl: com.blez.caloriestracker.core.data.repository.MealPlanRepositoryImpl): com.blez.caloriestracker.core.domain.repository.MealPlanRepository
+    @Binds @Singleton abstract fun barcode(impl: com.blez.caloriestracker.core.data.remote.BarcodeLookupImpl): com.blez.caloriestracker.core.domain.repository.BarcodeLookup
+
     @Binds @dagger.multibindings.IntoSet
     abstract fun remoteRefresh(impl: com.blez.caloriestracker.core.data.remote.RemoteRefresh): com.blez.caloriestracker.core.common.AppInitializer
 

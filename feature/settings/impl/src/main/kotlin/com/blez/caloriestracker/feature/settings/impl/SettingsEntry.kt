@@ -30,6 +30,7 @@ internal class SettingsEntry @Inject constructor() : FeatureEntry {
                 onAlarms = { navController.navigate(com.blez.caloriestracker.feature.alarms.api.AlarmsRoute) },
                 onSmart = { navController.navigate(com.blez.caloriestracker.feature.settings.api.SmartSuggestionsRoute) },
                 onVoice = { navController.navigate(com.blez.caloriestracker.feature.settings.api.VoiceSettingsRoute) },
+                onOpen = { navController.navigate(it) },
             )
         }
         builder.composable<com.blez.caloriestracker.feature.settings.api.VoiceSettingsRoute> {

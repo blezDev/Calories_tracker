@@ -48,6 +48,9 @@
             <option value="$PROJECT_DIR$/feature/coach" />
             <option value="$PROJECT_DIR$/feature/coach/api" />
             <option value="$PROJECT_DIR$/feature/coach/impl" />
+            <option value="$PROJECT_DIR$/feature/extras" />
+            <option value="$PROJECT_DIR$/feature/extras/api" />
+            <option value="$PROJECT_DIR$/feature/extras/impl" />
             <option value="$PROJECT_DIR$/feature/food" />
             <option value="$PROJECT_DIR$/feature/food/api" />
             <option value="$PROJECT_DIR$/feature/food/impl" />

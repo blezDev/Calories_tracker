@@ -47,10 +47,22 @@ import com.blez.caloriestracker.core.ui.Stepper
 import kotlin.math.roundToInt
 
 @Composable
-internal fun ThaliRoute(viewModel: ThaliViewModel, onBack: () -> Unit, onScan: () -> Unit = {}, onSnap: () -> Unit = {}) {
+internal fun ThaliRoute(viewModel: ThaliViewModel, onBack: () -> Unit, onScan: () -> Unit = {}, onSnap: () -> Unit = {}, onBarcode: () -> Unit = {}, results: androidx.lifecycle.SavedStateHandle? = null) {
+    LaunchedEffect(results) { results?.let(viewModel::attach) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val fasting by viewModel.fastingConfirm.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.logged.collect { onBack() } }
-    ThaliScreen(state, onBack, viewModel::onQuery, viewModel::onMealType, viewModel::change, viewModel::clear, viewModel::log, onScan, onSnap)
+    ThaliScreen(state, onBack, viewModel::onQuery, viewModel::onMealType, viewModel::change, viewModel::clear, viewModel::requestLog, onScan, onSnap, onBarcode)
+    fasting?.let { hours ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = viewModel::cancelLog,
+            containerColor = Gb.spec.surface,
+            title = { Text("You're fasting", color = Gb.spec.text) },
+            text = { Text("You're ${hours} into your fast. Logging this meal ends it.", color = Gb.spec.textMuted) },
+            confirmButton = { androidx.compose.material3.TextButton({ viewModel.endFastAndLog() }) { Text("End fast and log", color = Gb.spec.accent) } },
+            dismissButton = { androidx.compose.material3.TextButton(viewModel::cancelLog) { Text("Keep fasting", color = Gb.spec.textMuted) } },
+        )
+    }
 }
 
 @Composable
@@ -64,6 +76,7 @@ internal fun ThaliScreen(
     onLog: () -> Unit,
     onScan: () -> Unit = {},
     onSnap: () -> Unit = {},
+    onBarcode: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(Gb.spec.background).statusBarsPadding()) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -109,6 +122,7 @@ internal fun ThaliScreen(
                         androidx.compose.material3.DropdownMenu(camMenu, { camMenu = false }) {
                             androidx.compose.material3.DropdownMenuItem({ Text("Snap your meal") }, { camMenu = false; onSnap() })
                             androidx.compose.material3.DropdownMenuItem({ Text("Scan a nutrition label") }, { camMenu = false; onScan() })
+                            androidx.compose.material3.DropdownMenuItem({ Text("Scan a barcode") }, { camMenu = false; onBarcode() })
                         }
                     }
                 }

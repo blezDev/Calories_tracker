@@ -26,10 +26,11 @@ internal class FoodEntry @Inject constructor() : FeatureEntry {
                 onRecipes = { navController.navigate(com.blez.caloriestracker.feature.recipes.api.RecipesRoute) },
                 onCook = { navController.navigate(com.blez.caloriestracker.feature.recipes.api.WhatCanICookRoute()) },
                 onVoice = { navController.navigate(com.blez.caloriestracker.feature.voice.api.VoiceRoute("FOOD")) },
+                onOpen = { navController.navigate(it) },
             )
         }
-        builder.composable<ThaliRoute> {
-            ThaliRoute(hiltViewModel(), onBack = { navController.popBackStack() }, onScan = { navController.navigate(com.blez.caloriestracker.feature.food.api.ScanLabelRoute) }, onSnap = { navController.navigate(com.blez.caloriestracker.feature.food.api.SnapMealRoute) })
+        builder.composable<ThaliRoute> { entry ->
+            ThaliRoute(hiltViewModel(), results = entry.savedStateHandle, onBack = { navController.popBackStack() }, onScan = { navController.navigate(com.blez.caloriestracker.feature.food.api.ScanLabelRoute) }, onSnap = { navController.navigate(com.blez.caloriestracker.feature.food.api.SnapMealRoute) }, onBarcode = { navController.navigate(com.blez.caloriestracker.feature.extras.api.BarcodeRoute) })
         }
         builder.composable<com.blez.caloriestracker.feature.food.api.SnapMealRoute> {
             com.blez.caloriestracker.feature.food.impl.snap.SnapMealScreen(

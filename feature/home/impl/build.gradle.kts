@@ -14,4 +14,5 @@ dependencies {
     implementation(project(":feature:body:api"))
     implementation(project(":feature:workout:api"))
     implementation(project(":feature:recipes:api"))
+    implementation(project(":feature:extras:api"))
 }

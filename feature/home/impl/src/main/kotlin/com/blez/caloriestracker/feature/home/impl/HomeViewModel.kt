@@ -13,6 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
@@ -46,7 +47,52 @@ class HomeViewModel @Inject constructor(
     private val smartTips: com.blez.caloriestracker.core.domain.usecase.SmartTips,
     briefingSource: com.blez.caloriestracker.core.domain.repository.MorningBriefingSource,
     game: com.blez.caloriestracker.core.domain.usecase.ObserveGame,
+    private val fasting: com.blez.caloriestracker.core.domain.repository.FastingRepository,
+    private val supplementDoses: com.blez.caloriestracker.core.domain.repository.SupplementRepository,
+    caffeine: com.blez.caloriestracker.core.domain.repository.CaffeineRepository,
+    private val health: com.blez.caloriestracker.core.domain.repository.HealthSync,
 ) : ViewModel() {
+    /** Fasting, today's supplements and the caffeine bedtime check, for the Home "Today" card. */
+    data class Extras(
+        val fastStartMs: Long? = null,
+        val fastTargetHours: Int = 0,
+        val supplements: List<Pair<com.blez.caloriestracker.core.model.Supplement, Boolean>> = emptyList(),
+        val bedtimeCaffeineMg: Int = 0,
+        val nowMs: Long = 0,
+    ) {
+        val isEmpty get() = fastStartMs == null && supplements.isEmpty() && bedtimeCaffeineMg <= com.blez.caloriestracker.core.domain.calc.Caffeine.BEDTIME_LIMIT_MG
+    }
+
+    private val extrasTick = kotlinx.coroutines.flow.MutableStateFlow(time.nowMs())
+
+    val extras: StateFlow<Extras> = combine(
+        fasting.sessions, users.settings, supplementDoses.taken(time.today(), time.today()), caffeine.since(time.nowMs() - 36 * 3_600_000L), extrasTick,
+    ) { fasts, s, taken, cups, now ->
+        val active = fasts.firstOrNull { it.active }
+        var bed = time.today().atTime(s.sleepMinute / 60, s.sleepMinute % 60).atZone(time.zone()).toInstant().toEpochMilli()
+        if (s.sleepMinute < s.wakeMinute) bed += 24 * 3_600_000L
+        val todayTaken = taken[time.today()].orEmpty()
+        Extras(
+            active?.startMs, active?.targetHours ?: 0,
+            s.supplements.orEmpty().sortedBy { it.minute }.map { it to (it.id in todayTaken) },
+            if (bed > now) com.blez.caloriestracker.core.domain.calc.Caffeine.remainingAt(cups, bed).toInt() else 0, now,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Extras())
+
+    fun tickExtras() { extrasTick.value = time.nowMs() }
+
+    fun toggleSupplement(id: String) = viewModelScope.launch {
+        supplementDoses.toggle(id, time.today()); haptics.play(HapticEvent.SUCCESS)
+    }
+
+    init {
+        // Health Connect: refresh steps, active kcal and sleep when Home opens (at most every 15 minutes).
+        viewModelScope.launch {
+            val last = health.snapshot.first().lastSyncMs ?: 0
+            if (time.nowMs() - last > 15 * 60_000L) runCatching { health.sync() }
+        }
+    }
+
     val game: StateFlow<com.blez.caloriestracker.core.domain.calc.GameState?> =
         game().stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), null)
 

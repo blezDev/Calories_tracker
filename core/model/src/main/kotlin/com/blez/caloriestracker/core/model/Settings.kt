@@ -79,6 +79,19 @@ data class AppSettings(
     val tdeeDismissedEpochDay: Long? = null,
     /** Quest ids chosen for a day (adaptive quests), by ISO date; kept ~2 weeks. */
     val questPicks: Map<String, List<String>> = emptyMap(),
+    /** More carbs on training days, fewer on rest days; the weekly average stays the same. */
+    val calorieCycling: Boolean = false,
+    /** Planned training weekdays (1 = Monday … 7 = Sunday); null = from the profile's days per week. */
+    val trainingWeekdays: Set<Int>? = null,
+    /** Planned festival / cheat days. */
+    val festivals: List<FestivalDay> = emptyList(),
+    /** Your supplements; null until set up. */
+    val supplements: List<Supplement>? = null,
+    val fastPlan: FastPlan = FastPlan.P16_8,
+    /** Fast length for the custom plan, hours. */
+    val customFastHours: Int = 14,
+    /** Health Connect sync switched on by the user. */
+    val healthConnect: Boolean = false,
 )
 
 /** Gym voice coach: [MINIMAL] = rest countdown and next up; [FULL] adds set intros, PRs and the recap. */

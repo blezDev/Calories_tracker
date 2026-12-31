@@ -82,6 +82,8 @@ data class GameExtras(
     val prestigeOffsets: List<Int> = emptyList(),
     /** Adaptive quest picks per day; days without one use the date-seeded shuffle. */
     val questPicks: Map<LocalDate, List<String>> = emptyMap(),
+    /** Planned festival days: they keep the streak whatever you log. */
+    val festivalDays: Set<LocalDate> = emptySet(),
 )
 
 /**
@@ -213,7 +215,7 @@ object Gamification {
         var d = first
         while (!d.isAfter(today)) {
             val f = days[d]
-            if (f != null && f.active(t)) {
+            if ((f != null && f.active(t)) || (d in extras.festivalDays && d != today)) {
                 streak++; best = maxOf(best, streak)
                 if (streak % 7 == 0) tokens = minOf(2, tokens + 1)
             } else if (d != today) {
@@ -242,7 +244,8 @@ object Gamification {
             todayXp = dayXp(todayFacts, t) + (extras.bonusXp[today] ?: 0),
             quests = questsFor(today, todayFacts, t),
             challenge = challengeFor(weekStart(today), days, t),
-            badges = badges(days, t, best, cards, level, records),
+            badges = badges(days, t, best, cards, level, records) +
+                Badge("festival", "Festival feast", "Enjoy a planned festival day", extras.festivalDays.filter { !it.isAfter(today) }.minOrNull()),
             cards = cards,
             heat = days.mapValues { (_, f) -> heat(f, t) },
             days = days,

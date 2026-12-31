@@ -54,6 +54,7 @@ class TrainViewModel @Inject constructor(
     suggestWorkout: com.blez.caloriestracker.core.domain.usecase.SuggestWorkout,
     private val smartWorkout: com.blez.caloriestracker.core.domain.usecase.SmartWorkout,
     private val briefingSource: com.blez.caloriestracker.core.domain.repository.MorningBriefingSource,
+    private val health: com.blez.caloriestracker.core.domain.repository.HealthSync,
 ) : ViewModel() {
     /** Rules first (instant), then the LLM's order and "why" when it's on. */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -95,8 +96,8 @@ class TrainViewModel @Inject constructor(
         TrainUiState(n, a, h.take(5), week.size, week.sumOf { it.volumeKg ?: 0.0 }, week.sumOf { it.kcal ?: 0 }, r.count { it.type == PrType.WEIGHT }, load)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrainUiState())
 
-    /** Last night's logged sleep, to pre-fill the readiness check. */
-    val sleepHours: StateFlow<Double?> = briefingSource.lastNightHours
+    /** Last night's logged sleep (or Health Connect's), to pre-fill the readiness check. */
+    val sleepHours: StateFlow<Double?> = combine(briefingSource.lastNightHours, health.snapshot) { logged, hc -> logged ?: hc.sleepHours }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), null)
 
     val readinessToday: StateFlow<com.blez.caloriestracker.core.model.Readiness?> =
